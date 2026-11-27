@@ -22,7 +22,7 @@
   title = NULL,
   open_file = TRUE,
   quiet = TRUE,
-  render_args,
+  render_args = list(),
   ...
 )
 

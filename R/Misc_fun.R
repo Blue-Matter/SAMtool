@@ -1,4 +1,15 @@
 
+make_unique_names <- function(par_names) {
+  unique_names <- unique(par_names)
+  par_new <- lapply(unique_names, function(x) {
+    ind <- par_names == x
+    if (sum(ind) > 1) {
+      paste0(x, "_", 1:sum(ind))
+    } else x
+  })
+  do.call(c, par_new)
+}
+
 do.call2 <- function(..., fast = TRUE) {
   if (fast && requireNamespace("Gmisc", quietly = TRUE)) {
     Gmisc::fastDoCall(...)
@@ -257,10 +268,6 @@ check_det <- function(h, abs_val = 0.1, is_null = TRUE) {
 
 
 get_sdreport <- function(obj, getReportCovariance = FALSE) {
-  old_warn <- options()$warn
-  options(warn = -1)
-  on.exit(options(warn = old_warn))
-  
   par.fixed <- obj$env$last.par.best
   if (is.null(obj$env$random)) {
     h <- obj$he(par.fixed)

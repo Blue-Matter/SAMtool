@@ -39,9 +39,6 @@
 #' @importFrom gplots rich.colors
 #' @export
 retrospective_AM <- function(MSE, MP, sim = 1, plot_legend = FALSE) {
-  old_par <- par(no.readonly = TRUE)
-  on.exit(par(old_par))
-
   if (!inherits(MSE, "MSE")) stop("No object of class MSE was provided.")
   if (length(sim) > 1 || sim > MSE@nsim) stop(paste0(sim, " should be a number between 1 and ", MSE@nsim, "."))
   
@@ -93,7 +90,9 @@ retrospective_AM <- function(MSE, MP, sim = 1, plot_legend = FALSE) {
   xlimits <- range(Yr_MSE)
   
   plot_type = c("SSB", "F", "SSB_SSBMSY", "F_FMSY", "SSB_SSB0", "VB")
-  par(mfcol = c(2, 3), mar = c(5, 4, 1, 1), oma = c(0, 0, 2.5, 6))
+  old_par <- par(mfcol = c(2, 3), mar = c(5, 4, 1, 1), oma = c(0, 0, 2.5, 6))
+  on.exit(par(old_par), add = TRUE)
+  
   for(i in 1:length(plot_type)) {
     if (plot_type[i] == "SSB_SSBMSY") {
       ylab <- expression(SSB/SSB[MSY])

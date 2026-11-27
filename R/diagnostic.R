@@ -103,11 +103,6 @@ prelim_AM <- function(x, Assess, ncpus = NULL, ...) {
 diagnostic <- function(MSE, MP, gradient_threshold = 0.1, figure = TRUE) {
   if (!inherits(MSE, "MSE")) stop("No object of class MSE was provided.")
 
-  if (figure) {
-    old_par <- par(no.readonly = TRUE)
-    on.exit(par(old_par), add = TRUE)
-  }
-
   MPs <- MSE@MPs
   has_diagnostic_fn <- function(Data) {
     Misc <- Data@Misc[1:MSE@nsim]
@@ -155,7 +150,8 @@ diagnostic <- function(MSE, MP, gradient_threshold = 0.1, figure = TRUE) {
 
       if (figure) {
         layout(matrix(c(1, 2, 3, 4, 4, 5), ncol = 3, byrow = TRUE))
-        par(mar = c(5, 4, 1, 1), oma = c(0, 0, 8, 0))
+        old_par <- par(mar = c(5, 4, 1, 1), oma = c(0, 0, 8, 0))
+        on.exit(par(old_par), add = TRUE)
 
         plot_hessian_convergence(hessian_code, Year)
         plot_msg(msg, Year)

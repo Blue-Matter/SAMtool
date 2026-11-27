@@ -94,9 +94,8 @@ plot_crosscorr<-function(indPPD,indData,pp=1,dnam=c("CS","CV","CM","IS","MLS"),r
   ni<-pp*ntsd
   ind2PPD<-matrix(indPPD[,1:pp,],nrow=ni)
   ind2Data<-matrix(indData[,1:pp,],nrow=ni)
-  old_par <- par(no.readonly = TRUE)
-  par(mfrow=c(ni-1,ni-1),mai=rep(0,4),omi=c(0.5,0.75,0,0.05))
-  on.exit(par(old_par))
+  old_par <- par(mfrow=c(ni-1,ni-1),mai=rep(0,4),omi=c(0.5,0.75,0,0.05))
+  on.exit(par(old_par), add = TRUE)
 
   for(i in 2:ni){
 

@@ -19,8 +19,6 @@
 #' @importFrom gplots rich.colors
 #' @export
 compare_models <- function(..., label = NULL, color = NULL) {
-  old_par <- par(no.readonly = TRUE)
-  on.exit(par(old_par))
 
   dots <- list(...)
   class_dots <- vapply(dots, inherits, logical(1), what = "Assessment")
@@ -37,7 +35,8 @@ compare_models <- function(..., label = NULL, color = NULL) {
     color <- rich.colors(n_assess)
   }
 
-  par(mfrow = c(3, 2), mar = c(5, 4, 1, 1), oma = c(2, 0, 0, 0))
+  old_par <- par(mfrow = c(3, 2), mar = c(5, 4, 1, 1), oma = c(2, 0, 0, 0))
+  on.exit(par(old_par), add = TRUE)
 
   # F
   slot_F <- function(x) {
@@ -823,9 +822,9 @@ plot_composition <- function(Year = 1:nrow(obs), obs, fit = NULL,
 
   # Annual comps (obs vs. fitted if available)
   if (plot_type == "annual") {
-    old_par <- par(no.readonly = TRUE)
-    on.exit(par(old_par))
-    par(mfcol = c(4, 4), mar = rep(0, 4), oma = c(5.1, 5.1, 2.1, 2.1))
+    old_par <- par(mfcol = c(4, 4), mar = rep(0, 4), oma = c(5.1, 5.1, 2.1, 2.1))
+    on.exit(par(old_par), add = TRUE)
+    
     ylim <- c(0, 1.1 * max(obs_prob_all, fit_prob_all, na.rm = TRUE))
 
     if (annual_yscale == "proportions") {
@@ -982,20 +981,121 @@ plot_SR <- function(Spawners, expectedR, R0 = NULL, S0 = NULL, rec_dev = NULL, t
 
 
 plot_generic_at_age <- function(Age, quantity, label, ymax = 1.1 * max(quantity), xlab = "Age") {
-  plot(Age, quantity, ylab = label, type = "n", ylim = c(0, ymax), xlab = xlab)
-  abline(h = 0, col = "grey")
-  lines(Age, quantity, type = "o")
-
+  plot(Age, quantity, ylab = label, type = "o", ylim = c(0, ymax), xlab = xlab, zero_line = TRUE)
   invisible()
-
 }
 
 plot_ogive <- function(Age, ogive, label = "Selectivity") {
   plot_generic_at_age(Age = Age, quantity = ogive, label = label, ymax = 1.1)
-
   invisible()
 }
 
+plot_assess_timeseries <- function(report, var = "N", label = var, Year) {
+  if (var == "N" && is.matrix(report$N)) {
+    est <- rowSums(report$N)
+  } else {
+    est <- report[[var]]
+  }
+  if (missing(Year)) Year <- seq_len(length(est))
+  plot_timeseries(Year, est, label = label)
+  invisible()
+}
+
+plot_assess_fsel <- function(report, f_name, Age) {
+  vul <- array(report$vul[dim(report$vul)[1], , ], dim(report$vul)[2:3])
+  nf <- ncol(vul)
+  if (missing(f_name)) f_name <- paste("Fleet", seq_len(nf))
+  if (missing(Age)) Age <- seq_len(nrow(vul)) - 1
+  matplot(
+    Age, vul, type = "l", lty = 1, col = if (nf == 1) 1 else gplots::rich.colors(nf), 
+    ylim = c(0, 1.1) * range(vul, na.rm = TRUE), 
+    xlab = "Age", ylab = "Selectivity", zero_line = TRUE
+  )
+  if (nf > 1) legend("topleft", f_name, text.col = gplots::rich.colors(nf), bty = "n")
+  invisible()
+}
+
+plot_assess_isel <- function(report, s_name, Age) {
+  vul <- array(report$vul[dim(report$vul)[1], , ], dim(report$vul)[2:3])
+  ni <- ncol(vul)
+  if (missing(s_name)) s_name <- paste("Index", seq_len(ni))
+  if (missing(Age)) Age <- seq_len(nrow(vul)) - 1
+  matplot(
+    Age, vul, type = "l", lty = 1, col = if (ni == 1) 1 else gplots::rich.colors(ni), 
+    ylim = c(0, 1.1) * range(vul, na.rm = TRUE), 
+    xlab = "Age", ylab = "Selectivity", zero_line = TRUE
+  )
+  if (ni > 1) legend("topleft", s_name, text.col = gplots::rich.colors(ni), bty = "n")
+  invisible()
+}
+
+plot_assess_F <- function(report, f_name, Year) {
+  FF <- report$F
+  nf <- ncol(FF)
+  if (missing(f_name)) f_name <- paste("Fleet", seq_len(nf))
+  matplot(
+    Year, FF, type = "l", lty = 1, col = if (nf == 1) 1 else gplots::rich.colors(nf), 
+    ylim = c(0, 1.1) * range(FF, na.rm = TRUE), 
+    xlab = "Year", ylab = "Fishing Mortality (F)", zero_line = TRUE
+  )
+  if (nf > 1) legend("topleft", f_name, text.col = gplots::rich.colors(nfleet), bty = "n")
+  invisible()
+}
+
+plot_assess_recdev <- function(est, SE, Year) {
+  if (missing(Year)) Year <- seq_len(length(est))
+  plot_residuals(Year, est, SE, label = "log-Recruitment deviations")
+  invisible()
+}
+
+plot_assess_SPR <- function(report, Year) {
+  if (length(report$SPR_eq)) {
+    if (missing(Year)) Year <- seq_len(length(report$SPR_eq))
+    plot_assess_timeseries(report, "SPR_eq", label = "Spawning potential ratio", Year = Year)
+    
+    if (length(report$SPR_dyn)) {
+      lines(Year, report$SPR_dyn, type = "o", pch = 16)
+      legend("bottomleft", c("Equilibrium SPR", "Dynamic SPR"), lty = c(3, 1), pch = c(1, 16), bty = "n")
+    }
+  }
+  invisible()
+}
+
+plot_assess_SR <- function(report, SB_var = "E", SB0_var = "E0_SR", SRR) {
+  if (!is.null(report$Rec_dev)) {
+    expectedR <- report$R/c(report$Rec_dev, 1)
+  } else if (OM@SRrel %in% c(1, 2)) {
+    expectedR <- R_pred(report[[SB_var]], report[["h"]], report[["R0"]], report[[SB0_var]], SRR)
+  } else stop("Error in plotting recruitment")
+  
+  SB_SRR <- seq(0, 1.1, length.out = 100) * max(report[[SB_var]], report[[SB0_var]], na.rm = TRUE)
+  if (SRR %in% c("BH", "Ricker")) {
+    R_SRR <- R_pred(SB_SRR, report[["h"]], report[["R0"]], report[[SB0_var]], SRR)
+  } else {
+    R_SRR <- R_pred(SB_SRR, SR_type = "Mesnil-Rochet", Shinge = report$MRhinge, Rmax = report$MRRmax, gamma = report$MRgamma)
+  }
+  plot_SR(report[[SB_var]], expectedR, report$R0, report[[SB0_var]], report$R)
+  lines(SB_SRR, R_SRR, lty = 2)
+  
+  invisible()
+}
+
+#' @importFrom graphics persp
+plot_tv_biology <- function(x, y, z, theta = 45, phi = 35, expand = 0.55, xlab = "Year", ylab = "Age", zlab, check = FALSE) {
+  if (check) {
+    figure <- any(abs(apply(z, 2, diff)) > 0.001)
+  } else {
+    figure <- TRUE
+  }
+  
+  if (figure) {
+    persp(
+      x = x, y = y, z = d$wt[1:nyears, ], theta = theta, phi = phi, expand = expand, xlab = xlab, ylab = ylab, 
+      zlab = zlab, ticktype = "detailed"
+    )
+  }
+  invisible()
+}
 
 calculate_Mohn_rho <- function(ts, est = NULL, ts_lab, est_lab = NULL, na.rm = FALSE) {
   rho_ts <- apply(ts, 3, Mohn_rho, na.rm = na.rm)
