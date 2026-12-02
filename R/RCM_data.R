@@ -74,14 +74,14 @@ pull_AddInd <- function(Data, maxage) {
       } else if (!is.na(Data@AddIndType[i])) {
         sel_arg <- match(Data@AddIndType[i], s_sel_AddIndType)
         if (is.na(sel_arg)) {
-          warning("Data@AddIndType[", i, "] is undefined, by default, assuming this is a vulnerable biomass index.")
+          .MsgAlert("Data@AddIndType[{i}] is undefined, by default, assuming this is a vulnerable biomass index.", type = "warning")
           s_sel[i] <- 1
         } else {
           s_sel[i] <- s_sel_Ind[sel_arg]
         }
       } else {
         s_sel[i] <- 1
-        warning("Data@AddIndType[", i, "] is undefined, by default, assuming this is a vulnerable biomass index.")
+        .MsgAlert("Data@AddIndType[{i}] is undefined, by default, assuming this is a vulnerable biomass index.", type = "warning")
       }
     }
     if (all(!is.na(Data@AddIunits)) && length(Data@AddIunits) == nindex) {
@@ -331,7 +331,7 @@ check_RCMdata <- function(RCMdata, OM, condition = "catch", silent = FALSE) {
     
     if (!length(RCMdata@Index) && !length(RCMdata@CAA) && !length(RCMdata@CAL) && 
         !length(RCMdata@MS) && !length(RCMdata@Ehist)) {
-      warning("No data other than Chist is provided. Model will switch to conditioning on equilibrium effort.")
+      .MsgAlert("No data other than Chist is provided. Model will switch to conditioning on equilibrium effort.", type = "warning")
       RCMdata@Misc$condition <- rep("effort", RCMdata@Misc$nfleet)
       RCMdata@Ehist <- matrix(1, RCMdata@Misc$nyears, RCMdata@Misc$nfleet)
       RCMdata@E_eq <- rep(1, RCMdata@Misc$nfleet)
@@ -394,7 +394,7 @@ check_RCMdata <- function(RCMdata, OM, condition = "catch", silent = FALSE) {
         cli::cli_abort("Missing values (NA's) in historical catch for fleet {ff}. Try linear interpolation to fill these data?")
       }
       if (any(RCMdata@Chist[, ff] == 0)) {
-        warning("Catch values of zero for fleet ", ff, " will be replaced with 1e-8.")
+        .MsgAlert("Catch values of zero for fleet {ff} will be replaced with 1e-8.", type = "warning")
         RCMdata@Chist[RCMdata@Chist[, ff] == 0, ff] <- 1e-8
       }
     }
@@ -416,7 +416,7 @@ check_RCMdata <- function(RCMdata, OM, condition = "catch", silent = FALSE) {
       if (cpars_cond) {
         cli::cli_abort("OM@nyears is not equal to {.val {RCMdata@Misc$nyears}}. There will be indexing errors in your custom parameters (OM@cpars).")
       } else {
-        warning("OM@nyears was updated to ", RCMdata@Misc$nyears)
+        .MsgAlert("OM@nyears was updated to {RCMdata@Misc$nyears}", type = "warning")
         OM@nyears <- RCMdata@Misc$nyears
       }
     }
@@ -507,8 +507,7 @@ check_RCMdata <- function(RCMdata, OM, condition = "catch", silent = FALSE) {
       cli::cli_abort("Number of CAA rows ({dim(RCMdata@CAA)[1]}) does not equal nyears ({RCMdata@Misc$nyears}). NAs are acceptable.")
     }
     if (dim(RCMdata@CAA)[2] < maxage + 1) {
-      warning("Number of CAA columns (", dim(RCMdata@CAA)[2], ") does not equal maxage + 1 (", maxage + 1, "). 
-              Assuming no observations for ages greater than 0 - ", dim(RCMdata@CAA)[2] - 1, " and filling with zeros.")
+      .MsgAlert("Number of CAA columns ({dim(RCMdata@CAA)[2]}) does not equal maxage + 1 ({maxage + 1}). Assuming no observations for ages greater than 0 - {dim(RCMdata@CAA)[2] - 1} and filling with zeros.", type = "warning")
       add_ages <- maxage + 1 - dim(RCMdata@CAA)[2]
       CAA_new <- array(0, c(RCMdata@Misc$nyears, maxage + 1, RCMdata@Misc$nfleet))
       CAA_new[, 1:dim(RCMdata@CAA)[2], ] <- RCMdata@CAA
@@ -516,7 +515,7 @@ check_RCMdata <- function(RCMdata, OM, condition = "catch", silent = FALSE) {
     }
     if (dim(RCMdata@CAA)[2] > maxage + 1) {
       maxage <- dim(RCMdata@CAA)[2] - 1
-      warning("Increasing maxage to ", maxage, " based on dimension of RCMdata@CAA.")
+      .MsgAlert("Increasing maxage to {maxage} based on dimension of RCMdata@CAA.", type = "warning")
     }
     if (dim(RCMdata@CAA)[3] != RCMdata@Misc$nfleet) {
       cli::cli_abort("Number of CAA slices ({dim(RCMdata@CAA)[3]}) does not equal nfleet ({RCMdata@Misc$nfleet}).")
@@ -587,7 +586,7 @@ check_RCMdata <- function(RCMdata, OM, condition = "catch", silent = FALSE) {
   # Process mean size
   if (sum(RCMdata@MS, na.rm = TRUE)) {
     if (!length(RCMdata@MS_type) || !nchar(RCMdata@MS_type)) {
-      warning("Mean size (RCMdata@MS) found, but not type (RCMdata@MS_type). Assuming it's mean length.")
+      .MsgAlert("Mean size (RCMdata@MS) found, but not type (RCMdata@MS_type). Assuming it's mean length.", type = "warning")
       RCMdata@MS_type <- "length"
     } else {
       RCMdata@MS_type <- match.arg(RCMdata@MS_type, choices = c("length", "weight"))
@@ -648,8 +647,7 @@ check_RCMdata <- function(RCMdata, OM, condition = "catch", silent = FALSE) {
       cli::cli_abort("Number of IAA rows ({dim(RCMdata@IAA)[1]}) does not equal nyears ({RCMdata@Misc$nyears}).")
     }
     if (dim(RCMdata@IAA)[2] < maxage + 1) {
-      warning("Number of IAA columns (", dim(RCMdata@IAA)[2], ") does not equal maxage + 1 (", maxage + 1, "). 
-              Assuming no observations for ages greater than 0 - ", dim(RCMdata@IAA)[2] - 1, " and filling with zeros.")
+      .MsgAlert("Number of IAA columns ({dim(RCMdata@IAA)[2]}) does not equal maxage + 1 ({maxage + 1}). Assuming no observations for ages greater than 0 - {dim(RCMdata@IAA)[2] - 1} and filling with zeros.", type = "warning")
       add_ages <- maxage + 1 - dim(RCMdata@IAA)[2]
       IAA_new <- array(0, c(RCMdata@Misc$nyears, maxage, RCMdata@Misc$nsurvey))
       IAA_new[, 1:dim(RCMdata@IAA)[2], ] <- RCMdata@IAA
@@ -901,7 +899,7 @@ check_OM_for_sampling <- function(OM, RCMdata) {
       OM@R0 <- 1
     } else {
       OM@R0 <- 1e3
-      warning("OM@R0 is used as the starting value for R0 in RCM, but no value was found. By default, using 1000.")
+      .MsgAlert("OM@R0 is used as the starting value for R0 in RCM, but no value was found. By default, using 1000.", type = "warning")
     }
   }
 

@@ -396,7 +396,7 @@ setMethod("RCM", signature(OM = "OM", data = "Data"),
             
             ####### Check maxage from Data and OM
             if (!is.na(data@MaxAge) && OM@maxage != data@MaxAge) {
-              warning("Data@MaxAge is not equal to OM@maxage")
+              .MsgAlert("Data@MaxAge is not equal to OM@maxage {.val {OM@maxage}}", type = "warning")
             }
 
             ####### Catch and ML from Data object

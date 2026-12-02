@@ -152,7 +152,7 @@ VPA <- function(x = 1, Data, AddInd = "B", expanded = FALSE, SR = c("BH", "Ricke
 
   if (!expanded) {
     C_hist <- Data@Cat[x, yind]
-    if (any(is.na(C_hist) | C_hist < 0)) warning("Error. Catch time series is not complete.")
+    if (any(is.na(C_hist) | C_hist < 0)) .MsgAlert("Error. Catch time series is not complete.", type = "warning")
     expansion_factors <- C_hist/colSums(t(CAA_hist) * Wa)
     CAA_hist <- CAA_hist * expansion_factors
   }

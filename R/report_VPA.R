@@ -159,7 +159,7 @@ retrospective_VPA <- function(Assessment, nyr) {
   }
 
   conv <- vapply(0:nyr, lapply_fn, logical(1), info = info, obj = obj)
-  if (any(!conv)) warning("Peels that did not converge: ", paste0(which(!conv) - 1, collapse = " "))
+  if (any(!conv)) .MsgAlert("Peels that did not converge: {.val {which(!conv) - 1}}", type = "warning")
 
   retro <- new("retro", Model = Assessment@Model, Name = Assessment@Name, TS_var = TS_var, TS = retro_ts,
                Est_var = dimnames(retro_est)[[2]], Est = retro_est)

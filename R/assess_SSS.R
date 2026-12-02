@@ -61,7 +61,7 @@ SSS <- function(x = 1, Data, dep = 0.4, SR = c("BH", "Ricker"),
   }
   Year <- Data@Year[yind]
   C_hist <- Data@Cat[x, yind]
-  if (any(is.na(C_hist) | C_hist < 0)) warning("Error. Catch time series is not complete.")
+  if (any(is.na(C_hist) | C_hist < 0)) .MsgAlert("Error. Catch time series is not complete.", type = "warning")
 
   n_y <- length(C_hist)
   I_hist <- matrix(NA_real_, n_y, 1)

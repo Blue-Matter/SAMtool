@@ -149,7 +149,7 @@ setMethod("initialize", "Assessment", function(.Object, ...) {
 #' summary(output)
 #' @exportMethod summary
 setMethod("summary", signature(object = "Assessment"), function(object) {
-  if (is.character(object@opt) || is.character(object@SD)) warning("Did model converge?")
+  if (is.character(object@opt) || is.character(object@SD)) .MsgAlert("Did model converge?", type = "warning")
   func <- paste0("summary_", object@Model)
   do.call2(func, list(object))
 })

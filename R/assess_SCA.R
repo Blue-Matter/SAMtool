@@ -268,7 +268,7 @@ SCA_ <- function(x = 1, Data, AddInd = "B", SR = c("BH", "Ricker", "none"),
   }
   Year <- Data@Year[yind]
   C_hist <- Data@Cat[x, yind]
-  if (any(is.na(C_hist) | C_hist < 0)) warning("Error. Catch time series is not complete.")
+  if (any(is.na(C_hist) | C_hist < 0)) .MsgAlert("Error. Catch time series is not complete.", type = "warning")
   
   n_y <- length(C_hist)
   if (any(names(dots) == "M_at_age") && dots$M_at_age) {
@@ -295,7 +295,7 @@ SCA_ <- function(x = 1, Data, AddInd = "B", SR = c("BH", "Ricker", "none"),
     CAA_hist <- Data@CAA[x, yind, 1:n_age]
     if (max_age < Data@MaxAge) CAA_hist[, n_age] <- rowSums(Data@CAA[x, yind, n_age:(Data@MaxAge+1)], na.rm = TRUE)
     
-    if (all(is.na(CAA_hist))) warning("No age composition found in Data object", call. = FALSE)
+    if (all(is.na(CAA_hist))) .MsgAlert("No age composition found in Data object", type = "warning")
   } else {
     CAA_hist <- matrix(0, n_y, n_age)
   }
@@ -312,7 +312,7 @@ SCA_ <- function(x = 1, Data, AddInd = "B", SR = c("BH", "Ricker", "none"),
     CAL_cdf <- cumsum(CAL_sum)
     CAL_ind <- which(CAL_sum > 0)[1]:which.max(CAL_cdf)[1]
     CAL_hist <- CAL_hist[, CAL_ind]
-    if (all(is.na(CAL_hist))) warning("No length composition found in Data object", call. = FALSE)
+    if (all(is.na(CAL_hist))) .MsgAlert("No length composition found in Data object", type = "warning")
     
     CAL_mids <- Data@CAL_mids[CAL_ind]
     CAL_bins <- Data@CAL_bins[CAL_ind]

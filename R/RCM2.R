@@ -156,10 +156,10 @@ RCM_single_fit <- function(StockPars, RCMdata, condition = "catch", selectivity 
   
   conv <- fit$report$conv
   highF <- any(fit$report$F >= max_F, na.rm = TRUE)
-  if (highF) warning("Model had F on the upper boundary.\n")
+  if (highF) .MsgAlert("Model had F on the upper boundary.", type = "warning")
   
   NaF <- any(is.na(fit$report$F) | is.infinite(fit$report$F))
-  if (NaF) warning("Model had F with NA's")
+  if (NaF) .MsgAlert("Model had F with NA's", type = "warning")
   
   ### Output S4 object
   output <- new("RCModel", 
@@ -189,7 +189,7 @@ RCM_single_fit <- function(StockPars, RCMdata, condition = "catch", selectivity 
     
     do_catch_check <- catch_check_fn(1, list(fit$report), RCMdata = RCMdata)
     if (do_catch_check) {
-      warning("Note: there is predicted catch that deviates from observed catch by more than 1%.")
+      .MsgAlert("Note: there is predicted catch that deviates from observed catch by more than 1%.", type = "warning")
     }
   }
   .MsgAlert("Complete.", type = "success", silent = silent)

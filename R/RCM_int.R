@@ -126,8 +126,8 @@ RCM_int <- function(OM, RCMdata, condition = "catch", selectivity = "logistic", 
       }
       
     } else {
-      warning("Model did not converge. Returning the mean-fit model for evaluation.")
-      if (!is.null(dots$resample) && dots$resample) warning("Could not sample covariance matrix.")
+      .MsgAlert("Model did not converge. Returning the mean-fit model for evaluation.", type = "warning")
+      if (!is.null(dots$resample) && dots$resample) .MsgAlert("Could not sample covariance matrix.", type = "warning")
       res <- list(mean_fit_output$report) 
     }
     
@@ -150,7 +150,7 @@ RCM_int <- function(OM, RCMdata, condition = "catch", selectivity = "logistic", 
                                  FleetPars = FleetPars, mean_fit = TRUE, control = control, 
                                  start = start, map = map, dots = dots)
       
-      if (!mean_fit_output$report$conv) warning("Mean fit model did not appear to converge.")
+      if (!mean_fit_output$report$conv) .MsgAlert("Mean fit model did not appear to converge.", type = "warning")
     } else {
       mean_fit_output <- list()
     }
@@ -178,20 +178,20 @@ RCM_int <- function(OM, RCMdata, condition = "catch", selectivity = "logistic", 
   
   highF <- vapply(res, function(x) any(getElement(x, "F") >= max_F, na.rm = TRUE), logical(1))
   if (length(res) == 1) {
-    if (highF) warning("Model had F on the upper boundary.\n")
+    if (highF) .MsgAlert("Model had F on the upper boundary.", type = "warning")
   } else if (sum(highF)) {
     msg <- paste0(sum(highF), " out of ", nsim , " model fits had F on the upper boundary (F = ", 
                   max_F, "; ", round(100 * mean(highF), 2), "% of simulations).")
-    warning(msg)
+    .MsgAlert(msg, type = "warning")
     if (drop_highF) conv <- conv & !highF
   }
   
   NaF <- vapply(res, function(x) any(is.na(x$F) | is.infinite(x$F)), logical(1))
   if (length(res) == 1) {
-    if (NaF) warning("Model had F with NA's")
+    if (NaF) .MsgAlert("Model had F with NA's", type = "warning")
   } else if (sum(NaF)) {
     msg <- paste0(sum(NaF), " out of ", nsim , " iterations (", round(100 * mean(NaF), 2), "%) had F with NA's")
-    warning(msg)
+    .MsgAlert(msg, type = "warning")
     if (drop_nonconv) conv <- conv & !NaF
   }
   
@@ -664,7 +664,7 @@ RCM_retro <- function(x, nyr = 5, y, cores = 1) {
   
   conv <- pbsapply(seq_along(y), lapply_fn, new_args = new_args, x = x, n_y = n_y,
                    cl = if (cores > 1) .cl else NULL)
-  if (any(!conv)) warning("Peels that did not converge: ", paste0(which(!conv) - 1, collapse = " "))
+  if (any(!conv)) .MsgAlert("Peels that did not converge: {.val {y[!conv]}}", type = "warning")
   
   retro <- new("retro", Model = "RCM", Name = x@OM@Name, TS_var = TS_var, TS = retro_ts)
   if (data$nfleet > 1) {  

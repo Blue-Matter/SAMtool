@@ -80,7 +80,7 @@ projection <- function(Assessment, constrain = c("F", "Catch"), Ftarget, Catch, 
     obs_error <- list(array(1, c(p_sim, p_years, nsurvey)), matrix(1, p_sim, p_years))
   }
   if (missing(process_error)) process_error <- matrix(1, p_sim, p_years)
-  if (!Assessment@conv) warning("Assessment model did not appear to converge.")
+  if (!Assessment@conv) .MsgAlert("Assessment model did not appear to converge.", type = "warning")
 
   func <- paste0("projection_", Assessment@Model)
   pars <- list(Assessment = Assessment, constrain = constrain, Catch = Catch, Ftarget = Ftarget, p_years = p_years, p_sim = p_sim,
