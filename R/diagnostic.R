@@ -28,7 +28,7 @@ prelim_AM <- function(x, Assess, ncpus = NULL, ...) {
   if (inherits(x, "Hist")) {
     Data <- x@Data
   } else if (inherits(x, "OM")) {
-    message("Generating Hist object from OM via runMSE...")
+    .MsgAlert("Generating Hist object from OM via runMSE...", type = "info")
     runHist <- runMSE(x, Hist = TRUE, silent = TRUE)
     Data <- runHist@Data
   } else if (inherits(x, "Data")) {
@@ -38,25 +38,26 @@ prelim_AM <- function(x, Assess, ncpus = NULL, ...) {
   }
   
   Assess_char <- as.character(substitute(Assess))
+  x_char <- deparse(substitute(x))
   
   nsim <- nrow(Data@Cat)
   dots <- list(...)
-  if (length(dots) > 0) message("\nAdditional arguments to be provided to ", deparse(substitute(Assess)), ":\n", paste(names(dots), collapse = "\n"))
+  if (length(dots) > 0) .MsgAlert("Additional arguments to be provided to {.fn {Assess_char}}: {names(dots)}", type = "info")
   Assess <- match.fun(Assess)
   if (!inherits(Assess, "Assess")) cli::cli_abort("{.fn {Assess_char}} does not appear to be an Assess function.")
 
   if (cores > 1) parallel::clusterExport(.cl, varlist = c("Assess", "Data"))
   timing <- proc.time()
-  message(paste0("Running ", Assess_char, " with ", nsim, " simulations for ", deparse(substitute(x)), "."))
+  .MsgAlert("Running {Assess_char} with {nsim} simulations for {x_char}.", type = "info")
   res <- pblapply(1:nsim, Assess, Data = Data, ..., cl = if (cores > 1) .cl else NULL)
   timing2 <- (proc.time() - timing)[3]
-  message("Assessments complete.")
+  .MsgAlert("Assessments complete.", type = "info")
 
-  message(paste0("Total time to run ", nsim, " assessments: ", round(timing2, 1), " seconds"))
+  .MsgAlert("Total time to run {nsim} assessments: {round(timing2, 1)} seconds", type = "info")
 
   nonconv <- !vapply(res, getElement, logical(1), "conv")
-  message(paste0(sum(nonconv), " of ", nsim, " simulations (", round(100 *sum(nonconv)/nsim, 1), "%) failed to converge."))
-  if (sum(nonconv > 0)) message(paste("See simulation number:", paste(which(nonconv), collapse = " ")))
+  .MsgAlert("{sum(nonconv)} of {nsim} simulations ({round(100 * sum(nonconv)/nsim, 1)}%) failed to converge.", type = "info")
+  if (sum(nonconv > 0)) .MsgAlert("See simulation number: {which(nonconv)}", type = "info")
 
   return(invisible(res))
 }
@@ -120,7 +121,7 @@ diagnostic <- function(MSE, MP, gradient_threshold = 0.1, figure = TRUE) {
     MPs <- MPs[match_ind]
   }
 
-  message(paste0("Creating plots for MP:\n", paste(MPs, collapse = "\n")))
+  .MsgAlert("Creating plots for MP: {MPs}", type = "info")
   res_mat <- matrix(NA, ncol = length(MPs), nrow = 5)
   for(i in 1:length(MPs)) {
     objects <- MSE@PPD[[match(MPs[i], MSE@MPs)]]

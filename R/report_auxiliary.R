@@ -123,10 +123,10 @@ report <- function(Assessment, retro = NULL, filename = paste0("report_", Assess
   filename_rmd <- paste0(filename, ".Rmd")
 
   if (!dir.exists(dir)) {
-    message_info("Creating directory: \n", dir)
+    .MsgAlert("Creating directory: {dir}", type = "info")
     dir.create(dir)
   }
-  message_info("Writing markdown file: ", file.path(dir, filename_rmd))
+  .MsgAlert("Writing markdown file: {file.path(dir, filename_rmd)}", type = "info")
 
   if (Assessment@Model == "SCA2") Assessment@info$data$SR_type <- Assessment@info$SR
   dots <- list(...)
@@ -151,10 +151,10 @@ report <- function(Assessment, retro = NULL, filename = paste0("report_", Assess
   }
   render_args$quiet <- quiet
 
-  message_info("Rendering markdown file: ", file.path(dir, filename_rmd))
-  message_info("See help(plot.Assessment) to adjust report and file directory.")
+  .MsgAlert("Rendering markdown file: {file.path(dir, filename_rmd)}", type = "info")
+  .MsgAlert("See help(plot.Assessment) to adjust report and file directory.", type = "info")
   output_filename <- do.call(rmarkdown::render, render_args)
-  message("Rendered file: ", output_filename)
+  .MsgAlert("Rendered file: {output_filename}", type = "success")
 
   if (open_file) browseURL(output_filename)
   invisible(output_filename)

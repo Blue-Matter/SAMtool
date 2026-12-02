@@ -297,7 +297,7 @@ SP_production <- function(depletion, figure = TRUE) {
 
   if (length(depletion) > 1) {
     depletion <- depletion[1]
-    message_oops(paste("Function is not vectorized. Depletion value of", depletion, "is used."))
+    .MsgAlert("Function is not vectorized. Depletion value of {depletion} is used.", type = "warning")
   }
   if (depletion <= 0 || depletion >= 1) cli::cli_abort("Proposed depletion = {depletion} but value must be between 0 and 1.")
 

@@ -128,7 +128,7 @@ RCMstan <- function(RCModel, stanfit, sim, cores = 1, silent = FALSE) {
   if (any(sim_stan[, 2] > nsim_stan)) cli::cli_abort("There are only {nsim_stan} iterations in the stan model.")
   
   # Get samps
-  if (!silent) message_info("Sampling ", nsim, " iterations for the operating model...")
+  .MsgAlert("Sampling {nsim} iterations for the operating model...", type = "info", silent = silent)
   samps <- sapply(1:nsim, function(x) {
     chain <- sim_stan[x, 1]
     sim_out <- sim_stan[x, 2]
@@ -139,7 +139,7 @@ RCMstan <- function(RCModel, stanfit, sim, cores = 1, silent = FALSE) {
   obj <- RCModel@mean_fit$obj
   if (is.null(obj)) cli::cli_abort("No TMB object found in RCModel@mean_fit.")
     
-  if (!silent) message_info("Re-constructing population model from MCMC parameter samples...")
+  .MsgAlert("Re-constructing population model from MCMC parameter samples...", type = "info", silent = silent)
   
   if (cores > 1) {
     .cl <- parallel::makeCluster(as.integer(cores))
@@ -148,7 +148,7 @@ RCMstan <- function(RCModel, stanfit, sim, cores = 1, silent = FALSE) {
   res <- pblapply(1:nsim, RCM_report_samps, samps = samps[, -ncol(samps)], obj = obj, conv = TRUE, 
                   cl = if (cores > 1) .cl else NULL)
   
-  if (!silent) message("Updating operating model with MCMC samples...\n")
+  .MsgAlert("Updating operating model with MCMC samples...", type = "info", silent = silent)
   newOM <- RCM_update_OM(
     OM = OM, 
     report = res, 
@@ -170,7 +170,7 @@ RCMstan <- function(RCModel, stanfit, sim, cores = 1, silent = FALSE) {
   RCModel@report <- res
   RCModel@config$drop_sim <- integer(0)
   
-  if (!silent) message("Finished.")
+  .MsgAlert("Finished.", type = "info", silent = silent)
   
   return(RCModel)
 }

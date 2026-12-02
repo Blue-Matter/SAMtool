@@ -61,7 +61,7 @@ RCM_single_fit <- function(StockPars, RCMdata, condition = "catch", selectivity 
       maxage <- dim(RCMdata@CAA)[2] - 1 
     }
     RCMdata@Misc$maxage <- maxage
-    if (!silent) message("Maximum age in model set to ", maxage)
+    .MsgAlert("Maximum age in model set to {maxage}", type = "info", silent = silent)
   } else if (is.null(RCMdata@Misc$maxage)) {
     cli::cli_abort("No catch at age found to identify maximum age. Specify maxage in RCMdata@Misc$maxage.")
   }
@@ -74,12 +74,12 @@ RCM_single_fit <- function(StockPars, RCMdata, condition = "catch", selectivity 
   nfleet <- RCMdata@Misc$nfleet
   nsurvey <- RCMdata@Misc$nsurvey
   if (is.null(RCMdata@Misc$CurrentYr)) {
-    if (!silent) message("Specify the last historical year in RCMdata@Misc$CurrentYr.")
+    .MsgAlert("Specify the last historical year in RCMdata@Misc$CurrentYr.", type = "info", silent = silent)
     RCMdata@Misc$CurrentYr <- nyears
   }
   
   if (!silent) {
-    message("Passing user arguments (LWT, map, start, prior, etc.) to RCMdata@Misc..")
+    .MsgAlert("Passing user arguments (LWT, map, start, prior, etc.) to RCMdata@Misc..", type = "info")
   }
   RCMdata@Misc$LWT <- make_LWT(LWT, nfleet, nsurvey)
   RCMdata@Misc$map <- map
@@ -105,21 +105,21 @@ RCM_single_fit <- function(StockPars, RCMdata, condition = "catch", selectivity 
   
   if (!silent) {
     if (is.matrix(max_F)) {
-      message("Maximum F in RCM will vary between ", paste(range(max_F), collapse = "-"), ".\n\n")
+      .MsgAlert("Maximum F in RCM will vary between {paste(range(max_F), collapse = \"-\")}.", type = "info")
     } else {
-      message("Maximum F in RCM will be ", max_F, ".\n\n")
+      .MsgAlert("Maximum F in RCM will be {max_F}.", type = "info")
     }
   }
   
   # No comp data
   if (!any(RCMdata@CAA > 0, na.rm = TRUE) && !any(RCMdata@CAL > 0, na.rm = TRUE) && is.null(start$vul_par)) {
     if (!silent) {
-      message_info("No fishery length or age compositions were provided. Selectivity is fixed to default values. Use start argument to specify values.\n\n")
+      .MsgAlert("No fishery length or age compositions were provided. Selectivity is fixed to default values. Use start argument to specify values.", type = "info")
     }
     fix_sel <- TRUE
   } else {
     if (!silent) {
-      message_info("Selectivity starting values set to generic default values. If desired, use start argument to specify values.\n\n")
+      .MsgAlert("Selectivity starting values set to generic default values. If desired, use start argument to specify values.", type = "info")
     }
     fix_sel <- FALSE
   }
@@ -141,10 +141,7 @@ RCM_single_fit <- function(StockPars, RCMdata, condition = "catch", selectivity 
   
   # SR
   if (!silent) {
-    message(switch(StockPars$SRrel[1],
-                   "1" = "Beverton-Holt", 
-                   "2" = "Ricker",
-                   "3" = "Mesnil-Rochet"), " stock-recruitment relationship used.")
+    .MsgAlert("{switch(StockPars$SRrel[1], `1` = \"Beverton-Holt\", `2` = \"Ricker\", `3` = \"Mesnil-Rochet\")} stock-recruitment relationship used.", type = "info")
   }
   
   # Generate priors
@@ -195,7 +192,7 @@ RCM_single_fit <- function(StockPars, RCMdata, condition = "catch", selectivity 
       warning("Note: there is predicted catch that deviates from observed catch by more than 1%.")
     }
   }
-  if (!silent) message("Complete.")
+  .MsgAlert("Complete.", type = "success", silent = silent)
   
   return(output)
 }

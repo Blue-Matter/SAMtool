@@ -117,8 +117,8 @@ int_s_sel <- function(s_selectivity, nfleet, silent = FALSE) {
   if (is.null(s_selectivity)) return(-4)
   
   if (!silent) {
-    if (any(s_selectivity == "logistic")) message_info("Converting \"logistic\" index selectivity to \"logistic_length\"")
-    if (any(s_selectivity == "dome")) message_info("Converting \"dome\" index selectivity to \"dome_length\"")
+    if (any(s_selectivity == "logistic")) .MsgAlert("Converting \"logistic\" index selectivity to \"logistic_length\"", type = "info")
+    if (any(s_selectivity == "dome")) .MsgAlert("Converting \"dome\" index selectivity to \"dome_length\"", type = "info")
   }
   s_selectivity[s_selectivity == "logistic"] <- "logistic_length"
   s_selectivity[s_selectivity == "dome"] <- "dome_length"
@@ -142,7 +142,7 @@ int_s_sel <- function(s_selectivity, nfleet, silent = FALSE) {
   
   if (!silent) {
     nsurvey <- length(s_selectivity)
-    message_info("Index selectivity setup:")
+    .MsgAlert("Index selectivity setup:", type = "info")
     for(sur in 1:nsurvey) {
       if (s_sel[sur] > 0) {
         sout <- paste("fishery fleet", s_sel[sur])
@@ -156,7 +156,7 @@ int_s_sel <- function(s_selectivity, nfleet, silent = FALSE) {
                        "-1" = "logistic function (length)",
                        "0" = "dome function (length)")
       }
-      message_info("Index ", sur, ": ", sout, ifelse(sur == nsurvey, "\n\n", ""))
+      .MsgAlert("Index {sur}: {sout}", type = "info")
     }
   }
   
@@ -167,8 +167,8 @@ int_s_sel <- function(s_selectivity, nfleet, silent = FALSE) {
 int_sel <- function(selectivity, RCMdata, silent = FALSE) {
   
   if (!silent) {
-    if (any(selectivity == "logistic")) message_info("Converting \"logistic\" fishery selectivity to \"logistic_length\"")
-    if (any(selectivity == "dome")) message_info("Converting \"dome\" fishery selectivity to \"dome_length\"")
+    if (any(selectivity == "logistic")) .MsgAlert("Converting \"logistic\" fishery selectivity to \"logistic_length\"", type = "info")
+    if (any(selectivity == "dome")) .MsgAlert("Converting \"dome\" fishery selectivity to \"dome_length\"", type = "info")
   }
   selectivity[selectivity == "logistic"] <- "logistic_length"
   selectivity[selectivity == "dome"] <- "dome_length"
@@ -191,7 +191,7 @@ int_sel <- function(selectivity, RCMdata, silent = FALSE) {
   }
   
   if (!silent && !missing(RCMdata)) {
-    message_info("Fishery selectivity setup:")
+    .MsgAlert("Fishery selectivity setup:", type = "info")
     Yr <- RCMdata@Misc$CurrentYr - RCMdata@Misc$nyears:1 + 1
     no_blocks <- apply(RCMdata@sel_block, 2, function(x) length(unique(x)) == 1) %>% all()
     for(bb in 1:length(sel)) {
@@ -202,7 +202,7 @@ int_sel <- function(selectivity, RCMdata, silent = FALSE) {
                      "-1" = "logistic function (length)",
                      "0" = "dome function (length)")
       if (no_blocks) {
-        message_info("Fleet ", bb, ": ", fout, ifelse(bb == length(sel), "\n\n", ""))
+        .MsgAlert("Fleet {bb}: {fout}", type = "info")
       } else {
         fleet <- lapply(1:ncol(RCMdata@sel_block), function(ff) {
           y <- Yr[RCMdata@sel_block[, ff] == bb]
@@ -216,8 +216,7 @@ int_sel <- function(selectivity, RCMdata, silent = FALSE) {
             NULL
           }
         })
-        message_info("Block ", bb, " (", fout, ") assigned to fishery:\n", do.call(c, fleet) %>% paste(collapse = "\n"),
-                     ifelse(bb == length(sel), "\n\n", ""))
+        .MsgAlert("Block {bb} ({fout}) assigned to fishery: {do.call(c, fleet)}", type = "info")
       }
     }
   }
@@ -294,7 +293,7 @@ make_LWT <- function(LWT, nfleet, nsurvey) {
 #' @export
 check_RCMdata <- function(RCMdata, OM, condition = "catch", silent = FALSE) {
   
-  if (!silent) message_info("\nChecking data...\n")
+  .MsgAlert("Checking data...", type = "info", silent = silent)
   condition <- match.arg(condition, choices = c("catch", "catch2", "effort"), several.ok = TRUE)
 
   # Preliminary OM check for basics
@@ -402,12 +401,12 @@ check_RCMdata <- function(RCMdata, OM, condition = "catch", silent = FALSE) {
   }
   
   if (!silent) {
-    message(RCMdata@Misc$nfleet, " fleet(s) detected.")
-    message("RCM is conditioned on:")
-    message(paste0("Fleet ", 1:RCMdata@Misc$nfleet, ": ", RCMdata@Misc$condition, "\n"))
-    message(RCMdata@Misc$nyears, " years of data detected.")
-    message("First year in model: ", RCMdata@Misc$CurrentYr - RCMdata@Misc$nyears + 1)
-    message("Last year in model: ", RCMdata@Misc$CurrentYr)
+    .MsgAlert("{RCMdata@Misc$nfleet} fleet(s) detected.", type = "info")
+    .MsgAlert("RCM is conditioned on:", type = "info")
+    for (ff in seq_len(RCMdata@Misc$nfleet)) .MsgAlert("Fleet {ff}: {RCMdata@Misc$condition[ff]}", type = "info")
+    .MsgAlert("{RCMdata@Misc$nyears} years of data detected.", type = "info")
+    .MsgAlert("First year in model: {RCMdata@Misc$CurrentYr - RCMdata@Misc$nyears + 1}", type = "info")
+    .MsgAlert("Last year in model: {RCMdata@Misc$CurrentYr}", type = "info")
   }
 
   # Match number of historical years of catch/effort to OM
@@ -497,7 +496,7 @@ check_RCMdata <- function(RCMdata, OM, condition = "catch", silent = FALSE) {
     RCMdata@Misc$nsurvey <- 0
     RCMdata@Index <- RCMdata@I_sd <- matrix(NA, ncol = 1, nrow = RCMdata@Misc$nyears)
   }
-  if (!silent) message(RCMdata@Misc$nsurvey, " survey(s) detected.")
+  .MsgAlert("{RCMdata@Misc$nsurvey} survey(s) detected.", type = "info", silent = silent)
 
   # Process age comps
   if (sum(RCMdata@CAA, na.rm = TRUE)) {
@@ -522,7 +521,7 @@ check_RCMdata <- function(RCMdata, OM, condition = "catch", silent = FALSE) {
     if (dim(RCMdata@CAA)[3] != RCMdata@Misc$nfleet) {
       cli::cli_abort("Number of CAA slices ({dim(RCMdata@CAA)[3]}) does not equal nfleet ({RCMdata@Misc$nfleet}).")
     }
-    if (!silent) message("Fleet age comps (CAA) processed, assuming ages 0 - ", maxage, " in array.")
+    .MsgAlert("Fleet age comps (CAA) processed, assuming ages 0 - {maxage} in array.", type = "info", silent = silent)
     
     if (!length(RCMdata@CAA_ESS)) {
       RCMdata@CAA_ESS <- apply(RCMdata@CAA, c(1, 3), sum, na.rm = TRUE)
@@ -545,7 +544,7 @@ check_RCMdata <- function(RCMdata, OM, condition = "catch", silent = FALSE) {
   RCMdata@CAA <- apply(RCMdata@CAA, c(1, 3), find_na) %>% aperm(c(2, 1, 3))
   
   if (!missing(OM)) {
-    if (!silent) message("Checking OM and getting biological parameters...")
+    .MsgAlert("Checking OM and getting biological parameters...", type = "info", silent = silent)
     OM_samp <- check_OM_for_sampling(OM, RCMdata) # Sample life history, selectivity, and obs parameters
     
     set.seed(OM@seed)
@@ -564,7 +563,7 @@ check_RCMdata <- function(RCMdata, OM, condition = "catch", silent = FALSE) {
     if (dim(RCMdata@CAL)[1] != RCMdata@Misc$nyears) {
       cli::cli_abort("Number of CAL rows ({dim(RCMdata@CAL)[1]}) does not equal nyears ({RCMdata@Misc$nyears}).")
     }
-    if (!silent) message(dim(RCMdata@CAL)[2], " length bins detected in CAL.")
+    .MsgAlert("{dim(RCMdata@CAL)[2]} length bins detected in CAL.", type = "info", silent = silent)
     if (dim(RCMdata@CAL)[3] != RCMdata@Misc$nfleet) {
       cli::cli_abort("Number of CAL slices ({dim(RCMdata@CAA)[3]}) does not equal nfleet ({RCMdata@Misc$nfleet}).")
     }
@@ -592,7 +591,7 @@ check_RCMdata <- function(RCMdata, OM, condition = "catch", silent = FALSE) {
       RCMdata@MS_type <- "length"
     } else {
       RCMdata@MS_type <- match.arg(RCMdata@MS_type, choices = c("length", "weight"))
-      if (!silent) message("Mean ", RCMdata@MS_type, " data found.")
+      .MsgAlert("Mean {RCMdata@MS_type} data found.", type = "info", silent = silent)
     }
     if (is.vector(RCMdata@MS)) {
       if (length(RCMdata@MS) != RCMdata@Misc$nyears) cli::cli_abort("Mean size vector (MS) must be of length {RCMdata@Misc$nyears}.")
@@ -629,8 +628,7 @@ check_RCMdata <- function(RCMdata, OM, condition = "catch", silent = FALSE) {
   
   if (any(grepl("catch", RCMdata@Misc$condition)) && any(RCMdata@C_eq > 0)) {
     if (!silent) {
-      message_info("Equilibrium catch was detected. The corresponding equilibrium F will be estimated for fleets: ", 
-                   grep("catch", RCMdata@Misc$condition) %>% paste(collapse = " "))
+      .MsgAlert("Equilibrium catch was detected. The corresponding equilibrium F will be estimated for fleets: {grep(\"catch\", RCMdata@Misc$condition)}", type = "info")
     }
   }
 
@@ -639,8 +637,7 @@ check_RCMdata <- function(RCMdata, OM, condition = "catch", silent = FALSE) {
     if (length(RCMdata@E_eq) == 1) RCMdata@E_eq <- rep(RCMdata@E_eq, RCMdata@Misc$nfleet)
     if (length(RCMdata@E_eq) < RCMdata@Misc$nfleet) cli::cli_abort("E_eq needs to be of length nfleet ({RCMdata@Misc$nfleet}).")
     if (any(RCMdata@E_eq > 0) && !silent) {
-      message_info("Equilibrium effort was detected. The corresponding equilibrium F will be estimated for fleets: ", 
-                   grep("effort", RCMdata@Misc$condition) %>% paste(collapse = " "))
+      .MsgAlert("Equilibrium effort was detected. The corresponding equilibrium F will be estimated for fleets: {grep(\"effort\", RCMdata@Misc$condition)}", type = "info")
     }
   }
 
@@ -664,7 +661,7 @@ check_RCMdata <- function(RCMdata, OM, condition = "catch", silent = FALSE) {
     if (dim(RCMdata@IAA)[3] != RCMdata@Misc$nsurvey) {
       cli::cli_abort("Number of CAA slices ({dim(RCMdata@IAA)[3]}) does not equal nsurvey ({RCMdata@Misc$nsurvey}).")
     }
-    if (!silent) message("Index age comps (IAA) processed, assuming ages 0 - ", maxage, " in array.")
+    .MsgAlert("Index age comps (IAA) processed, assuming ages 0 - {maxage} in array.", type = "info", silent = silent)
     
     if (!length(RCMdata@IAA_ESS)) {
       RCMdata@IAA_ESS <- apply(RCMdata@IAA, c(1, 3), sum, na.rm = TRUE)
@@ -691,7 +688,7 @@ check_RCMdata <- function(RCMdata, OM, condition = "catch", silent = FALSE) {
     if (dim(RCMdata@IAL)[1] != RCMdata@Misc$nyears) {
       cli::cli_abort("Number of IAL rows ({dim(RCMdata@IAL)[1]}) does not equal nyears ({RCMdata@Misc$nyears}).")
     }
-    if (!silent) message(dim(RCMdata@IAL)[2], " length bins detected in IAL.")
+    .MsgAlert("{dim(RCMdata@IAL)[2]} length bins detected in IAL.", type = "info", silent = silent)
     if (dim(RCMdata@IAL)[3] != RCMdata@Misc$nsurvey) {
       cli::cli_abort("Number of IAL slices ({dim(RCMdata@IAL)[3]}) does not equal nsurvey ({RCMdata@Misc$nsurvey}).")
     }

@@ -194,7 +194,7 @@ DD_ <- function(x = 1, Data, state_space = FALSE, condition = c("catch", "effort
   nsurvey <- ncol(I_hist)
 
   if (condition == "effort") {
-    if (nsurvey > 1) message("Only one index time series can be used when conditioning on effort.", call. = FALSE)
+    if (nsurvey > 1) .MsgAlert("Only one index time series can be used when conditioning on effort.", type = "info")
     E_hist <- C_hist/I_hist[, 1]
     if (any(is.na(E_hist))) cli::cli_abort("Missing values in catch and index in Data object.")
     E_rescale <- 1/mean(E_hist)

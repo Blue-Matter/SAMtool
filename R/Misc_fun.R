@@ -493,14 +493,7 @@ make_prior <- function(prior, nsurvey, SR_rel, dots = list(), msg = TRUE) { # lo
     use_prior[1] <- as.integer(prior$R0[1]) # 1 - lognormal, 2 - uniform on log-R0, 3 - uniform on R0
     
     if (msg) {
-      message(
-        switch(
-          use_prior[1],
-          "1" = "Lognormal prior for R0 found.",
-          "2" = "Uniform prior for log(R0) found.",
-          "3" = "Uniform prior for R0 found."
-        )
-      )
+      .MsgAlert("{switch(use_prior[1], `1` = \"Lognormal prior for R0 found.\", `2` = \"Uniform prior for log(R0) found.\", `3` = \"Uniform prior for R0 found.\")}", type = "info")
     }
     
     if (use_prior[1] == 1) {
@@ -511,7 +504,7 @@ make_prior <- function(prior, nsurvey, SR_rel, dots = list(), msg = TRUE) { # lo
     }
   }
   if (!is.null(prior$h)) {
-    if (msg) message("Prior for steepness (h) found.")
+    if (msg) .MsgAlert("Prior for steepness (h) found.", type = "info")
     use_prior[2] <- 1L
     if (SR_rel == 1) { #BH
       a <- MSEtool::alphaconv(1.25 * prior$h[1] - 0.25, 1.25 * prior$h[2])
@@ -525,12 +518,12 @@ make_prior <- function(prior, nsurvey, SR_rel, dots = list(), msg = TRUE) { # lo
     }
   }
   if (!is.null(prior$M)) {
-    if (msg) message("Prior for log_M found.")
+    if (msg) .MsgAlert("Prior for log_M found.", type = "info")
     use_prior[3] <- 1L
     pr_matrix[3, ] <- c(log(prior$M[1]), prior$M[2])
   }
   if (!no_index && !is.null(prior$q)) {
-    if (msg) message("Prior for q found.")
+    if (msg) .MsgAlert("Prior for q found.", type = "info")
     if (nsurvey == 1) {
       if (is.matrix(prior$q)) {
         pr_matrix[4, ] <- prior$q[1, ]

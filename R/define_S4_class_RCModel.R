@@ -289,16 +289,16 @@ setMethod("plot", signature(x = "RCModel", y = "missing"),
 
             # Generate markdown report
             if (!dir.exists(dir)) {
-              message_info("Creating directory: \n", dir)
+              .MsgAlert("Creating directory: {dir}", type = "info")
               dir.create(dir)
             }
             write(do.call(c, rmd), file = filename_rmd)
 
             # Rendering markdown file
-            message_info("Rendering markdown file: ", filename_rmd)
-            message_info("See help(plot.RCModel) to adjust report and file directory.")
+            .MsgAlert("Rendering markdown file: {filename_rmd}", type = "info")
+            .MsgAlert("See help(plot.RCModel) to adjust report and file directory.", type = "info")
             output_filename <- do.call(rmarkdown::render, render_args)
-            message("Rendered file: ", output_filename)
+            .MsgAlert("Rendered file: {output_filename}", type = "success")
 
             if (open_file) browseURL(output_filename)
             invisible(output_filename)
@@ -404,7 +404,7 @@ compare_RCM <- function(..., compare = FALSE, filename = "compare_RCM", dir = te
 
   #### MSY comparisons
   if (compare) {
-    message_info("Running runMSE() to get MSY reference points...")
+    .MsgAlert("Running runMSE() to get MSY reference points...", type = "info")
     
     if (cores > 1) {
       .cl <- parallel::makeCluster(cores)
@@ -495,15 +495,15 @@ compare_RCM <- function(..., compare = FALSE, filename = "compare_RCM", dir = te
 
   # Generate markdown report
   if (!dir.exists(dir)) {
-    message_info("Creating directory: \n", dir)
+    .MsgAlert("Creating directory: {dir}", type = "info")
     dir.create(dir)
   }
   write(rmd, file = file.path(dir, filename_rmd))
 
   # Rendering markdown file
-  message_info("Rendering markdown file: ", file.path(dir, filename_rmd))
+  .MsgAlert("Rendering markdown file: {file.path(dir, filename_rmd)}", type = "info")
   output_filename <- do.call(rmarkdown::render, render_args)
-  message("Rendered file: ", output_filename)
+  .MsgAlert("Rendered file: {output_filename}", type = "success")
 
   if (open_file) browseURL(output_filename)
   invisible(output_filename)

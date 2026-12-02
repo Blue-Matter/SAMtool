@@ -30,7 +30,7 @@ RCM_int <- function(OM, RCMdata, condition = "catch", selectivity = "logistic", 
   nsurvey <- RCMdata@Misc$nsurvey
   
   if (!silent) {
-    message("Passing user arguments (LWT, map, start, prior, etc.) to RCMdata@Misc..")
+    .MsgAlert("Passing user arguments (LWT, map, start, prior, etc.) to RCMdata@Misc..", type = "info")
   }
   RCMdata@Misc$LWT <- make_LWT(LWT, nfleet, nsurvey)
   RCMdata@Misc$map <- map
@@ -45,17 +45,17 @@ RCM_int <- function(OM, RCMdata, condition = "catch", selectivity = "logistic", 
   OM@maxF <- max(max_F)
   if (!silent) {
     if (is.matrix(max_F)) {
-      message("Maximum F in RCM will vary between ", paste(range(max_F), collapse = "-"), ".")
+      .MsgAlert("Maximum F in RCM will vary between {paste(range(max_F), collapse = \"-\")}.", type = "info")
     } else {
-      message("Maximum F in RCM will be ", max_F, "")
+      .MsgAlert("Maximum F in RCM will be {max_F}", type = "info")
     }
-    message("Update OM@maxF = ", OM@maxF, ".\n\n")
+    .MsgAlert("Update OM@maxF = {OM@maxF}.", type = "info")
   }
   
   # No comp data
   if (!any(RCMdata@CAA > 0, na.rm = TRUE) && !any(RCMdata@CAL > 0, na.rm = TRUE)) {
     fix_sel <- TRUE
-    if (!silent) message_info("No fishery length or age compositions were provided. Selectivity is fixed to values from OM.\n\n")
+    .MsgAlert("No fishery length or age compositions were provided. Selectivity is fixed to values from OM.", type = "info", silent = silent)
   } else {
     fix_sel <- FALSE
   }
@@ -77,10 +77,7 @@ RCM_int <- function(OM, RCMdata, condition = "catch", selectivity = "logistic", 
   
   # SR
   if (!silent) {
-    message(switch(OM@SRrel,
-                   "1" = "Beverton-Holt", 
-                   "2" = "Ricker",
-                   "3" = "Mesnil-Rochet"), " stock-recruitment relationship used.")
+    .MsgAlert("{switch(OM@SRrel, `1` = \"Beverton-Holt\", `2` = \"Ricker\", `3` = \"Mesnil-Rochet\")} stock-recruitment relationship used.", type = "info")
   }
   
   # Generate priors
@@ -106,7 +103,7 @@ RCM_int <- function(OM, RCMdata, condition = "catch", selectivity = "logistic", 
   
   if (all(par_identical_sims)) { # All identical sims detected
       
-    if (!silent) message_info("All ", nsim, " replicates are identical. Fitting one model...")
+    .MsgAlert("All {nsim} replicates are identical. Fitting one model...", type = "info", silent = silent)
     
     mean_fit_output <- RCM_est(RCMdata = RCMdata, selectivity = sel, s_selectivity = s_sel,
                                LWT = RCMdata@Misc$LWT, comp_like = comp_like, prior = prior_rcm, 
@@ -117,14 +114,14 @@ RCM_int <- function(OM, RCMdata, condition = "catch", selectivity = "logistic", 
     if (mean_fit_output$report$conv) {
       
       if (!is.null(dots$resample) && dots$resample) { # Re-sample covariance matrix
-        if (!silent) message_info("Sampling covariance matrix for nsim = ", nsim, " replicates...")
+        .MsgAlert("Sampling covariance matrix for nsim = {nsim} replicates...", type = "info", silent = silent)
 
         samps <- mvtnorm::rmvnorm(nsim, mean_fit_output$opt$par, mean_fit_output$SD$cov.fixed)
         
         res <- .lapply(1:nsim, RCM_report_samps, samps = samps, 
                        obj = mean_fit_output$obj, conv = mean_fit_output$report$conv)
       } else {
-        if (!silent) message("Model converged and will be replicated for all simulations.")
+        .MsgAlert("Model converged and will be replicated for all simulations.", type = "info", silent = silent)
         res <- list(mean_fit_output$report) 
       }
       
@@ -138,7 +135,7 @@ RCM_int <- function(OM, RCMdata, condition = "catch", selectivity = "logistic", 
     conv <- rep(mean_fit_output$report$conv, nsim)
     
   } else {
-    if (!silent) message_info("Fitting model (", nsim, " simulations) ...")
+    .MsgAlert("Fitting model ({nsim} simulations) ...", type = "info", silent = silent)
     
     mod <- .lapply(X = 1:nsim, FUN = RCM_est, RCMdata = RCMdata, selectivity = sel, s_selectivity = s_sel,
                    LWT = RCMdata@Misc$LWT, comp_like = comp_like, prior = prior_rcm, 
@@ -146,7 +143,7 @@ RCM_int <- function(OM, RCMdata, condition = "catch", selectivity = "logistic", 
                    FleetPars = FleetPars, control = control, start = start, map = map, dots = dots)
     
     if (mean_fit) { ### Fit to life history means if mean_fit = TRUE
-      if (!silent) message_info("Generating additional model fit from mean values of parameters in the operating model...\n")
+      .MsgAlert("Generating additional model fit from mean values of parameters in the operating model...", type = "info", silent = silent)
       mean_fit_output <- RCM_est(RCMdata = RCMdata, selectivity = sel, s_selectivity = s_sel,
                                  LWT = RCMdata@Misc$LWT, comp_like = comp_like, prior = prior_rcm, 
                                  max_F = max_F, integrate = integrate, StockPars = StockPars,
@@ -162,8 +159,8 @@ RCM_int <- function(OM, RCMdata, condition = "catch", selectivity = "logistic", 
     if (!is.null(dots$resample) && dots$resample) {
       
       if (!silent) {
-        message_info("Sampling covariance matrix once for each replicate...")
-        if (any(!conv)) message_info("(will not sample non-converged simulations)")
+        .MsgAlert("Sampling covariance matrix once for each replicate...", type = "info")
+        if (any(!conv)) .MsgAlert("(will not sample non-converged simulations)", type = "info")
       }
       res <- .lapply(1:nsim, function(x) {
         if (conv[x]) {
@@ -200,11 +197,11 @@ RCM_int <- function(OM, RCMdata, condition = "catch", selectivity = "logistic", 
   
   keep <- !logical(OM@nsim) # Keep all simulations
   if (length(res) > 1 && sum(conv) < nsim) {
-    if (!silent) message_oops("Non-converged iteration(s): ", paste(which(!conv), collapse = " "), "\n\n")
+    .MsgAlert("Non-converged iteration(s): {which(!conv)}", type = "warning", silent = silent)
     if (!sum(conv)) {
-      if (!silent) message_oops("Non-converged for all iterations. Returning all for evaluation.\n\n")
+      .MsgAlert("Non-converged for all iterations. Returning all for evaluation.", type = "warning", silent = silent)
     } else if (drop_nonconv || drop_highF) {
-      if (!silent) message_info("Non-converged and/or highF iterations will be removed.\n\n")
+      .MsgAlert("Non-converged and/or highF iterations will be removed.", type = "info", silent = silent)
       keep <- conv
     }
   }
@@ -235,7 +232,7 @@ RCM_int <- function(OM, RCMdata, condition = "catch", selectivity = "logistic", 
   # Data in cpars
   if (sum(RCMdata@Chist > 0, na.rm = TRUE) || nsurvey > 0) {
     
-    if (!silent) message_info("Adding some RCMdata inputs into OM@cpars$Data:\n\n")
+    .MsgAlert("Adding some RCMdata inputs into OM@cpars$Data:", type = "info", silent = silent)
     real_Data <- new("Data")
     real_Data@Year <- (output@OM@CurrentYr - output@OM@nyears + 1):output@OM@CurrentYr
     real_Data@LHYear <- max(real_Data@Year)
@@ -246,21 +243,21 @@ RCM_int <- function(OM, RCMdata, condition = "catch", selectivity = "logistic", 
         matrix(1, nyears)
       
       if (!silent) {
-        message("Historical catch data added to OM@cpars$Data@Cat.")
-        if (nfleet > 1) message("Annual catch CV is a weighted average by fleet-specific catch.")
+        .MsgAlert("Historical catch data added to OM@cpars$Data@Cat.", type = "info")
+        if (nfleet > 1) .MsgAlert("Annual catch CV is a weighted average by fleet-specific catch.", type = "info")
       }
       
     }
     if (nfleet == 1) {
       if (sum(RCMdata@CAA, na.rm = TRUE)) {
         real_Data@CAA <- aperm(RCMdata@CAA, c(3, 1, 2))
-        if (!silent) message("Age comps added to OM@cpars$Data@CAA (nfleet = 1).")
+        .MsgAlert("Age comps added to OM@cpars$Data@CAA (nfleet = 1).", type = "info", silent = silent)
       }
       if (sum(RCMdata@CAL, na.rm = TRUE)) {
         real_Data@CAL <- aperm(RCMdata@CAL, c(3, 1, 2))
         real_Data@CAL_mids <- RCMdata@Misc$lbinmid
         real_Data@CAL_bins <- RCMdata@Misc$lbin
-        if (!silent) message("Length comps added to OM@cpars$Data@CAL (nfleet = 1).")
+        .MsgAlert("Length comps added to OM@cpars$Data@CAL (nfleet = 1).", type = "info", silent = silent)
       }
     }
     if (.hasSlot(real_Data, "AddInd") && nsurvey > 0) {
@@ -278,7 +275,7 @@ RCM_int <- function(OM, RCMdata, condition = "catch", selectivity = "logistic", 
       
       # Override to ensure index beta = 1
       output@OM@cpars$AddIbeta <- matrix(1, output@OM@nsim, nsurvey)
-      if (!silent) message("Historical indices added to OM@cpars$Data@AddInd.")
+      .MsgAlert("Historical indices added to OM@cpars$Data@AddInd.", type = "info", silent = silent)
     }
     output@OM@cpars$Data <- real_Data
   }
@@ -306,7 +303,7 @@ RCM_int <- function(OM, RCMdata, condition = "catch", selectivity = "logistic", 
       }
     }
   }
-  if (!silent) message("Complete.")
+  .MsgAlert("Complete.", type = "success", silent = silent)
   
   return(output)
 }
@@ -323,15 +320,15 @@ RCM_update_OM <- function(OM, report, StockPars = NULL, obj_data, maxage, nyears
   RCM_val <- .RCM_update_OM(report, obj_data, maxage, nyears, proyears, nsim)
   
   ### R0
-  if (!silent) message("Updating operating model:\n\n")
+  .MsgAlert("Updating operating model:", type = "info", silent = silent)
   OM@cpars$R0 <- RCM_val$R0
-  if (!silent) message("Range of unfished age-0 recruitment (OM@cpars$R0): ", paste(round(range(OM@cpars$R0), 2), collapse = " - "))
+  .MsgAlert("Range of unfished age-0 recruitment (OM@cpars$R0): {paste(round(range(OM@cpars$R0), 2), collapse = \" - \")}", type = "info", silent = silent)
   
   ### Depletion and init D - init D is only reported, OM setup for initD by adjusting rec devs
-  if (!silent) message("Range of initial spawning depletion: ", paste(round(range(RCM_val$initD), 2), collapse = " - "))
+  .MsgAlert("Range of initial spawning depletion: {paste(round(range(RCM_val$initD), 2), collapse = \" - \")}", type = "info", silent = silent)
   
   OM@cpars$D <- RCM_val$D
-  if (!silent) message("Range of spawning depletion (OM@cpars$D): ", paste(round(range(OM@cpars$D), 2), collapse = " - "), "\n")
+  .MsgAlert("Range of spawning depletion (OM@cpars$D): {paste(round(range(OM@cpars$D), 2), collapse = \" - \")}", type = "info", silent = silent)
   
   ### Selectivity and F
   ### Find
@@ -343,13 +340,13 @@ RCM_update_OM <- function(OM, report, StockPars = NULL, obj_data, maxage, nyears
   
   if (maxFind > OM@maxF) {
     OM@maxF <- maxFind
-    if (!silent) message("Updating OM@maxF to maximum F across all fleets: ", round(maxFind, 2))
+    .MsgAlert("Updating OM@maxF to maximum F across all fleets: {round(maxFind, 2)}", type = "info", silent = silent)
   }
   
   OM@cpars$qs <- rep(1, nsim)
   if (!silent) {
-    message("Historical F set with OM@cpars$Find and OM@cpars$qs.")
-    message("Annual selectivity at age set in OM@cpars$V. Projection period uses selectivity of last historical year.")
+    .MsgAlert("Historical F set with OM@cpars$Find and OM@cpars$qs.", type = "info")
+    .MsgAlert("Annual selectivity at age set in OM@cpars$V. Projection period uses selectivity of last historical year.", type = "info")
   }
   
   Eff <- apply(OM@cpars$Find, 2, range)
@@ -363,16 +360,16 @@ RCM_update_OM <- function(OM, report, StockPars = NULL, obj_data, maxage, nyears
   #    any(obj_data$IAL_hist > 0, na.rm = TRUE)) {
     OM@cpars$CAL_bins <- obj_data$lbin
     OM@cpars$CAL_binsmid <- obj_data$lbinmid
-    if (!silent) message("RCMdata length bins will be added to OM.")
+    .MsgAlert("RCMdata length bins will be added to OM.", type = "info", silent = silent)
     if (!is.null(RCM_val$SLarray)) {
       OM@cpars$SLarray <- RCM_val$SLarray
-      if (!silent) message("Annual selectivity at length set in OM@cpars$SLarray (used to simulate length data).")
+      .MsgAlert("Annual selectivity at length set in OM@cpars$SLarray (used to simulate length data).", type = "info", silent = silent)
     }
   #}
   
   ### Rec devs
   OM@cpars$Perr <- RCM_val$procsd
-  if (!silent) message("Recruitment standard deviation set in OM@cpars$Perr: ", paste(round(range(OM@cpars$Perr), 2), collapse = " - "))
+  .MsgAlert("Recruitment standard deviation set in OM@cpars$Perr: {paste(round(range(OM@cpars$Perr), 2), collapse = \" - \")}", type = "info", silent = silent)
   
   if (!is.null(StockPars$Perr_y)) {
     Perr_y <- StockPars$Perr_y
@@ -381,18 +378,18 @@ RCM_update_OM <- function(OM, report, StockPars = NULL, obj_data, maxage, nyears
   }
   Perr_y[, 1:maxage] <- RCM_val$early_Perr
   Perr_y[, maxage + 1:nyears] <- RCM_val$Perr
-  if (!silent) message("Historical recruitment deviations set in OM@cpars$Perr_y.")
+  .MsgAlert("Historical recruitment deviations set in OM@cpars$Perr_y.", type = "info", silent = silent)
   
   # Resample future recruitment with autocorrelation
   OM@cpars$AC <- RCM_val$AC
   OM@AC <- range(RCM_val$AC)
   if (any(RCM_val$AC != 0)) {
-    if (!silent) message("Range of recruitment autocorrelation OM@AC: ", paste(round(range(OM@AC), 2), collapse = " - "))
+    .MsgAlert("Range of recruitment autocorrelation OM@AC: {paste(round(range(OM@AC), 2), collapse = \" - \")}", type = "info", silent = silent)
     
     OM@cpars$Perr_y <- RCM_sample_future_dev(obj_data$est_rec_dev, RCM_val$procsd, RCM_val$AC, 
                                              RCM_val$log_rec_dev, Perr_y, maxage, nyears, proyears,
                                              silent = silent)
-    if (!silent) message("Future recruitment deviations in OM@cpars$Perr_y sampled with autocorrelation.")
+    .MsgAlert("Future recruitment deviations in OM@cpars$Perr_y sampled with autocorrelation.", type = "info", silent = silent)
   } else {
     OM@cpars$Perr_y <- Perr_y
   }
@@ -419,7 +416,7 @@ RCM_update_OM <- function(OM, report, StockPars = NULL, obj_data, maxage, nyears
     
     OM@cpars$SRR <- list(SRRfun = SRRfun, SRRpars = SRRpars,
                          relRfun = relRfun, SPRcrashfun = SPRcrashfun)
-    if (!silent) message("Mesnil-Rochet stock recruitment relationship specified in OM@cpars$SRR.")
+    .MsgAlert("Mesnil-Rochet stock recruitment relationship specified in OM@cpars$SRR.", type = "info", silent = silent)
   }
   
   ### Assign OM variables that were used in the RCM to the output
@@ -455,11 +452,11 @@ RCM_update_OM <- function(OM, report, StockPars = NULL, obj_data, maxage, nyears
   } else if (!is.null(StockPars$M_ageArray)) {
     OM@cpars$M_ageArray <- StockPars$M_ageArray
   }
-  if (!silent) message("Growth, maturity, natural mortality, and stock recruit parameters from RCM are set in OM@cpars.\n\n")
+  .MsgAlert("Growth, maturity, natural mortality, and stock recruit parameters from RCM are set in OM@cpars.", type = "info", silent = silent)
   
   if (!obj_data$plusgroup) {
     OM@cpars$plusgroup <- 0L
-    if (!silent) message("No plus group was used in RCM.")
+    .MsgAlert("No plus group was used in RCM.", type = "info", silent = silent)
   }
   return(list(OM = OM, RCM_val = RCM_val))
 }
@@ -575,7 +572,7 @@ RCM_sample_future_dev <- function(est_rec_dev, procsd, AC, log_rec_dev, Perr_y, 
       log_rec_dev[, yr_hist_sample:nyears] <- do.call(rbind, samp_hist)
       
       Perr_y[, (maxage + yr_hist_sample):(maxage + nyears)] <- exp(log_rec_dev[, yr_hist_sample:nyears])
-      if (!silent) message("Historical recruitment deviations sampled with autocorrelation starting in year ", yr_hist_sample, " out of OM@nyears = ", nyears)
+      .MsgAlert("Historical recruitment deviations sampled with autocorrelation starting in year {yr_hist_sample} out of OM@nyears = {nyears}", type = "info", silent = silent)
     }
   }
   samp_proj <- Map(dev_AC, AC = AC, stdev = procsd, 
@@ -760,7 +757,7 @@ profile_likelihood_RCM <- function(x, cores = 1, ...) {
                    random = x@mean_fit$obj$env$random)
   
   if (!is.null(dots$D)) {
-    if (length(dots) > 1) message("Only doing depletion profile...")
+    if (length(dots) > 1) .MsgAlert("Only doing depletion profile...", type = "info")
     if (!requireNamespace("reshape2", quietly = TRUE)) {
       cli::cli_abort("Please install the reshape2 package to run this profile.")
     }
