@@ -11,83 +11,114 @@ rmd_fit_comps <- function(year, obs, fit, type = c("bubble_data", "annual", "bub
     "```\n")
 }
 
-rmd_RCM_fleet_output <- function(ff, f_name) {
+rmd_RCM_fleet_output <- function(ff, f_name, compare_only = FALSE) {
+  
+  if (compare_only) {
+    rmd_fsel <- c(
+      "```{r, fig.cap = \"Terminal year length selectivity.\"}",
+      paste0("plot_RCM_fsel_terminal(x, f = ", ff, ", name = f_name[", ff, "], scenario = scenario)"),
+      "```",
+      "",
+      "```{r, fig.cap = \"Terminal year selectivity at age.\"}",
+      paste0("plot_RCM_fsel_terminal(x, f = ", ff, ", name = f_name[", ff, "], type = \"age\", Age = Age, scenario = scenario)"),
+      "```"
+    )
+  } else {
+    rmd_fsel <- c(
+      "```{r, fig.cap = \"Length selectivity.\"}",
+      paste0("plot_RCM_fsel_block(x, f = ", ff, ", name = f_name[", ff, "], Year = Year)"),
+      "```",
+      "",
+      "```{r, fig.cap = \"Age-based selectivity.\"}",
+      paste0("plot_RCM_fsel_block(x, f = ", ff, ", name = f_name[", ff, "], type = \"age\", Year = Year, Age = Age)"),
+      "```"
+    )
+  }
+  
   ans <- c(
     paste("###", f_name[ff]),
     "",
-    "```{r, fig.cap = \"Length selectivity.\"}",
-    paste0("plot_RCM_fsel(x, f = ", ff, ", name = f_name[", ff, "], Year = Year)"),
-    "```",
-    "",
-    "```{r, fig.cap = \"Age-based selectivity.\"}",
-    paste0("plot_RCM_fsel(x, f = ", ff, ", name = f_name[", ff, "], type = \"age\", Year = Year, Age = Age)"),
-    "```",
+    rmd_fsel,
     "",
     "```{r, fig.cap = \"Fishing Mortality.\"}",
-    paste0("plot_RCM_F(x, f = ", ff, ", name = f_name[", ff, "], Year = Year)"),
+    paste0("plot_RCM_F(x, f = ", ff, ", name = f_name[", ff, "], Year = Year, scenario = scenario)"),
     "```",
     "",
     "```{r, fig.cap = \"Observed (black) and predicted (red) catch.\"}",
-    paste0("plot_RCM_Catch(x, f = ", ff, ", name = f_name[", ff, "], Year = Year)"),
+    paste0("plot_RCM_Catch(x, f = ", ff, ", name = f_name[", ff, "], Year = Year, scenario = scenario)"),
     "```",
     "",
     "```{r, fig.cap = \"Observed (black) and predicted (red) mean age (derived from age composition).\"}",
-    paste0("plot_RCM_MA(x, f = ", ff, ", name = f_name[", ff, "], Year = Year, Age = Age)"),
+    paste0("plot_RCM_MA(x, f = ", ff, ", name = f_name[", ff, "], Year = Year, Age = Age, scenario = scenario)"),
     "```",
     "",
     "```{r, fig.cap = \"Observed (black) and predicted (red) mean lengths.\"}",
-    paste0("plot_RCM_ML(x, f = ", ff, ", name = f_name[", ff, "], Year = Year)"),
+    paste0("plot_RCM_ML(x, f = ", ff, ", name = f_name[", ff, "], Year = Year, scenario = scenario)"),
     "```",
     "",
     "```{r, fig.cap = \"Observed (black) and predicted (red) mean weights.\"}",
-    paste0("plot_RCM_MW(x, f = ", ff, ", name = f_name[", ff, "], Year = Year)"),
-    "```",
-    "",
-    "```{r, fig.cap = \"Observed (black) and predicted (red) age composition.\"}",
-    paste0("plot_RCM_agecomp(x, f = ", ff, ", Year = Year, Age = Age)"),
-    "```",
-    "",
-    "```{r, fig.cap = \"Observed (black) and predicted (red) length composition.\"}",
-    paste0("plot_RCM_lencomp(x, f = ", ff, ", Year = Year)"),
+    paste0("plot_RCM_MW(x, f = ", ff, ", name = f_name[", ff, "], Year = Year, scenario = scenario)"),
     "```",
     ""
   )
+  
+  # Add age/length compositions
+  if (!compare_only) {
+    ans <- c(
+      ans,
+      "```{r, fig.cap = \"Observed (black) and predicted (red) age composition.\"}",
+      paste0("plot_RCM_agecomp(x, f = ", ff, ", Year = Year, Age = Age)"),
+      "```",
+      "",
+      "```{r, fig.cap = \"Observed (black) and predicted (red) length composition.\"}",
+      paste0("plot_RCM_lencomp(x, f = ", ff, ", Year = Year)"),
+      "```",
+      ""
+    )
+  }
   return(ans)
 }
 
-rmd_RCM_index_output <- function(s, s_name) {
+rmd_RCM_index_output <- function(s, s_name, compare_only = FALSE) {
   ans <- c(
     paste("###", s_name[s]),
     "",
     "```{r, fig.cap = \"Length selectivity.\"}",
-    paste0("plot_RCM_isel(x, s = ", s, ", name = s_name[", s, "])"),
+    paste0("plot_RCM_isel(x, s = ", s, ", name = s_name[", s, "], scenario = scenario)"),
     "```",
     "",
     "```{r, fig.cap = \"Age-based selectivity in last historical year.\"}",
-    paste0("plot_RCM_isel(x, s = ", s, ", name = s_name[", s, "], type = \"age\", Age = Age)"),
+    paste0("plot_RCM_isel(x, s = ", s, ", name = s_name[", s, "], type = \"age\", Age = Age, scenario = scenario)"),
     "```",
     "",
     "```{r, fig.cap = \"Observed (black) and predicted (red) index.\"}",
-    paste0("plot_RCM_index(x, s = ", s, ", name = s_name[", s, "], Year = Year)"),
+    paste0("plot_RCM_index(x, s = ", s, ", name = s_name[", s, "], Year = Year, scenario = scenario)"),
     "```",
     "",
     "```{r, fig.cap = \"Observed (black) and predicted (red) mean age (derived from age composition).\"}",
-    paste0("plot_RCM_MA(x, s = ", s, ", name = s_name[", s, "], Year = Year, Age = Age)"),
+    paste0("plot_RCM_MA(x, s = ", s, ", name = s_name[", s, "], Year = Year, Age = Age, scenario = scenario)"),
     "```",
     "",
-    "```{r, fig.cap = \"Observed (black) and predicted (red) mean lengths (derived from length composition)s.\"}",
-    paste0("plot_RCM_ML(x, s = ", s, ", name = s_name[", s, "], Year = Year)"),
-    "```",
-    "",
-    "```{r, fig.cap = \"Observed (black) and predicted (red) age composition.\"}",
-    paste0("plot_RCM_agecomp(x, s = ", s, ", Year = Year, Age = Age)"),
-    "```",
-    "",
-    "```{r, fig.cap = \"Observed (black) and predicted (red) length composition.\"}",
-    paste0("plot_RCM_lencomp(x, s = ", s, ", Year = Year)"),
+    "```{r, fig.cap = \"Observed (black) and predicted (red) mean lengths (derived from length composition).\"}",
+    paste0("plot_RCM_ML(x, s = ", s, ", name = s_name[", s, "], Year = Year, scenario = scenario)"),
     "```",
     ""
   )
+  
+  # Add age/length composition
+  if (!compare_only) {
+    ans <- c(
+      ans,
+      "```{r, fig.cap = \"Observed (black) and predicted (red) age composition.\"}",
+      paste0("plot_RCM_agecomp(x, s = ", s, ", Year = Year, Age = Age)"),
+      "```",
+      "",
+      "```{r, fig.cap = \"Observed (black) and predicted (red) length composition.\"}",
+      paste0("plot_RCM_lencomp(x, s = ", s, ", Year = Year)"),
+      "```",
+      ""
+    )
+  }
   return(ans)
 }
 
@@ -200,6 +231,40 @@ rmd_RCM_individual_IAL <- function(s, s_name) {
     "",
     paste0("```{r, fig.cap=\"Observed (black) and predicted (red) mean length derived from length composition of ", s_name[s], ".\")}"),
     paste0("plot_RCM_individual_lencomp(x, s = ", s, ", Year, Age, plot_type = \"mean\")"),
+    "```",
+    ""
+  )
+  return(ans)
+}
+
+rmd_RCM_compare_likelihood <- function(scenario_name) {
+  ans <- c(
+    "### Fleet likelihoods {.tabset}",
+    "",
+    sapply(scenario_name, rmd_RCM_compare_likelihood_scenarios, slot = "nll_fleet"),
+    "",
+    "### Fleet weights {.tabset}",
+    "",
+    sapply(scenario_name, rmd_RCM_compare_likelihood_scenarios, slot = "lwt_fleet"),
+    "",
+    "### Survey likelihoods {.tabset}",
+    "",
+    sapply(scenario_name, rmd_RCM_compare_likelihood_scenarios, slot = "nll_index"),
+    "",
+    "### Survey weights {.tabset}",
+    "",
+    sapply(scenario_name, rmd_RCM_compare_likelihood_scenarios, slot = "lwt_index"),
+    ""
+  )
+  return(ans)
+}
+
+rmd_RCM_compare_likelihood_scenarios <- function(i, slot) {
+  ans <- c(
+    paste0("#### ", i),
+    "",
+    "```{r, results=\"asis\"}",
+    paste0("nll_list[[\"", i, "\"]][[\"", slot, "\"]]"),
     "```",
     ""
   )

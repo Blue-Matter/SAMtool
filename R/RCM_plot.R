@@ -74,7 +74,7 @@ plot_RCM2OM_correlation <- function(x, xvar, yvar, xlab = xvar, ylab = yvar) {
   invisible()
 }
 
-plot_RCM_fsel <- function(x, f = 1, name = paste("Fleet", f),
+plot_RCM_fsel_block <- function(x, f = 1, name = paste("Fleet", f),
                           type = c("length", "age"), Year, Age) {
   type <- match.arg(type)
   
@@ -124,16 +124,63 @@ plot_RCM_fsel <- function(x, f = 1, name = paste("Fleet", f),
   invisible()
 }
 
-plot_RCM_F <- function(x, f, name = paste("Fleet", f), Year) {
+plot_RCM_fsel_terminal <- function(x, f = 1, name = paste("Fleet", f), type = c("length", "age"), Age, scenario = make_scenario()) {
+  type <- match.arg(type)
+  
+  RCMdata <- x@data
+  if (type == "length") {
+    bl <- RCMdata@sel_block[, f]
+    b <- bl[length(bl)]
+    vul <- sapply(x@report, function(i) if (!is.null(i$vul_len)) i$vul_len[, b] else NA)
+  } else {
+    vul <- sapply(x@report, function(i) {
+      .vul <- i$vul[, , f]
+      .vul[nrow(.vul), ]
+    })
+  }
+  test <- all(!is.na(vul)) && sum(vul)
+  if (test) {
+    if (type == "length") {
+      xvar <- RCMdata@Misc$lbinmid
+      xlab <- "Length"
+    } else {
+      if (missing(Age)) Age <- seq(0, x@OM@maxage)
+      xvar <- Age
+      xlab <- "Age"
+    }
+    matplot(
+      xvar, vul, type = "l", xlab = xlab, ylim = c(0, 1), 
+      lty = scenario$lty, col = scenario$col,
+      ylab = paste("Selectivity", name), zero_line = TRUE
+    )
+    if (length(scenario$names) > 1) {
+      legend("topright", legend = scenario$names, col = scenario$col_legend, lty = scenario$lty, lwd = 1, bty = "n")
+    }
+  }
+  invisible()
+}
+
+make_scenario <- function(scenario = list()) {
+  if (is.null(scenario$col)) scenario$col <- 1
+  if (is.null(scenario$lty)) scenario$lty <- rep(1, length(scenario$col))
+  if (is.null(scenario$names)) scenario$names <- "NULL"
+  if (is.null(scenario$col_legend)) scenario$col_legend <- rep(1, length(scenario$names))
+  return(scenario)
+}
+
+plot_RCM_F <- function(x, f, name = paste("Fleet", f), Year, scenario = make_scenario()) {
   FM <- sapply(x@report, function(i) i$F[, f])
   if (missing(Year)) Year <- seq_len(nrow(FM))
   matplot(
-    Year, FM, type = "l", col = 1, lty = 1, ylim = c(0, 1.1) * range(FM, na.rm = TRUE), 
+    Year, FM, type = "l", col = scenario$col, lty = scenario$lty, ylim = c(0, 1.1) * range(FM, na.rm = TRUE), 
     xlab = "Year", ylab = paste("Fishing Mortality of", name), zero_line = TRUE
   )
+  if (length(scenario$names) > 1) {
+    legend("topleft", legend = scenario$names, col = scenario$col_legend, lty = scenario$lty, lwd = 1, bty = "n")
+  }
 }
 
-plot_RCM_Catch <- function(x, f = 1, name = paste("Fleet", f), Year) {
+plot_RCM_Catch <- function(x, f = 1, name = paste("Fleet", f), Year, scenario = make_scenario(list(col = 2))) {
   RCMdata <- x@data
   Cpred <- sapply(x@report, function(i) i$Cpred[, f])
   if (missing(Year)) Year <- seq_len(nrow(Cpred))
@@ -141,17 +188,21 @@ plot_RCM_Catch <- function(x, f = 1, name = paste("Fleet", f), Year) {
     Chist <- RCMdata@Chist[, f]
     ylim <- c(0.9, 1.1) * range(Cpred, Chist, na.rm = TRUE)
     plot(Year, Chist, type = "o", xlab = "Year", ylab = paste("Catch of", name), ylim = ylim)
-    matlines(Year, Cpred, col = 2, lty = 1)
+    matlines(Year, Cpred, col = scenario$col, lty = scenario$lty)
   } else {
     matplot(
-      Year, Cpred, col = 2, type = "l", lty = 1, xlab = "Year", 
+      Year, Cpred, col = scenario$col, type = "l", lty = scenario$lty, xlab = "Year", 
       ylab = paste("Predicted catch of", name), zero_line = TRUE
     )
   }
+  if (length(scenario$names) > 1) {
+    legend("topleft", legend = scenario$names, col = scenario$col_legend, lty = scenario$lty, lwd = 1, bty = "n")
+  }
+  
   invisible()
 }
 
-plot_RCM_MA <- function(x, f = 1, s, name = paste("Fleet", f), Year, Age) {
+plot_RCM_MA <- function(x, f = 1, s, name = paste("Fleet", f), Year, Age, scenario = make_scenario()) {
   if (missing(Age)) Age <- seq(0, x@OM@maxage)
   if (missing(f) && missing(s)) cli::cli_abort("Need fleet (f) or survey (s) index")
   RCMdata <- x@data
@@ -166,15 +217,18 @@ plot_RCM_MA <- function(x, f = 1, s, name = paste("Fleet", f), Year, Age) {
   if (sum(MApred, na.rm = TRUE)) {
     if (missing(Year)) Year <- seq_len(nrow(MApred))
     matplot(
-      Year, MApred, type = "l", col = 2, lty = 1, 
+      Year, MApred, type = "l", col = scenario$col, lty = scenario$lty, 
       xlab = "Year", ylab = "Mean age", ylim = c(0.9, 1.1) * range(MApred, MAobs, na.rm = TRUE)
     )
     if (any(MAobs > 0, na.rm = TRUE)) lines(Year, MAobs, type = "o")
+    if (length(scenario$names) > 1) {
+      legend("topleft", legend = scenario$names, col = scenario$col_legend, lty = scenario$lty, lwd = 1, bty = "n")
+    }
   }
   invisible()
 }
 
-plot_RCM_ML <- function(x, f = 1, s, name = paste("Fleet", f), Year) {
+plot_RCM_ML <- function(x, f = 1, s, name = paste("Fleet", f), Year, scenario = make_scenario()) {
   RCMdata <- x@data
   
   if (missing(f) && missing(s)) cli::cli_abort("Need fleet (f) or survey (s) index")
@@ -201,15 +255,18 @@ plot_RCM_ML <- function(x, f = 1, s, name = paste("Fleet", f), Year) {
   if (!all(is.na(MLpred))) {
     if (missing(Year)) Year <- seq_len(nrow(MLpred))
     matplot(
-      Year, MLpred, type = "l", col = 2, lty = 1, 
+      Year, MLpred, type = "l", col = scenario$col, lty = scenario$lty, 
       xlab = "Year", ylab = "Mean length", ylim = c(0.9, 1.1) * range(MLpred, MLobs, na.rm = TRUE)
     )
     lines(Year, MLobs, type = "o")
+    if (length(scenario$names) > 1) {
+      legend("topleft", legend = scenario$names, col = scenario$col_legend, lty = scenario$lty, lwd = 1, bty = "n")
+    }
   }
   invisible()
 }
 
-plot_RCM_MW <- function(x, f = 1, name = paste("Fleet", f), Year) {
+plot_RCM_MW <- function(x, f = 1, name = paste("Fleet", f), Year, scenario = make_scenario()) {
   RCMdata <- x@data
   if (RCMdata@MS_type == "weight" && any(RCMdata@MS[, f] > 0, na.rm = TRUE)) {
     MWobs <- RCMdata@MS[, f]
@@ -218,41 +275,38 @@ plot_RCM_MW <- function(x, f = 1, name = paste("Fleet", f), Year) {
     MWpred <- sapply(x@report, function(i) i$MWpred[, f])
     if (missing(Year)) Year <- seq_len(nrow(MWpred))
     matplot(
-      Year, MWpred, type = "l", col = 2, lty = 1, 
+      Year, MWpred, type = "l", col = scenario$col, lty = scenario$lty, 
       xlab = "Year", ylab = "Mean weight", ylim = c(0.9, 1.1) * range(MWpred, MWobs, na.rm = TRUE)
     )
     lines(Year, MWobs, type = "o")
+    if (length(scenario$names) > 1) {
+      legend("topleft", legend = scenario$names, col = scenario$col_legend, lty = scenario$lty, lwd = 1, bty = "n")
+    }
   }
   
   invisible()
 }
 
-plot_RCM_agecomp <- function(x, f = 1, s, Year, Age) {
+plot_RCM_agecomp <- function(x, f = 1, s, Year, Age, scenario = make_scenario()) {
   if (missing(f) && missing(s)) cli::cli_abort("Need fleet (f) or survey (s) index")
   RCMdata <- x@data
   if (missing(Year)) Year <- seq_len(dim(x@CAA)[2])
   if (missing(Age)) Age <- seq_len(dim(x@CAA)[3]) - 1
   if (missing(s)) {
     if (any(RCMdata@CAA[, , f] > 0, na.rm = TRUE)) {
-      plot_composition_RCM(
-        Year, x@CAA[, , , f], RCMdata@CAA[, , f], 
-        N = round(RCMdata@CAA_ESS[, f], 1), ages = Age, dat_color = 1
-      )
+      plot_composition_RCM(Year, x@CAA[, , , f], RCMdata@CAA[, , f], N = round(RCMdata@CAA_ESS[, f], 1), ages = Age)
     } else {
-      plot_composition_RCM(Year, x@CAA[, , , f], ages = Age, dat_color = 2)
+      plot_composition_RCM(Year, x@CAA[, , , f], ages = Age)
     }
   } else if (length(RCMdata@IAA) && any(RCMdata@IAA[, , s] > 0, na.rm = TRUE)) {
     pred_IAA <- sapply(x@report, function(i) i$IAA[, , s], simplify = "array") %>% 
       aperm(c(3, 1, 2))
-    plot_composition_RCM(
-      Year, pred_IAA, RCMdata@IAA[, , s], 
-      N = round(RCMdata@IAA_ESS[, s], 1), ages = Age, dat_color = 1
-    )
+    plot_composition_RCM(Year, pred_IAA, RCMdata@IAA[, , s], N = round(RCMdata@IAA_ESS[, s], 1), ages = Age)
   }
   invisible()
 }
 
-plot_RCM_lencomp <- function(x, f = 1, s, Year) {
+plot_RCM_lencomp <- function(x, f = 1, s, Year, scenario = make_scenario()) {
   if (missing(f) && missing(s)) cli::cli_abort("Need fleet (f) or survey (s) index")
   RCMdata <- x@data
   if (missing(s)) {
@@ -276,7 +330,7 @@ plot_RCM_lencomp <- function(x, f = 1, s, Year) {
   invisible()
 }
 
-plot_RCM_isel <- function(x, s = 1, name = paste("Index", s), type = c("length", "age"), Age) {
+plot_RCM_isel <- function(x, s = 1, name = paste("Index", s), type = c("length", "age"), Age, scenario = make_scenario()) {
   type <- match.arg(type)
   
   if (type == "length") {
@@ -297,14 +351,17 @@ plot_RCM_isel <- function(x, s = 1, name = paste("Index", s), type = c("length",
     }
     matplot(
       xvar, ivul, type = "l", xlab = xlab, ylim = c(0, 1),
-      col = 1, lty = 1, ylab = paste("Selectivity of", name), zero_line = TRUE
+      col = scenario$col, lty = scenario$lty, ylab = paste("Selectivity of", name), zero_line = TRUE
     )
+    if (length(scenario$names) > 1) {
+      legend("topleft", legend = scenario$names, col = scenario$col_legend, lty = scenario$lty, lwd = 1, bty = "n")
+    }
   }
   invisible()
 }
 
 plot_RCM_index <- function(x, s = 1, name = paste("Index", s), type = c("fit", "residual"), 
-                           zoom = FALSE, Year, mean_fit = FALSE) {
+                           zoom = FALSE, Year, mean_fit = FALSE, scenario = make_scenario()) {
   type <- match.arg(type)
   
   RCMdata <- x@data
@@ -330,12 +387,14 @@ plot_RCM_index <- function(x, s = 1, name = paste("Index", s), type = c("fit", "
       }
       if (is.matrix(Ipred)) {
         matplot(
-          Year[ind], Ipred[ind, ], type = "l", col = 2, lty = 1, ylim = c(0, 1.1) * max(Ipred, Iobs, err, na.rm = TRUE), 
+          Year[ind], Ipred[ind, ], type = "l", col = scenario$col, lty = scenario$lty, 
+          ylim = c(0, 1.1) * max(Ipred, Iobs, err, na.rm = TRUE), 
           xlab = "Year", ylab = name, zero_line = TRUE
         )
       } else {
         plot(
-          Year[ind], Ipred[ind], type = "l", col = 2, lty = 1, lwd = 3, ylim = c(0, 1.1) * max(Ipred, Iobs, err, na.rm = TRUE), 
+          Year[ind], Ipred[ind], type = "l", col = scenario$col, lty = scenario$lty, 
+          lwd = 3, ylim = c(0, 1.1) * max(Ipred, Iobs, err, na.rm = TRUE), 
           xlab = "Year", ylab = name, zero_line = TRUE
         )
       }
@@ -349,18 +408,23 @@ plot_RCM_index <- function(x, s = 1, name = paste("Index", s), type = c("fit", "
     } else if (type == "residual") {
       yvar <- log(Iobs/Ipred)
       if (is.matrix(Ipred)) {
-        matplot(Year[ind], yvar[ind], type = "l", col = 2, lty = 1, xlab = "Year", ylab = name, zero_line = TRUE)
+        matplot(Year[ind], yvar[ind], type = "l", col = scenario$col, lty = scenario$lty, 
+                xlab = "Year", ylab = name, zero_line = TRUE)
       } else {
-        plot(Year[ind], yvar[ind], type = "l", col = 2, lty = 1, lwd = 3, xlab = "Year", ylab = name, zero_line = TRUE)
+        plot(Year[ind], yvar[ind], type = "l", col = scenario$col, lty = scenario$lty, 
+             lwd = 3, xlab = "Year", ylab = name, zero_line = TRUE)
       }
     }
     
     if (mean_fit) {
-      log_like <- sapply(x@report, function(i) sum(i$nll_index[, s, 1]))
-    } else {
       log_like <- sum(x@mean_fit$report$nll_index[, s, 1])
+    } else {
+      log_like <- sapply(x@report, function(i) sum(i$nll_index[, s, 1]))
     }
     if (!sum(log_like, na.rm=TRUE)) title("**Index not in likelihood**", col.main = "magenta")
+    if (length(scenario$names) > 1) {
+      legend("topleft", legend = scenario$names, col = scenario$col_legend, lty = scenario$lty, lwd = 1, bty = "n")
+    }
   }
   
   invisible()
@@ -371,7 +435,7 @@ plot_RCM_initD <- function(x) {
   hist(initD, main = "", xlab = "Initial depletion")
 }
 
-plot_RCM_R <- function(x, Year, dev = FALSE) {
+plot_RCM_R <- function(x, Year, dev = FALSE, scenario = make_scenario()) {
   yvar <- sapply(x@report, getElement, ifelse(dev, "log_rec_dev", "R"))
   if (missing(Year)) {
     xvar <- seq_len(nrow(yvar)) 
@@ -381,17 +445,20 @@ plot_RCM_R <- function(x, Year, dev = FALSE) {
     xvar <- c(Year, max(Year) + 1)
   }
   if (dev) {
-    matplot(xvar, yvar, type = "l", col = 1, lty = 1, xlab = "Year", ylab = "log-recruitment deviations", zero_line = TRUE)
+    matplot(xvar, yvar, type = "l", col = scenario$col, lty = scenario$lty, xlab = "Year", ylab = "log-recruitment deviations", zero_line = TRUE)
   } else {
     matplot(
       xvar, yvar, ylim = c(0, 1.1) * max(yvar, na.rm = TRUE), 
-      type = "l", col = 1, lty = 1, xlab = "Year", ylab = "Recruitment", zero_line = TRUE
+      type = "l", col = scenario$col, lty = scenario$lty, xlab = "Year", ylab = "Recruitment", zero_line = TRUE
     )
+  }
+  if (length(scenario$names) > 1) {
+    legend("topleft", legend = scenario$names, col = scenario$col_legend, lty = scenario$lty, lwd = 1, bty = "n")
   }
   invisible()
 }
 
-plot_RCM_SSB <- function(x, Year, type = c("SSB", "depletion", "dynamic_SSB0")) {
+plot_RCM_SSB <- function(x, Year, type = c("SSB", "depletion", "dynamic_SSB0"), scenario = make_scenario()) {
   type <- match.arg(type)
   E <- sapply(x@report, getElement, "E")
   
@@ -408,19 +475,25 @@ plot_RCM_SSB <- function(x, Year, type = c("SSB", "depletion", "dynamic_SSB0")) 
   if (missing(Year)) Yearplusone <- seq_len(nrow(yvar)) else Yearplusone <- c(Year, max(Year) + 1)
   matplot(
     Yearplusone, yvar, ylim = c(0, 1.1) * max(yvar, na.rm = TRUE), 
-    type = "l", col = 1, lty = 1, xlab = "Year", ylab = ylab, zero_line = TRUE
+    type = "l", col = scenario$col, lty = scenario$lty, xlab = "Year", ylab = ylab, zero_line = TRUE
   )
+  if (length(scenario$names) > 1) {
+    legend("topleft", legend = scenario$names, col = scenario$col_legend, lty = scenario$lty, lwd = 1, bty = "n")
+  }
   invisible()
 }
 
-plot_RCM_SPR <- function(x, type = c("eq", "dyn"), Year) {
+plot_RCM_SPR <- function(x, type = c("eq", "dyn"), Year, scenario = make_scenario()) {
   type <- match.arg(type)
   yvar <- sapply(x@report, getElement, ifelse(type == "eq", "SPR_eq", "SPR_dyn"))
   if (missing(Year)) Year <- seq_len(nrow(yvar))
   matplot(
-    Year, yvar, type = "l", col = 1, lty = 1, ylim = c(0, 1), 
+    Year, yvar, type = "l", col = scenario$col, lty = scenario$lty, ylim = c(0, 1), 
     xlab = "Year", ylab = ifelse(type == "eq", "Equilibrium SPR", "Dynamic SPR"), zero_line = TRUE
   )
+  if (length(scenario$names) > 1) {
+    legend("topleft", legend = scenario$names, col = scenario$col, lty = scenario$lty, lwd = 1, bty = "n")
+  }
   invisible()
 }
 
@@ -584,7 +657,7 @@ plot_RCM_individual_MS <- function(x, f = 1, name = paste("Fleet", f), Year) {
 plot_composition_RCM <- function(Year, fit, dat = NULL, CAL_bins = NULL, ages = NULL, annual_ylab = "Frequency",
                                  annual_yscale = c("proportions", "raw"), 
                                  N = if (is.null(dat)) NULL else round(rowSums(dat)), 
-                                 dat_linewidth = 2, dat_color = "black") {
+                                 dat_linewidth = 2, dat_color = "black", fit_color = 2) {
   old_par <- par(mfcol = c(4, 4), mar = rep(0, 4), oma = c(5.1, 5.1, 2.1, 2.1))
   on.exit(par(old_par), add = TRUE)
   
@@ -617,6 +690,11 @@ plot_composition_RCM <- function(Year, fit, dat = NULL, CAL_bins = NULL, ages = 
   ylim <- c(0, 1.1 * max(fit_plot, dat_plot, na.rm = TRUE))
   yaxp <- c(0, max(pretty(ylim, n = 4)), 4)
   if (max(c(fit_plot, dat_plot), na.rm = TRUE) == 1) yaxp <- c(0, 1, 4)
+  if (is.null(N)) {
+    N_plot <- rep("", length(Year))
+  } else {
+    N_plot <- paste("N =", N)
+  }
   
   las <- 1
   
@@ -625,17 +703,18 @@ plot_composition_RCM <- function(Year, fit, dat = NULL, CAL_bins = NULL, ages = 
     xaxt <- ifelse(i < length(Year) & i %% 4 %in% c(1:3), "n", "s") # TRUE = first three rows
     
     if (dim(fit_plot)[1] == 1) {
-      plot(data_val, fit_plot[, i, ], type = "n", ylim = ylim, yaxp = yaxp, xaxt = xaxt, yaxt = yaxt, las = las)
-      abline(h = 0, col = 'grey')
-      lines(data_val, fit_plot[, i, ], col = dat_color)
+      plot(
+        data_val, fit_plot[, i, ], type = "l", col = ifelse(is.null(dat), 1, fit_color),
+        ylim = ylim, yaxp = yaxp, xaxt = xaxt, yaxt = yaxt, las = las, zero_line = TRUE
+      )
     } else {
-      matplot(data_val, t(fit_plot[, i, ]), type = "n", ylim = ylim, yaxp = yaxp, xaxt = xaxt, yaxt = yaxt, las = las)
-      abline(h = 0, col = 'grey')
-      matlines(data_val, t(fit_plot[, i, ]), col = dat_color)
+      matplot(
+        data_val, t(fit_plot[, i, ]), type = "l", col = ifelse(is.null(dat), 1, fit_color),
+        ylim = ylim, yaxp = yaxp, xaxt = xaxt, yaxt = yaxt, las = las, zero_line = TRUE
+      )
     }
-    abline(h = 0, col = 'grey')
-    if (!is.null(dat)) lines(data_val, dat_plot[i, ], lwd = 1.5)
-    legend("topright", legend = c(Year[i], ifelse(is.null(N) | is.na(N[i]), "", paste("N =", N[i]))), bty = "n", xjust = 1)
+    if (!is.null(dat)) lines(data_val, dat_plot[i, ], lwd = 1.5, col = dat_color)
+    legend("topright", legend = c(Year[i], N_plot[i]), bty = "n", xjust = 1)
     
     if (i %% 16 == 1) {
       mtext(data_lab, side = 1, line = 3, outer = TRUE)

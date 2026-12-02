@@ -253,31 +253,36 @@
 #' 
 #' data(pcod) 
 #' mat_ogive <- pcod$OM@cpars$Mat_age[1, , 1]
-#' out <- RCM(OM = pcod$OM, data = pcod$data, 
-#'            condition = "catch", mean_fit = TRUE,
-#'            selectivity = "free", s_selectivity = rep("SSB", ncol(pcod$data@Index)),
-#'            start = list(vul_par = matrix(mat_ogive, length(mat_ogive), 1)),
-#'            map = list(vul_par = matrix(NA, length(mat_ogive), 1),
-#'                       log_early_rec_dev = rep(1, pcod$OM@maxage)),
-#'            prior = pcod$prior)
+#' out <- RCM(
+#'   OM = pcod$OM, data = pcod$data, 
+#'   condition = "catch", mean_fit = TRUE,
+#'   selectivity = "free", s_selectivity = rep("SSB", ncol(pcod$data@Index)),
+#'   start = list(vul_par = matrix(mat_ogive, length(mat_ogive), 1)),
+#'   map = list(vul_par = matrix(NA, length(mat_ogive), 1),
+#'              log_early_rec_dev = rep(1, pcod$OM@maxage)),
+#'   prior = pcod$prior
+#' )
 #' plot(out, s_name = colnames(pcod$data@Index))
 #' 
 #' # Alternative OM with age-3 maturity and selectivity instead.
 #' out_age3 <- local({
-#'   pcod$OM@cpars$Mat_age[, 2, ] <- 0
+#'   pcod$OM@cpars$Mat_age[, 3, ] <- 0 # Set age-2 maturity to zero
 #'   mat_ogive_age3 <- pcod$OM@cpars$Mat_age[1, , 1]
 #'   RCM(OM = pcod$OM, data = pcod$data, 
-#'       condition = "catch", mean_fit = TRUE,
-#'       selectivity = "free", s_selectivity = rep("SSB", ncol(pcod$data@Index)),
-#'       start = list(vul_par = matrix(mat_ogive_age3, length(mat_ogive_age3), 1)),
-#'       map = list(vul_par = matrix(NA, length(mat_ogive_age3), 1),   
-#'                  log_early_rec_dev = rep(1, pcod$OM@maxage)),
-#'       prior = pcod$prior)
+#'     condition = "catch", mean_fit = TRUE,
+#'     selectivity = "free", s_selectivity = rep("SSB", ncol(pcod$data@Index)),
+#'     start = list(vul_par = matrix(mat_ogive_age3, length(mat_ogive_age3), 1)),
+#'     map = list(vul_par = matrix(NA, length(mat_ogive_age3), 1),   
+#'                log_early_rec_dev = rep(1, pcod$OM@maxage)),
+#'     prior = pcod$prior
+#'   )
 #' })
 #'   
-#' compare_RCM(out, out_age3, scenario = list(names = c("Age-2 maturity", "Age-3 maturity")),
-#'             s_name = colnames(pcod$data@Index))
-#'              
+#' compare_RCM(
+#'   out, out_age3, scenario = list(names = c("Age-2 maturity", "Age-3 maturity")),
+#'   s_name = colnames(pcod$data@Index)
+#' )
+#' 
 #' Hist <- runMSE(out@OM, Hist = TRUE)            
 #' } 
 #' 

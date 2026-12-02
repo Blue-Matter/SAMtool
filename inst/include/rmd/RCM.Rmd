@@ -124,31 +124,31 @@ plot_RCM_initD(x)
 ```
 
 ```{r, fig.cap = "Estimated recruitment among all simulations."}
-plot_RCM_R(x, Year)
+plot_RCM_R(x, Year, scenario = scenario)
 ```
 
 ```{r, fig.cap = "Estimated spawning biomass among all simulations."}
-plot_RCM_SSB(x, Year)
+plot_RCM_SSB(x, Year, scenario = scenario)
 ```
 
 ```{r, fig.cap = "Estimated spawning depletion among all simulations. Unfished spawning biomass is the value calculated from first year life history parameters."}
-plot_RCM_SSB(x, Year, type = "depletion")
+plot_RCM_SSB(x, Year, type = "depletion", scenario = scenario)
 ```
 
 ```{r, fig.cap = "Dynamic SSB0 among all simulations. Model is re-run assuming no historical catches."}
-plot_RCM_SSB(x, Year, type = "dynamic_SSB0")
+plot_RCM_SSB(x, Year, type = "dynamic_SSB0", scenario = scenario)
 ```
 
 ```{r, fig.cap = "Estimated recruitment deviations among all simulations."}
-plot_RCM_R(x, Year, dev = TRUE)
+plot_RCM_R(x, Year, dev = TRUE, scenario = scenario)
 ```
 
 ```{r, fig.cap = "Equilibrium spawning potential ratio (SPR) calculated from the biological parameters and F-at-age in the corresponding year for all simulations."}
-plot_RCM_SPR(x, Year = Year)
+plot_RCM_SPR(x, Year = Year, scenario = scenario)
 ```
 
 ```{r, fig.cap = "Dynamic spawning potential ratio (SPR) calculated from the biological parameters and cumulative survival of the cohorts in the corresponding year for all simulations."}
-plot_RCM_SPR(x, type = "dyn", Year = Year)
+plot_RCM_SPR(x, type = "dyn", Year = Year, scenario = scenario)
 ```
 
 <!-- FLEET OUTPUT -->
@@ -361,8 +361,8 @@ if (length(x@mean_fit)) {
 
 ## About
 
-This report was generated on:
+This report was generated on: 
 
-`r Sys.time()`
-SAMtool R package version `r packageVersion("SAMtool")`
+`r Sys.time()`<br />
+SAMtool version `r packageVersion("SAMtool")`<br />
 `r R.version.string`

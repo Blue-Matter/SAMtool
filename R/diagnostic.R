@@ -19,7 +19,8 @@
 #' @export
 prelim_AM <- function(x, Assess, ncpus = NULL, ...) {
   
-  if (is.numeric(ncpus) && ncpus > 1) {
+  if (is.null(ncpus)) ncpus <- 1
+  if (ncpus > 1) {
     .cl <- parallel::makeCluster(ncpus)
     on.exit(parallel::stopCluster(.cl))
   }
