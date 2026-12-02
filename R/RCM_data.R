@@ -5,7 +5,7 @@ vec_slot_fn <- function(x, Data, err = FALSE) {
   if (length(res) && !all(is.na(res))) {
     return(res[1, ])
   } else {
-    if (err) stop(paste0("Nothing found in Data@", x), call. = FALSE)
+    if (err) cli::cli_abort("Nothing found in Data@{x}")
     return(NULL)
   }
 }
@@ -133,13 +133,11 @@ int_s_sel <- function(s_selectivity, nfleet, silent = FALSE) {
   s_sel[s_selectivity == "dome_age"] <- -5
 
   if (any(s_sel > nfleet, na.rm = TRUE)) {
-    stop(paste("There are undefined fishing fleets in s_selectivity (for indices). There are only", nfleet, "fleets."),
-         call. = FALSE)
+    cli::cli_abort("There are undefined fishing fleets in s_selectivity (for indices). There are only {nfleet} fleets.")
   }
 
   if (any(is.na(s_sel))) {
-    stop("Character entries for s_selectivity (for indices) must be either: \"B\", \"SSB\", \"logistic_length\", \"logistic_age\", 
-         \"dome_length\", \"dome_age\", or \"free\"", call. = FALSE)
+    cli::cli_abort("Character entries for s_selectivity (for indices) must be either: \"B\", \"SSB\", \"logistic_length\", \"logistic_age\", \"dome_length\", \"dome_age\", or \"free\"")
   }
   
   if (!silent) {
@@ -189,8 +187,7 @@ int_sel <- function(selectivity, RCMdata, silent = FALSE) {
   sel[selectivity == "dome_age"] <- -5
   
   if (any(is.na(sel))) {
-    stop("Character entries for selectivity (for fleets) must be either: \"logistic_length\", \"logistic_age\", 
-         \"dome_length\", \"dome_age\" or \"free\"", call. = FALSE)
+    cli::cli_abort("Character entries for selectivity (for fleets) must be either: \"logistic_length\", \"logistic_age\", \"dome_length\", \"dome_age\" or \"free\"")
   }
   
   if (!silent && !missing(RCMdata)) {
@@ -236,56 +233,56 @@ make_LWT <- function(LWT, nfleet, nsurvey) {
   } else if (length(LWT$Chist) == 1 && nfleet > 1) {
     LWT$Chist <- rep(LWT$Chist, nfleet)
   }
-  if (length(LWT$Chist) != nfleet) stop("LWT$Chist should be a vector of length ", nfleet, ".")
+  if (length(LWT$Chist) != nfleet) cli::cli_abort("LWT$Chist should be a vector of length {nfleet}.")
 
   if (is.null(LWT$Index)) {
     LWT$Index <- rep(1, max(1, nsurvey))
   } else if (length(LWT$Index) == 1 && nsurvey > 1) {
     LWT$Index <- rep(LWT$Index, nsurvey)
   }
-  if (length(LWT$Index) != max(1, nsurvey)) stop("LWT$Index should be a vector of length ", nsurvey, ".")
+  if (length(LWT$Index) != max(1, nsurvey)) cli::cli_abort("LWT$Index should be a vector of length {nsurvey}.")
 
   if (is.null(LWT$CAA)) {
     LWT$CAA <- rep(1, nfleet)
   } else if (length(LWT$CAA) == 1 && nfleet > 1) {
     LWT$CAA <- rep(LWT$CAA, nfleet)
   }
-  if (length(LWT$CAA) != nfleet) stop("LWT$CAA should be a vector of length ", nfleet, ".")
+  if (length(LWT$CAA) != nfleet) cli::cli_abort("LWT$CAA should be a vector of length {nfleet}.")
 
   if (is.null(LWT$CAL)) {
     LWT$CAL <- rep(1, nfleet)
   } else if (length(LWT$CAL) == 1 && nfleet > 1) {
     LWT$CAL <- rep(LWT$CAL, nfleet)
   }
-  if (length(LWT$CAL) != nfleet) stop("LWT$CAL should be a vector of length ", nfleet, ".")
+  if (length(LWT$CAL) != nfleet) cli::cli_abort("LWT$CAL should be a vector of length {nfleet}.")
 
   if (is.null(LWT$MS)) {
     LWT$MS <- rep(1, nfleet)
   } else if (length(LWT$MS) == 1 && nfleet > 1) {
     LWT$MS <- rep(LWT$MS, nfleet)
   }
-  if (length(LWT$MS) != nfleet) stop("LWT$MS should be a vector of length ", nfleet, ".")
+  if (length(LWT$MS) != nfleet) cli::cli_abort("LWT$MS should be a vector of length {nfleet}.")
 
   if (is.null(LWT$C_eq)) {
     LWT$C_eq <- rep(1, max(1, nfleet))
   } else if (length(LWT$C_eq) == 1 && nfleet > 1) {
     LWT$C_eq <- rep(LWT$C_eq, nfleet)
   }
-  if (length(LWT$C_eq) != nfleet) stop("LWT$C_eq should be a vector of length ", nfleet, ".")
+  if (length(LWT$C_eq) != nfleet) cli::cli_abort("LWT$C_eq should be a vector of length {nfleet}.")
 
   if (is.null(LWT$IAA)) {
     LWT$IAA <- rep(1, max(1, nsurvey))
   } else if (length(LWT$IAA) == 1 && nsurvey > 1) {
     LWT$IAA <- rep(LWT$IAA, nsurvey)
   }
-  if (length(LWT$IAA) != max(1, nsurvey)) stop("LWT$IAA should be a vector of length ", nsurvey, ".")
+  if (length(LWT$IAA) != max(1, nsurvey)) cli::cli_abort("LWT$IAA should be a vector of length {nsurvey}.")
 
   if (is.null(LWT$IAL)) {
     LWT$IAL <- rep(1, max(1, nsurvey))
   } else if (length(LWT$IAL) == 1 && nsurvey > 1) {
     LWT$IAL <- rep(LWT$IAL, nsurvey)
   }
-  if (length(LWT$IAL) != max(1, nsurvey)) stop("LWT$IAL should be a vector of length ", nsurvey, ".")
+  if (length(LWT$IAL) != max(1, nsurvey)) cli::cli_abort("LWT$IAL should be a vector of length {nsurvey}.")
 
   return(LWT)
 }
@@ -302,8 +299,8 @@ check_RCMdata <- function(RCMdata, OM, condition = "catch", silent = FALSE) {
 
   # Preliminary OM check for basics
   if (!missing(OM)) {
-    if (!length(OM@nyears)) stop("OM@nyears is needed.", call. = FALSE)
-    if (!length(OM@maxage)) stop("OM@maxage is needed.", call. = FALSE)
+    if (!length(OM@nyears)) cli::cli_abort("OM@nyears is needed.")
+    if (!length(OM@maxage)) cli::cli_abort("OM@maxage is needed.")
     RCMdata@Misc$nyears <- nyears <- OM@nyears
     RCMdata@Misc$maxage <- maxage <- OM@maxage
     RCMdata@Misc$CurrentYr <- OM@CurrentYr
@@ -314,7 +311,7 @@ check_RCMdata <- function(RCMdata, OM, condition = "catch", silent = FALSE) {
   
   # Primarily dimension checking of catch and effort
   if (any(grepl("catch", condition))) {
-    if (!length(RCMdata@Chist)) stop("RCM is conditioning on catch but there are no catch data.", call = FALSE)
+    if (!length(RCMdata@Chist)) cli::cli_abort("RCM is conditioning on catch but there are no catch data.")
     
     # Convert single fleet inputs to multiple fleet, e.g. matrices to arrays
     if (!is.matrix(RCMdata@Chist)) RCMdata@Chist <- matrix(RCMdata@Chist, ncol = 1)
@@ -324,10 +321,10 @@ check_RCMdata <- function(RCMdata, OM, condition = "catch", silent = FALSE) {
     
     if (RCMdata@Misc$nfleet > 1) {
       if (length(condition) == 1) RCMdata@Misc$condition <- condition <- rep(condition, RCMdata@Misc$nfleet)
-      if (length(condition) != RCMdata@Misc$nfleet) stop("Length of condition vector should be equal to ", RCMdata@Misc$nfleet)
+      if (length(condition) != RCMdata@Misc$nfleet) cli::cli_abort("Length of condition vector should be equal to {RCMdata@Misc$nfleet}")
       
       if (any(condition == "catch2") && !all(condition == "catch2")) {
-        stop("condition must be a combination of either: (1) a combination of \"catch\" and \"effort\" or (2) all \"catch2\"")
+        cli::cli_abort("condition must be a combination of either: (1) a combination of \"catch\" and \"effort\" or (2) all \"catch2\"")
       }
     }
     
@@ -345,7 +342,7 @@ check_RCMdata <- function(RCMdata, OM, condition = "catch", silent = FALSE) {
   }
   
   if (any(condition == "effort")) {
-    if (!length(RCMdata@Ehist)) stop("RCM is conditioning on effort but there are no effort data.", call = FALSE)
+    if (!length(RCMdata@Ehist)) cli::cli_abort("RCM is conditioning on effort but there are no effort data.")
     
     # Convert single fleet inputs to multiple fleet, e.g. matrices to arrays
     if (!is.matrix(RCMdata@Ehist)) RCMdata@Ehist <- matrix(RCMdata@Ehist, ncol = 1)
@@ -353,18 +350,18 @@ check_RCMdata <- function(RCMdata, OM, condition = "catch", silent = FALSE) {
     if (is.null(RCMdata@Misc$nyears)) {
       RCMdata@Misc$nyears <- nrow(RCMdata@Ehist)
     } else if (nrow(RCMdata@Ehist) != RCMdata@Misc$nyears) {
-      stop("Different number of rows between RCMdata@Chist and RCMdata@Ehist.")
+      cli::cli_abort("Different number of rows between RCMdata@Chist and RCMdata@Ehist.")
     }
     
     if (is.null(RCMdata@Misc$nfleet)) {
       RCMdata@Misc$nfleet <- ncol(RCMdata@Ehist)
     } else if (ncol(RCMdata@Ehist) != RCMdata@Misc$nfleet) {
-      stop("Different number of columns between RCMdata@Chist and RCMdata@Ehist.")
+      cli::cli_abort("Different number of columns between RCMdata@Chist and RCMdata@Ehist.")
     }
     
     if (RCMdata@Misc$nfleet > 1) {
       if (length(condition) == 1) RCMdata@Misc$condition <- condition <- rep(condition, RCMdata@Misc$nfleet)
-      if (length(condition) != RCMdata@Misc$nfleet) stop("Length of condition vector should be equal to ", RCMdata@Misc$nfleet)
+      if (length(condition) != RCMdata@Misc$nfleet) cli::cli_abort("Length of condition vector should be equal to {RCMdata@Misc$nfleet}")
     }
     
     # Can condition on effort and fit to catch (provides scaling)
@@ -379,23 +376,23 @@ check_RCMdata <- function(RCMdata, OM, condition = "catch", silent = FALSE) {
   
   # Another round of checks for dimension
   stopifnot(length(RCMdata@Misc$condition) == RCMdata@Misc$nfleet)
-  if (RCMdata@Misc$nyears != nrow(RCMdata@Chist)) stop("There should be ", RCMdata@Misc$nyears, "rows in RCMdata@Chist")
-  if (RCMdata@Misc$nyears != nrow(RCMdata@Ehist)) stop("There should be ", RCMdata@Misc$nyears, "rows in RCMdata@Ehist")
-  if (RCMdata@Misc$nfleet != ncol(RCMdata@Chist)) stop("There should be ", RCMdata@Misc$nfleet, "columns in RCMdata@Ehist")
-  if (RCMdata@Misc$nfleet != ncol(RCMdata@Ehist)) stop("There should be ", RCMdata@Misc$nfleet, "columns in RCMdata@Ehist")
+  if (RCMdata@Misc$nyears != nrow(RCMdata@Chist)) cli::cli_abort("There should be {RCMdata@Misc$nyears} rows in RCMdata@Chist")
+  if (RCMdata@Misc$nyears != nrow(RCMdata@Ehist)) cli::cli_abort("There should be {RCMdata@Misc$nyears} rows in RCMdata@Ehist")
+  if (RCMdata@Misc$nfleet != ncol(RCMdata@Chist)) cli::cli_abort("There should be {RCMdata@Misc$nfleet} columns in RCMdata@Chist")
+  if (RCMdata@Misc$nfleet != ncol(RCMdata@Ehist)) cli::cli_abort("There should be {RCMdata@Misc$nfleet} columns in RCMdata@Ehist")
   
   # Checks for positive catch/effort
-  if (any(RCMdata@Chist < 0, na.rm = TRUE)) stop("Catch values should be greater than zero.", call. = FALSE)
+  if (any(RCMdata@Chist < 0, na.rm = TRUE)) cli::cli_abort("Catch values should be greater than zero.")
   for(ff in 1:RCMdata@Misc$nfleet) {
     if (condition[ff] == "effort") {
       if (any(is.na(RCMdata@Ehist[, ff]))) {
-        stop("Missing values (NA's) in historical effort for fleet ", ff, ". Try linear interpolation to fill these data?", call. = FALSE)
+        cli::cli_abort("Missing values (NA's) in historical effort for fleet {ff}. Try linear interpolation to fill these data?")
       }
-      if (any(RCMdata@Ehist[, ff] < 0, na.rm = TRUE)) stop("Effort values for fleet ", ff, " should be greater than zero.", call. = FALSE)
+      if (any(RCMdata@Ehist[, ff] < 0, na.rm = TRUE)) cli::cli_abort("Effort values for fleet {ff} should be greater than zero.")
     }
     if (grepl("catch", condition[ff])) {
       if (any(is.na(RCMdata@Chist[, ff]))) {
-        stop("Missing values (NA's) in historical catch for fleet ", ff, ". Try linear interpolation to fill these data?", call. = FALSE)
+        cli::cli_abort("Missing values (NA's) in historical catch for fleet {ff}. Try linear interpolation to fill these data?")
       }
       if (any(RCMdata@Chist[, ff] == 0)) {
         warning("Catch values of zero for fleet ", ff, " will be replaced with 1e-8.")
@@ -418,9 +415,7 @@ check_RCMdata <- function(RCMdata, OM, condition = "catch", silent = FALSE) {
     if (nyears != RCMdata@Misc$nyears) {
       cpars_cond <- length(OM@cpars) && any(vapply(OM@cpars, function(x) inherits(x, "matrix") || inherits(x, "array"), logical(1)))
       if (cpars_cond) {
-        stmt <- paste0("OM@nyears is not equal to ", RCMdata@Misc$nyears, ". ",
-                       "There will be indexing errors in your custom parameters (OM@cpars).")
-        stop(stmt, call. = FALSE)
+        cli::cli_abort("OM@nyears is not equal to {.val {RCMdata@Misc$nyears}}. There will be indexing errors in your custom parameters (OM@cpars).")
       } else {
         warning("OM@nyears was updated to ", RCMdata@Misc$nyears)
         OM@nyears <- RCMdata@Misc$nyears
@@ -432,11 +427,11 @@ check_RCMdata <- function(RCMdata, OM, condition = "catch", silent = FALSE) {
   # C_sd
   if (sum(RCMdata@C_sd, na.rm = TRUE)) {
     if (is.vector(RCMdata@C_sd)) {
-      if (length(RCMdata@C_sd) != RCMdata@Misc$nyears) stop("Length of C_sd vector does not equal nyears (", RCMdata@Misc$nyears, ").", call. = FALSE)
+      if (length(RCMdata@C_sd) != RCMdata@Misc$nyears) cli::cli_abort("Length of C_sd vector does not equal nyears ({RCMdata@Misc$nyears}).")
       RCMdata@C_sd <- matrix(RCMdata@C_sd, ncol = 1)
     } else if (is.matrix(RCMdata@C_sd)) {
-      if (nrow(RCMdata@C_sd) != RCMdata@Misc$nyears) stop("Number of rows of C_sd matrix does not equal nyears (", RCMdata@Misc$nyears, "). NAs are acceptable.", call. = FALSE)
-      if (ncol(RCMdata@C_sd) != RCMdata@Misc$nfleet) stop("Number of columns of C_sd matrix does not equal nfleet (", RCMdata@Misc$nfleet, ").", call. = FALSE)
+      if (nrow(RCMdata@C_sd) != RCMdata@Misc$nyears) cli::cli_abort("Number of rows of C_sd matrix does not equal nyears ({RCMdata@Misc$nyears}). NAs are acceptable.")
+      if (ncol(RCMdata@C_sd) != RCMdata@Misc$nfleet) cli::cli_abort("Number of columns of C_sd matrix does not equal nfleet ({RCMdata@Misc$nfleet}).")
     }
   } else {
     RCMdata@C_sd <- matrix(0.01, RCMdata@Misc$nyears, RCMdata@Misc$nfleet)
@@ -449,40 +444,40 @@ check_RCMdata <- function(RCMdata, OM, condition = "catch", silent = FALSE) {
     }
     if (is.array(RCMdata@C_wt)) {
       if (!all(dim(RCMdata@C_wt) == c(RCMdata@Misc$nyears+1, RCMdata@Misc$maxage + 1, RCMdata@Misc$nfleet))) {
-        stop("C_wt (catch weight at age) needs to be an array of dimension [nyears+1, maxage+1, nfleet]")
+        cli::cli_abort("C_wt (catch weight at age) needs to be an array of dimension [nyears+1, maxage+1, nfleet]")
       }
     } else {
-      stop("C_wt (catch weight at age) needs to be an array of dimension [nyears+1, maxage+1, nfleet]")
+      cli::cli_abort("C_wt (catch weight at age) needs to be an array of dimension [nyears+1, maxage+1, nfleet]")
     }
   }
 
   # Indices
   if (sum(RCMdata@Index, na.rm = TRUE)) {
     if (is.vector(RCMdata@Index)) {
-      if (length(RCMdata@Index) != RCMdata@Misc$nyears) stop("Length of Index vector does not equal nyears (", RCMdata@Misc$nyears, "). NAs are acceptable.", call. = FALSE)
+      if (length(RCMdata@Index) != RCMdata@Misc$nyears) cli::cli_abort("Length of Index vector does not equal nyears ({RCMdata@Misc$nyears}). NAs are acceptable.")
       RCMdata@Index <- matrix(RCMdata@Index, ncol = 1)
     } else if (is.matrix(RCMdata@Index)) {
-      if (nrow(RCMdata@Index) != RCMdata@Misc$nyears) stop("Number of rows of Index matrix does not equal nyears (", RCMdata@Misc$nyears, "). NAs are acceptable.", call. = FALSE)
-    } else stop("Index is neither a vector nor a matrix.", call. = FALSE)
+      if (nrow(RCMdata@Index) != RCMdata@Misc$nyears) cli::cli_abort("Number of rows of Index matrix does not equal nyears ({RCMdata@Misc$nyears}). NAs are acceptable.")
+    } else cli::cli_abort("Index is neither a vector nor a matrix.")
 
     RCMdata@Misc$nsurvey <- ncol(RCMdata@Index)
     
     if (sum(RCMdata@I_sd, na.rm = TRUE)) {
       if (is.vector(RCMdata@I_sd)) {
-        if (length(RCMdata@I_sd) != RCMdata@Misc$nyears) stop("Length of I_sd vector does not equal nyears (", RCMdata@Misc$nyears, ").", call. = FALSE)
+        if (length(RCMdata@I_sd) != RCMdata@Misc$nyears) cli::cli_abort("Length of I_sd vector does not equal nyears ({RCMdata@Misc$nyears}).")
         RCMdata@I_sd <- matrix(RCMdata@I_sd, ncol = 1)
       } else if (is.matrix(RCMdata@I_sd)) {
-        if (nrow(RCMdata@I_sd) != RCMdata@Misc$nyears) stop("Number of rows of I_sd matrix does not equal nyears (", RCMdata@Misc$nyears, "). NAs are acceptable.", call. = FALSE)
-        if (ncol(RCMdata@I_sd) != RCMdata@Misc$nsurvey) stop("Number of columns of I_sd matrix does not equal nsurvey (", RCMdata@Misc$nsurvey, ").", call. = FALSE)
+        if (nrow(RCMdata@I_sd) != RCMdata@Misc$nyears) cli::cli_abort("Number of rows of I_sd matrix does not equal nyears ({RCMdata@Misc$nyears}). NAs are acceptable.")
+        if (ncol(RCMdata@I_sd) != RCMdata@Misc$nsurvey) cli::cli_abort("Number of columns of I_sd matrix does not equal nsurvey ({RCMdata@Misc$nsurvey}).")
       }
       
       SD_NA <- is.na(RCMdata@I_sd)
       if (sum(SD_NA)) {
         SD_out <- !is.na(RCMdata@Index[SD_NA])
-        if (any(SD_out)) stop("There are NA's in data@I_sd for years associated with survey values in data@Index.", call. = FALSE)
+        if (any(SD_out)) cli::cli_abort("There are NA's in data@I_sd for years associated with survey values in data@Index.")
       }
     } else {
-      stop("No standard errors were found for the index.", call. = FALSE)
+      cli::cli_abort("No standard errors were found for the index.")
     }
     
     # I_wt
@@ -492,10 +487,10 @@ check_RCMdata <- function(RCMdata, OM, condition = "catch", silent = FALSE) {
       }
       if (is.array(RCMdata@I_wt)) {
         if (!all(dim(RCMdata@I_wt) == c(RCMdata@Misc$nyears, RCMdata@Misc$maxage + 1, RCMdata@Misc$nsurvey))) {
-          stop("I_wt (index weight at age) needs to be an array of dimension [nyears, maxage+1, nsurvey]")
+          cli::cli_abort("I_wt (index weight at age) needs to be an array of dimension [nyears, maxage+1, nsurvey]")
         }
       } else {
-        stop("I_wt (index weight at age) needs to be an array of dimension [nyears, maxage+1, nsurvey]")
+        cli::cli_abort("I_wt (index weight at age) needs to be an array of dimension [nyears, maxage+1, nsurvey]")
       }
     }
   } else {
@@ -510,7 +505,7 @@ check_RCMdata <- function(RCMdata, OM, condition = "catch", silent = FALSE) {
     if (is.matrix(RCMdata@CAA)) RCMdata@CAA <- array(RCMdata@CAA, c(dim(RCMdata@CAA), 1))
 
     if (dim(RCMdata@CAA)[1] != RCMdata@Misc$nyears) {
-      stop("Number of CAA rows (", dim(RCMdata@CAA)[1], ") does not equal nyears (", RCMdata@Misc$nyears, "). NAs are acceptable.", call. = FALSE)
+      cli::cli_abort("Number of CAA rows ({dim(RCMdata@CAA)[1]}) does not equal nyears ({RCMdata@Misc$nyears}). NAs are acceptable.")
     }
     if (dim(RCMdata@CAA)[2] < maxage + 1) {
       warning("Number of CAA columns (", dim(RCMdata@CAA)[2], ") does not equal maxage + 1 (", maxage + 1, "). 
@@ -525,7 +520,7 @@ check_RCMdata <- function(RCMdata, OM, condition = "catch", silent = FALSE) {
       warning("Increasing maxage to ", maxage, " based on dimension of RCMdata@CAA.")
     }
     if (dim(RCMdata@CAA)[3] != RCMdata@Misc$nfleet) {
-      stop("Number of CAA slices (", dim(RCMdata@CAA)[3], ") does not equal nfleet (", RCMdata@Misc$nfleet, "). NAs are acceptable.", call. = FALSE)
+      cli::cli_abort("Number of CAA slices ({dim(RCMdata@CAA)[3]}) does not equal nfleet ({RCMdata@Misc$nfleet}).")
     }
     if (!silent) message("Fleet age comps (CAA) processed, assuming ages 0 - ", maxage, " in array.")
     
@@ -533,12 +528,12 @@ check_RCMdata <- function(RCMdata, OM, condition = "catch", silent = FALSE) {
       RCMdata@CAA_ESS <- apply(RCMdata@CAA, c(1, 3), sum, na.rm = TRUE)
     }
     if (is.vector(RCMdata@CAA_ESS)) {
-      if (length(RCMdata@CAA_ESS) != RCMdata@Misc$nyears) stop("Length of CAA_ESS vector does not equal nyears (", RCMdata@Misc$nyears, "). NAs are acceptable.", call. = FALSE)
+      if (length(RCMdata@CAA_ESS) != RCMdata@Misc$nyears) cli::cli_abort("Length of CAA_ESS vector does not equal nyears ({RCMdata@Misc$nyears}).")
       RCMdata@CAA_ESS <- matrix(RCMdata@CAA_ESS, ncol = 1)
     } else if (is.matrix(RCMdata@CAA_ESS)) {
-      if (nrow(RCMdata@CAA_ESS) != RCMdata@Misc$nyears) stop("Number of rows of CAA_ESS matrix does not equal nyears (", RCMdata@Misc$nyears, "). NAs are acceptable.", call. = FALSE)
-      if (ncol(RCMdata@CAA_ESS) != RCMdata@Misc$nfleet) stop("Number of columns of CAA_ESS matrix does not equal nfleet (", RCMdata@Misc$nfleet, "). NAs are acceptable.", call. = FALSE)
-    } else stop("CAA_ESS is neither a vector nor a matrix.", call. = FALSE)
+      if (nrow(RCMdata@CAA_ESS) != RCMdata@Misc$nyears) cli::cli_abort("Number of rows of CAA_ESS matrix does not equal nyears ({RCMdata@Misc$nyears}).")
+      if (ncol(RCMdata@CAA_ESS) != RCMdata@Misc$nfleet) cli::cli_abort("Number of columns of CAA_ESS matrix does not equal nfleet ({RCMdata@Misc$nfleet}).")
+    } else cli::cli_abort("CAA_ESS is neither a vector nor a matrix.")
     
     # Check if CAA_ESS > 0 if there are no data
     RCMdata@CAA_ESS[apply(RCMdata@CAA, c(1, 3), sum, na.rm = TRUE) == 0] <- 0
@@ -567,22 +562,22 @@ check_RCMdata <- function(RCMdata, OM, condition = "catch", silent = FALSE) {
     if (is.matrix(RCMdata@CAL)) RCMdata@CAL <- array(RCMdata@CAL, c(dim(RCMdata@CAL), 1))
     
     if (dim(RCMdata@CAL)[1] != RCMdata@Misc$nyears) {
-      stop("Number of CAL rows (", dim(RCMdata@CAL)[1], ") does not equal nyears (", RCMdata@Misc$nyears, "). NAs are acceptable.", call. = FALSE)
+      cli::cli_abort("Number of CAL rows ({dim(RCMdata@CAL)[1]}) does not equal nyears ({RCMdata@Misc$nyears}).")
     }
     if (!silent) message(dim(RCMdata@CAL)[2], " length bins detected in CAL.")
     if (dim(RCMdata@CAL)[3] != RCMdata@Misc$nfleet) {
-      stop("Number of CAL slices (", dim(RCMdata@CAA)[3], ") does not equal nfleet (", RCMdata@Misc$nfleet, "). NAs are acceptable.", call. = FALSE)
+      cli::cli_abort("Number of CAL slices ({dim(RCMdata@CAA)[3]}) does not equal nfleet ({RCMdata@Misc$nfleet}).")
     }
     if (!length(RCMdata@CAL_ESS)) {
       RCMdata@CAL_ESS <- apply(RCMdata@CAL, c(1, 3), sum, na.rm = TRUE)
     }
     if (is.vector(RCMdata@CAL_ESS)) {
-      if (length(RCMdata@CAL_ESS) != RCMdata@Misc$nyears) stop("Length of CAL_ESS vector does not equal nyears (", RCMdata@Misc$nyears, "). NAs are acceptable.", call. = FALSE)
+      if (length(RCMdata@CAL_ESS) != RCMdata@Misc$nyears) cli::cli_abort("Length of CAL_ESS vector does not equal nyears ({RCMdata@Misc$nyears}).")
       RCMdata@CAL_ESS <- matrix(RCMdata@CAL_ESS, ncol = 1)
     } else if (is.matrix(RCMdata@CAL_ESS)) {
-      if (nrow(RCMdata@CAL_ESS) != RCMdata@Misc$nyears) stop("Number of rows of CAL_ESS matrix does not equal nyears (", RCMdata@Misc$nyears, "). NAs are acceptable.", call. = FALSE)
-      if (ncol(RCMdata@CAL_ESS) != RCMdata@Misc$nfleet) stop("Number of columns of CAL_ESS matrix does not equal nfleet (", RCMdata@Misc$nfleet, "). NAs are acceptable.", call. = FALSE)
-    } else stop("CAL_ESS is neither a vector nor a matrix.", call. = FALSE)
+      if (nrow(RCMdata@CAL_ESS) != RCMdata@Misc$nyears) cli::cli_abort("Number of rows of CAL_ESS matrix does not equal nyears ({RCMdata@Misc$nyears}).")
+      if (ncol(RCMdata@CAL_ESS) != RCMdata@Misc$nfleet) cli::cli_abort("Number of columns of CAL_ESS matrix does not equal nfleet ({RCMdata@Misc$nfleet}).")
+    } else cli::cli_abort("CAL_ESS is neither a vector nor a matrix.")
     
     # Check if CAL_ESS > 0 if there are no data
     RCMdata@CAL_ESS[apply(RCMdata@CAL, c(1, 3), sum, na.rm = TRUE) == 0] <- 0
@@ -600,18 +595,18 @@ check_RCMdata <- function(RCMdata, OM, condition = "catch", silent = FALSE) {
       if (!silent) message("Mean ", RCMdata@MS_type, " data found.")
     }
     if (is.vector(RCMdata@MS)) {
-      if (length(RCMdata@MS) != RCMdata@Misc$nyears) stop("Mean size vector (MS) must be of length ", RCMdata@Misc$nyears, ".", call. = FALSE)
+      if (length(RCMdata@MS) != RCMdata@Misc$nyears) cli::cli_abort("Mean size vector (MS) must be of length {RCMdata@Misc$nyears}.")
       RCMdata@MS <- matrix(RCMdata@MS, ncol = 1)
     }
-    if (nrow(RCMdata@MS) != RCMdata@Misc$nyears) stop("Number of MS rows (", nrow(RCMdata@MS), ") does not equal nyears (", RCMdata@Misc$nyears, "). NAs are acceptable.", call. = FALSE)
-    if (ncol(RCMdata@MS) != RCMdata@Misc$nfleet) stop("Number of MS columns (", ncol(RCMdata@MS), ") does not equal nfleet (", RCMdata@Misc$nfleet, "). NAs are acceptable.", call. = FALSE)
+    if (nrow(RCMdata@MS) != RCMdata@Misc$nyears) cli::cli_abort("Number of MS rows ({nrow(RCMdata@MS)}) does not equal nyears ({RCMdata@Misc$nyears}). NAs are acceptable.")
+    if (ncol(RCMdata@MS) != RCMdata@Misc$nfleet) cli::cli_abort("Number of MS columns ({ncol(RCMdata@MS)}) does not equal nfleet ({RCMdata@Misc$nfleet}). NAs are acceptable.")
 
     if (!length(RCMdata@MS_cv)) {
       RCMdata@MS_cv <- rep(0.2, RCMdata@Misc$nfleet)
     } else if (length(RCMdata@MS_cv) == 1) {
       RCMdata@MS_cv <- rep(RCMdata@MS_cv, RCMdata@Misc$nfleet)
     }
-    if (length(RCMdata@MS_cv) != RCMdata@Misc$nfleet) stop("Mean size CV vector (MS_cv) must be of length ", RCMdata@Misc$nfleet, ".", call. = FALSE)
+    if (length(RCMdata@MS_cv) != RCMdata@Misc$nfleet) cli::cli_abort("Mean size CV vector (MS_cv) must be of length {RCMdata@Misc$nfleet}.")
   } else {
     RCMdata@MS <- matrix(NA, nrow = RCMdata@Misc$nyears, ncol = RCMdata@Misc$nfleet)
     RCMdata@MS_cv <- rep(0.2, RCMdata@Misc$nfleet)
@@ -622,7 +617,7 @@ check_RCMdata <- function(RCMdata, OM, condition = "catch", silent = FALSE) {
   if (!length(RCMdata@C_eq)) RCMdata@C_eq <- rep(0, RCMdata@Misc$nfleet)
   if (any(grepl("catch", RCMdata@Misc$condition))) {
     if (length(RCMdata@C_eq) == 1) RCMdata@C_eq <- rep(RCMdata@C_eq, RCMdata@Misc$nfleet)
-    if (length(RCMdata@C_eq) < RCMdata@Misc$nfleet) stop("C_eq needs to be of length nfleet (", RCMdata@Misc$nfleet, ").", call. = FALSE)
+    if (length(RCMdata@C_eq) < RCMdata@Misc$nfleet) cli::cli_abort("C_eq needs to be of length nfleet ({RCMdata@Misc$nfleet}).")
   }
   
   if (!length(RCMdata@C_eq_sd)) {
@@ -630,7 +625,7 @@ check_RCMdata <- function(RCMdata, OM, condition = "catch", silent = FALSE) {
   } else if (length(RCMdata@C_eq_sd) == 1) {
     RCMdata@C_eq_sd <- rep(RCMdata@C_eq_sd, RCMdata@Misc$nfleet)
   }
-  if (length(RCMdata@C_eq_sd) != RCMdata@Misc$nfleet) stop("C_eq_sd needs to be of length nfleet (", RCMdata@Misc$nfleet, ").", call. = FALSE)
+  if (length(RCMdata@C_eq_sd) != RCMdata@Misc$nfleet) cli::cli_abort("C_eq_sd needs to be of length nfleet ({RCMdata@Misc$nfleet}).")
   
   if (any(grepl("catch", RCMdata@Misc$condition)) && any(RCMdata@C_eq > 0)) {
     if (!silent) {
@@ -642,7 +637,7 @@ check_RCMdata <- function(RCMdata, OM, condition = "catch", silent = FALSE) {
   if (!length(RCMdata@E_eq)) RCMdata@E_eq <- rep(0, RCMdata@Misc$nfleet)
   if (any(RCMdata@Misc$condition == "effort")) {
     if (length(RCMdata@E_eq) == 1) RCMdata@E_eq <- rep(RCMdata@E_eq, RCMdata@Misc$nfleet)
-    if (length(RCMdata@E_eq) < RCMdata@Misc$nfleet) stop("E_eq needs to be of length nfleet (", RCMdata@Misc$nfleet, ").", call. = FALSE)
+    if (length(RCMdata@E_eq) < RCMdata@Misc$nfleet) cli::cli_abort("E_eq needs to be of length nfleet ({RCMdata@Misc$nfleet}).")
     if (any(RCMdata@E_eq > 0) && !silent) {
       message_info("Equilibrium effort was detected. The corresponding equilibrium F will be estimated for fleets: ", 
                    grep("effort", RCMdata@Misc$condition) %>% paste(collapse = " "))
@@ -653,7 +648,7 @@ check_RCMdata <- function(RCMdata, OM, condition = "catch", silent = FALSE) {
   if (sum(RCMdata@IAA, na.rm = TRUE)) {
     if (is.matrix(RCMdata@IAA)) RCMdata@IAA <- array(RCMdata@IAA, c(dim(RCMdata@IAA), 1))
     if (dim(RCMdata@IAA)[1] != RCMdata@Misc$nyears) {
-      stop("Number of IAA rows (", dim(RCMdata@IAA)[1], ") does not equal nyears (", RCMdata@Misc$nyears, "). NAs are acceptable.", call. = FALSE)
+      cli::cli_abort("Number of IAA rows ({dim(RCMdata@IAA)[1]}) does not equal nyears ({RCMdata@Misc$nyears}).")
     }
     if (dim(RCMdata@IAA)[2] < maxage + 1) {
       warning("Number of IAA columns (", dim(RCMdata@IAA)[2], ") does not equal maxage + 1 (", maxage + 1, "). 
@@ -664,10 +659,10 @@ check_RCMdata <- function(RCMdata, OM, condition = "catch", silent = FALSE) {
       RCMdata@IAA <- IAA_new
     }
     if (dim(RCMdata@IAA)[2] > maxage + 1) {
-      stop("Error in age dimension of IAA.", call. = FALSE)
+      cli::cli_abort("Error in age dimension of IAA.")
     }
     if (dim(RCMdata@IAA)[3] != RCMdata@Misc$nsurvey) {
-      stop("Number of CAA slices (", dim(RCMdata@IAA)[3], ") does not equal nsurvey (", RCMdata@Misc$nsurvey, "). NAs are acceptable.", call. = FALSE)
+      cli::cli_abort("Number of CAA slices ({dim(RCMdata@IAA)[3]}) does not equal nsurvey ({RCMdata@Misc$nsurvey}).")
     }
     if (!silent) message("Index age comps (IAA) processed, assuming ages 0 - ", maxage, " in array.")
     
@@ -675,12 +670,12 @@ check_RCMdata <- function(RCMdata, OM, condition = "catch", silent = FALSE) {
       RCMdata@IAA_ESS <- apply(RCMdata@IAA, c(1, 3), sum, na.rm = TRUE)
     }
     if (is.vector(RCMdata@IAA_ESS)) {
-      if (length(RCMdata@IAA_ESS) != RCMdata@Misc$nyears) stop("Length of IAA_ESS vector does not equal nyears (", RCMdata@Misc$nyears, "). NAs are acceptable.", call. = FALSE)
+      if (length(RCMdata@IAA_ESS) != RCMdata@Misc$nyears) cli::cli_abort("Length of IAA_ESS vector does not equal nyears ({RCMdata@Misc$nyears}).")
       RCMdata@IAA_ESS <- matrix(RCMdata@IAA_ESS, ncol = 1)
     } else if (is.matrix(RCMdata@IAA_ESS)) {
-      if (nrow(RCMdata@IAA_ESS) != RCMdata@Misc$nyears) stop("Number of rows of IAA_ESS matrix does not equal nyears (", RCMdata@Misc$nyears, "). NAs are acceptable.", call. = FALSE)
-      if (ncol(RCMdata@IAA_ESS) != RCMdata@Misc$nsurvey) stop("Number of columns of IAA_ESS matrix does not equal nsurvey (", RCMdata@Misc$nsurvey, "). NAs are acceptable.", call. = FALSE)
-    } else stop("IAA_ESS is neither a vector nor a matrix.", call. = FALSE)
+      if (nrow(RCMdata@IAA_ESS) != RCMdata@Misc$nyears) cli::cli_abort("Number of rows of IAA_ESS matrix does not equal nyears ({RCMdata@Misc$nyears}).")
+      if (ncol(RCMdata@IAA_ESS) != RCMdata@Misc$nsurvey) cli::cli_abort("Number of columns of IAA_ESS matrix does not equal nsurvey ({RCMdata@Misc$nsurvey}).")
+    } else cli::cli_abort("IAA_ESS is neither a vector nor a matrix.")
     
     # Check if IAA_ESS > 0 if there are no data
     RCMdata@IAA_ESS[apply(RCMdata@IAA, c(1, 3), sum, na.rm = TRUE) == 0] <- 0
@@ -694,22 +689,22 @@ check_RCMdata <- function(RCMdata, OM, condition = "catch", silent = FALSE) {
   if (sum(RCMdata@IAL, na.rm = TRUE)) {
     if (is.matrix(RCMdata@IAL)) RCMdata@IAL <- array(RCMdata@IAL, c(dim(RCMdata@IAL), 1))
     if (dim(RCMdata@IAL)[1] != RCMdata@Misc$nyears) {
-      stop("Number of IAL rows (", dim(RCMdata@IAL)[1], ") does not equal nyears (", RCMdata@Misc$nyears, "). NAs are acceptable.", call. = FALSE)
+      cli::cli_abort("Number of IAL rows ({dim(RCMdata@IAL)[1]}) does not equal nyears ({RCMdata@Misc$nyears}).")
     }
     if (!silent) message(dim(RCMdata@IAL)[2], " length bins detected in IAL.")
     if (dim(RCMdata@IAL)[3] != RCMdata@Misc$nsurvey) {
-      stop("Number of IAL slices (", dim(RCMdata@IAL)[3], ") does not equal nsurvey (", RCMdata@Misc$nsurvey, "). NAs are acceptable.", call. = FALSE)
+      cli::cli_abort("Number of IAL slices ({dim(RCMdata@IAL)[3]}) does not equal nsurvey ({RCMdata@Misc$nsurvey}).")
     }
     if (!length(RCMdata@IAL_ESS)) {
       RCMdata@IAL_ESS <- apply(RCMdata@IAL, c(1, 3), sum, na.rm = TRUE)
     }
     if (is.vector(RCMdata@IAL_ESS)) {
-      if (length(RCMdata@IAL_ESS) != RCMdata@Misc$nyears) stop("Length of IAL_ESS vector does not equal nyears (", RCMdata@Misc$nyears, "). NAs are acceptable.", call. = FALSE)
+      if (length(RCMdata@IAL_ESS) != RCMdata@Misc$nyears) cli::cli_abort("Length of IAL_ESS vector does not equal nyears ({RCMdata@Misc$nyears}).")
       RCMdata@IAL_ESS <- matrix(RCMdata@IAL_ESS, ncol = 1)
     } else if (is.matrix(RCMdata@IAL_ESS)) {
-      if (nrow(RCMdata@IAL_ESS) != RCMdata@Misc$nyears) stop("Number of rows of IAL_ESS matrix does not equal nyears (", RCMdata@Misc$nyears, "). NAs are acceptable.", call. = FALSE)
-      if (ncol(RCMdata@IAL_ESS) != RCMdata@Misc$nsurvey) stop("Number of columns of IAL_ESS matrix does not equal nfleet (", RCMdata@Misc$nsurvey, "). NAs are acceptable.", call. = FALSE)
-    } else stop("IAL_ESS is neither a vector nor a matrix.", call. = FALSE)
+      if (nrow(RCMdata@IAL_ESS) != RCMdata@Misc$nyears) cli::cli_abort("Number of rows of IAL_ESS matrix does not equal nyears ({RCMdata@Misc$nyears}).")
+      if (ncol(RCMdata@IAL_ESS) != RCMdata@Misc$nsurvey) cli::cli_abort("Number of columns of IAL_ESS matrix does not equal nfleet ({RCMdata@Misc$nsurvey}).")
+    } else cli::cli_abort("IAL_ESS is neither a vector nor a matrix.")
     
     # Check if IAL_ESS > 0 if there are no data
     RCMdata@IAL_ESS[apply(RCMdata@IAL, c(1, 3), sum, na.rm = TRUE) == 0] <- 0
@@ -740,11 +735,11 @@ check_RCMdata <- function(RCMdata, OM, condition = "catch", silent = FALSE) {
     } else if (dim(RCMdata@CAL)[2] == dim(RCMdata@IAL)[2]) { # Both CAL/IAL. Check nlbin for both
       RCMdata@Misc$nlbin <- dim(RCMdata@CAL)[2]
     } else {
-      stop("Number of length bins in CAL is not equal to those in IAL.", call. = FALSE)
+      cli::cli_abort("Number of length bins in CAL is not equal to those in IAL.")
     }
     
     if (!length(RCMdata@length_bin)) { # No length bins
-      stop("You must specify length_bin for your length composition.", call. = FALSE)
+      cli::cli_abort("You must specify length_bin for your length composition.")
       
     } else if (length(RCMdata@length_bin) == RCMdata@Misc$nlbin) { # Even length bins
       binWidth <- unique(diff(RCMdata@length_bin))
@@ -752,14 +747,14 @@ check_RCMdata <- function(RCMdata, OM, condition = "catch", silent = FALSE) {
         RCMdata@Misc$lbinmid <- RCMdata@length_bin
         RCMdata@Misc$lbin <- c(RCMdata@Misc$lbinmid - 0.5 * binWidth, max(RCMdata@Misc$lbinmid) + 0.5 * binWidth)
       } else {
-        stop("Uneven length bins detected. Provide a vector of length n_bin + 1 of the boundaries of all length bins", call. = FALSE)
+        cli::cli_abort("Uneven length bins detected. Provide a vector of length n_bin + 1 of the boundaries of all length bins")
       }
       
     } else if (length(RCMdata@length_bin) == RCMdata@Misc$nlbin + 1)  { # Uneven length bins
       RCMdata@Misc$lbin <- RCMdata@length_bin 
       RCMdata@Misc$lbinmid <- 0.5 * (RCMdata@Misc$lbin[1:RCMdata@Misc$nlbin + 1] - RCMdata@Misc$lbin[1:RCMdata@Misc$nlbin])
     } else {
-      stop("Check vector of length_bin vs. the dimensions of the length compositions.", call. = FALSE)
+      cli::cli_abort("Check vector of length_bin vs. the dimensions of the length compositions.")
     }
     RCMdata@CAL <- apply(RCMdata@CAL, c(1, 3), find_na) %>% aperm(c(2, 1, 3))
     RCMdata@IAL <- apply(RCMdata@IAL, c(1, 3), find_na) %>% aperm(c(2, 1, 3))
@@ -768,7 +763,7 @@ check_RCMdata <- function(RCMdata, OM, condition = "catch", silent = FALSE) {
   # Absolute survey
   if (RCMdata@Misc$nsurvey > 0) {
     if (!length(RCMdata@abs_I)) RCMdata@abs_I <- rep(0L, RCMdata@Misc$nsurvey)
-    if (length(RCMdata@abs_I) != RCMdata@Misc$nsurvey) stop("abs_I should be length ", RCMdata@Misc$nsurvey, call. = FALSE)
+    if (length(RCMdata@abs_I) != RCMdata@Misc$nsurvey) cli::cli_abort("abs_I should be length {RCMdata@Misc$nsurvey}")
   } else {
     RCMdata@abs_I <- 0L
   }
@@ -776,7 +771,7 @@ check_RCMdata <- function(RCMdata, OM, condition = "catch", silent = FALSE) {
   # Index units - biomass/abundance
   if (RCMdata@Misc$nsurvey > 0) {
     if (!length(RCMdata@I_units)) RCMdata@I_units <- rep(1L, RCMdata@Misc$nsurvey)
-    if (length(RCMdata@I_units) != RCMdata@Misc$nsurvey) stop("I_units should be length ", RCMdata@Misc$nsurvey, call. = FALSE)
+    if (length(RCMdata@I_units) != RCMdata@Misc$nsurvey) cli::cli_abort("I_units should be length {RCMdata@Misc$nsurvey}")
   } else {
     RCMdata@I_units <- 1L
   }
@@ -787,17 +782,17 @@ check_RCMdata <- function(RCMdata, OM, condition = "catch", silent = FALSE) {
       
       if (!is.matrix(RCMdata@I_delta)) {
         if (!length(RCMdata@I_delta)) RCMdata@I_delta <- rep(0, RCMdata@Misc$nsurvey)
-        if (length(RCMdata@I_delta) != RCMdata@Misc$nsurvey) stop("I_delta should be length ", RCMdata@Misc$nsurvey, call. = FALSE)
+        if (length(RCMdata@I_delta) != RCMdata@Misc$nsurvey) cli::cli_abort("I_delta should be length {RCMdata@Misc$nsurvey}")
         RCMdata@I_delta <- matrix(RCMdata@I_delta, RCMdata@Misc$nyears, RCMdata@Misc$nsurvey, byrow = TRUE)
       }
       if (nrow(RCMdata@I_delta) != RCMdata@Misc$nyears) {
-        stop(paste("I_delta should be a matrix of", RCMdata@Misc$nyears, "rows."), call. = FALSE)
+        cli::cli_abort("I_delta should be a matrix of {RCMdata@Misc$nyears} rows.")
       }
       if (ncol(RCMdata@I_delta) != RCMdata@Misc$nsurvey) {
-        stop(paste("I_delta should be a matrix of", RCMdata@Misc$nsurvey, "columns."), call. = FALSE)
+        cli::cli_abort("I_delta should be a matrix of {RCMdata@Misc$nsurvey} columns.")
       }
       
-      if (any(RCMdata@I_delta > 1)) stop("I_delta should be between 0-1 (or -1 for a continuous survey)", call. = FALSE)
+      if (any(RCMdata@I_delta > 1)) cli::cli_abort("I_delta should be between 0-1 (or -1 for a continuous survey)")
     } else {
       RCMdata@I_delta <- matrix(0, RCMdata@Misc$nyears, 1)
     }
@@ -805,17 +800,17 @@ check_RCMdata <- function(RCMdata, OM, condition = "catch", silent = FALSE) {
 
   # Ageing error
   if (!length(RCMdata@age_error)) RCMdata@age_error <- diag(maxage + 1)
-  if (any(dim(RCMdata@age_error) != maxage + 1)) stop("age_error should be a square matrix of maxage + 1 rows and columns", call. = FALSE)
+  if (any(dim(RCMdata@age_error) != maxage + 1)) cli::cli_abort("age_error should be a square matrix of [maxage + 1] rows and columns")
 
   # Sel_block dummy fleets
   if (!length(RCMdata@sel_block)) {
     RCMdata@sel_block <- matrix(1:RCMdata@Misc$nfleet, nrow = RCMdata@Misc$nyears, ncol = RCMdata@Misc$nfleet, byrow = TRUE)
   } else {
     if (nrow(RCMdata@sel_block) != RCMdata@Misc$nyears) {
-      stop(paste("sel_block should be a matrix of", RCMdata@Misc$nyears, "rows."), call. = FALSE)
+      cli::cli_abort("sel_block should be a matrix of {RCMdata@Misc$nyears} rows.")
     }
     if (ncol(RCMdata@sel_block) != RCMdata@Misc$nfleet) {
-      stop(paste("sel_block should be a matrix of", RCMdata@Misc$nfleet, "columns."), call. = FALSE)
+      cli::cli_abort("sel_block should be a matrix of {RCMdata@Misc$nfleet} columns.")
     }
   }
   RCMdata@Misc$nsel_block <- as.numeric(RCMdata@sel_block) %>% unique() %>% length()
@@ -826,9 +821,9 @@ check_RCMdata <- function(RCMdata, OM, condition = "catch", silent = FALSE) {
 }
 
 check_OM_for_sampling <- function(OM, RCMdata) {
-  if (length(OM@nsim) == 0) stop("OM@nsim is needed.", call. = FALSE)
-  if (length(OM@proyears) == 0) stop("OM@proyears is needed.", call. = FALSE)
-  if (length(OM@seed) == 0) stop("OM@seed is needed.", call. = FALSE)
+  if (length(OM@nsim) == 0) cli::cli_abort("OM@nsim is needed.")
+  if (length(OM@proyears) == 0) cli::cli_abort("OM@proyears is needed.")
+  if (length(OM@seed) == 0) cli::cli_abort("OM@seed is needed.")
 
   cpars <- OM@cpars
 
@@ -840,7 +835,7 @@ check_OM_for_sampling <- function(OM, RCMdata) {
     K_check <- length(OM@K) == 2 || !is.null(cpars$K) || !is.null(cpars$Karray)
     t0_check <- length(OM@t0) == 2 || !is.null(cpars$t0)
 
-    if (!Linf_check && !K_check && !t0_check) stop("Length-at-age not found in OM.", call. = FALSE)
+    if (!Linf_check && !K_check && !t0_check) cli::cli_abort("Length-at-age not found in OM.")
   }
   # LenCV
   LenCV_check <- length(OM@LenCV) == 2 || !is.null(cpars$LenCV) || !is.null(cpars$LatASD)
@@ -849,7 +844,7 @@ check_OM_for_sampling <- function(OM, RCMdata) {
     any_ML <- RCMdata@MS_type == "length" && any(RCMdata@MS > 0, na.rm = TRUE)
     any_IAL <- !is.null(RCMdata@IAL) && any(RCMdata@IAL > 0, na.rm = TRUE)
     if (any_CAL || any_ML || any_IAL) {
-      stop("OM@LenCV not found in OM.", call. = FALSE)
+      cli::cli_abort("OM@LenCV not found in OM.")
     } else {
       OM@LenCV <- c(0.1, 0.1)
     }
@@ -859,7 +854,7 @@ check_OM_for_sampling <- function(OM, RCMdata) {
   wt_check <- !is.null(cpars$Wt_age)
   if (!wt_check) {
     wt_check2 <- length(OM@a) > 0 && length(OM@b) > 0
-    if (!wt_check2) stop("Weight-at-age not found in OM.", call. = FALSE)
+    if (!wt_check2) cli::cli_abort("Weight-at-age not found in OM.")
   }
 
   # Maturity
@@ -868,14 +863,14 @@ check_OM_for_sampling <- function(OM, RCMdata) {
     (!is.null(cpars$L50) & (!is.null(cpars$L95) | !is.null(cpars$L50_95)))
   if (!mat_check) {
     mat_check2 <- length(OM@L50) == 2 && length(OM@L50_95) == 2
-    if (!mat_check2) stop("Maturity-at-age not found in OM.", call. = FALSE)
+    if (!mat_check2) cli::cli_abort("Maturity-at-age not found in OM.")
   }
 
   # Natural mortality
   M_check <- !is.null(cpars$M_at_Length) || !is.null(cpars$Mage) || !is.null(cpars$M) || !is.null(cpars$Marray) || !is.null(cpars$M_ageArray)
   if (!M_check) {
     M_check2 <- length(OM@M) >= 2
-    if (!M_check2) stop("Natural mortality not found in OM.", call. = FALSE)
+    if (!M_check2) cli::cli_abort("Natural mortality not found in OM.")
   }
 
   # Msd - placeholder
@@ -884,11 +879,11 @@ check_OM_for_sampling <- function(OM, RCMdata) {
 
   # Steepness
   h_check <- length(OM@h) == 2 || !is.null(cpars$h)
-  if (!h_check) stop("Steepness (OM@h) not found.", call. = FALSE)
+  if (!h_check) cli::cli_abort("Steepness (OM@h) not found.")
 
   # procsd
   procsd_check <- !is.null(cpars$Perr) || length(OM@Perr) == 2
-  if (!procsd_check) stop("OM@Perr not found.", call. = FALSE)
+  if (!procsd_check) cli::cli_abort("OM@Perr not found.")
 
   # autocorrelation - placeholder
   AC_check <- length(OM@AC) == 2 || !is.null(cpars$AC)
@@ -900,7 +895,7 @@ check_OM_for_sampling <- function(OM, RCMdata) {
 
   # Stock recruit relationship
   SR_check <- length(OM@SRrel) == 1
-  if (!SR_check) stop("Stock-recruit relationship (OM@SRrel) not found.", call. = FALSE)
+  if (!SR_check) cli::cli_abort("Stock-recruit relationship (OM@SRrel) not found.")
 
   # R0 check
   R0_check <- length(OM@R0) > 0 || !is.null(cpars$R0)
@@ -925,7 +920,7 @@ check_OM_for_sampling <- function(OM, RCMdata) {
     (length(OM@LFS) == 2 | !is.null(cpars$LFS)) &&
     (length(OM@Vmaxlen) == 2 | !is.null(cpars$Vmaxlen))
   if (!sel_check) {
-    stop("Selectivity parameters (OM@L5, OM@LFS, OM@Vmaxlen) not found. These are starting values for selectivity in the model", call. = FALSE)
+    cli::cli_abort("Selectivity parameters (OM@L5, OM@LFS, OM@Vmaxlen) not found. These are starting values for selectivity in the model")
   }
 
   # More placeholders
@@ -938,7 +933,7 @@ check_OM_for_sampling <- function(OM, RCMdata) {
   ###### Observation Parameters - Iobs
   if (any(RCMdata@Index > 0, na.rm = TRUE) && !any(RCMdata@I_sd > 0, na.rm = TRUE)) {
     Isd_check <- length(OM@Iobs) == 2 || !is.null(cpars$Iobs)
-    if (!Isd_check) stop("OM@Iobs is needed.", call. = FALSE)
+    if (!Isd_check) cli::cli_abort("OM@Iobs is needed.")
   }
   Iobs <- OM@Iobs
   OM <- MSEtool::Replace(OM, MSEtool::Generic_Obs, silent = TRUE)

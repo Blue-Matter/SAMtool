@@ -387,7 +387,7 @@ SCA_ <- function(x = 1, Data, AddInd = "B", SR = c("BH", "Ricker", "none"),
   
   Ind <- lapply(AddInd, Assess_I_hist, Data = Data, x = x, yind = yind)
   I_hist <- vapply(Ind, getElement, numeric(n_y), "I_hist")
-  if (is.null(I_hist) || all(is.na(I_hist))) stop("No indices found.", call. = FALSE)
+  if (is.null(I_hist) || all(is.na(I_hist))) cli::cli_abort("No indices found.")
   
   I_sd <- vapply(Ind, getElement, numeric(n_y), "I_sd") %>% pmax(0.05)
   I_units <- vapply(Ind, getElement, numeric(1), "I_units")
@@ -406,7 +406,7 @@ SCA_ <- function(x = 1, Data, AddInd = "B", SR = c("BH", "Ricker", "none"),
   nsurvey <- ncol(I_hist)
   
   if (!is.list(LWT)) {
-    if (!is.null(LWT) && length(LWT) != nsurvey) stop("LWT needs to be a vector of length ", nsurvey)
+    if (!is.null(LWT) && length(LWT) != nsurvey) cli::cli_abort("LWT needs to be a vector of length {nsurvey}")
     LWT <- list(Index = LWT)
     LWT$CAA <- LWT$CAL <- LWT$Catch <- 1
   } else {
@@ -468,20 +468,20 @@ SCA_ <- function(x = 1, Data, AddInd = "B", SR = c("BH", "Ricker", "none"),
       params$F_equilibrium <- start$U_equilibrium
     }
     if (!is.null(start$vul_par) && is.numeric(start$vul_par)) {
-      if (start$vul_par[1] > 0.75 * max_age) stop("start$vul_par[1] needs to be less than 0.75 * Data@MaxAge (see help).")
+      if (start$vul_par[1] > 0.75 * max_age) cli::cli_abort("start$vul_par[1] needs to be less than 0.75 * Data@MaxAge (see help).")
       if (vulnerability == "logistic") {
-        if (length(start$vul_par) < 2) stop("Two parameters needed for start$vul_par with logistic vulnerability (see help).")
-        if (start$vul_par[1] <= start$vul_par[2]) stop("start$vul_par[1] needs to be greater than start$vul_par[2] (see help).")
+        if (length(start$vul_par) < 2) cli::cli_abort("Two parameters needed for start$vul_par with logistic vulnerability (see help).")
+        if (start$vul_par[1] <= start$vul_par[2]) cli::cli_abort("start$vul_par[1] needs to be greater than start$vul_par[2] (see help).")
         
         params$vul_par <- c(logit(start$vul_par[1]/max_age/0.75), log(start$vul_par[1] - start$vul_par[2]))
       }
       if (vulnerability == "dome") {
-        if (length(start$vul_par) < 4) stop("Four parameters needed for start$vul_par with dome vulnerability (see help).")
-        if (start$vul_par[1] <= start$vul_par[2]) stop("start$vul_par[1] needs to be greater than start$vul_par[2] (see help).")
+        if (length(start$vul_par) < 4) cli::cli_abort("Four parameters needed for start$vul_par with dome vulnerability (see help).")
+        if (start$vul_par[1] <= start$vul_par[2]) cli::cli_abort("start$vul_par[1] needs to be greater than start$vul_par[2] (see help).")
         if (start$vul_par[3] <= start$vul_par[1] || start$vul_par[3] >= max_age) {
-          stop("start$vul_par[3] needs to be between start$vul_par[1] and Data@MaxAge (see help).")
+          cli::cli_abort("start$vul_par[3] needs to be between start$vul_par[1] and Data@MaxAge (see help).")
         }
-        if (start$vul_par[4] <= 0 || start$vul_par[4] >= 1) stop("start$vul_par[4] needs to be between 0-1 (see help).")
+        if (start$vul_par[4] <= 0 || start$vul_par[4] >= 1) cli::cli_abort("start$vul_par[4] needs to be between 0-1 (see help).")
         
         params$vul_par <- c(logit(start$vul_par[1]/max_age/0.75), log(start$vul_par[1] - start$vul_par[2]),
                             logit(1/(max_age - start$vul_par[1])), logit(start$vul_par[4]))

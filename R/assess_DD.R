@@ -186,7 +186,7 @@ DD_ <- function(x = 1, Data, state_space = FALSE, condition = c("catch", "effort
   ny <- length(C_hist)
   Ind <- lapply(AddInd, Assess_I_hist, Data = Data, x = x, yind = yind)
   I_hist <- vapply(Ind, getElement, numeric(ny), "I_hist")
-  if (is.null(I_hist) || all(is.na(I_hist))) stop("No indices found.", call. = FALSE)
+  if (is.null(I_hist) || all(is.na(I_hist))) cli::cli_abort("No indices found.")
   
   I_sd <- vapply(Ind, getElement, numeric(ny), "I_sd")
   I_units <- vapply(Ind, getElement, numeric(1), "I_units")
@@ -196,7 +196,7 @@ DD_ <- function(x = 1, Data, state_space = FALSE, condition = c("catch", "effort
   if (condition == "effort") {
     if (nsurvey > 1) message("Only one index time series can be used when conditioning on effort.", call. = FALSE)
     E_hist <- C_hist/I_hist[, 1]
-    if (any(is.na(E_hist))) stop("Missing values in catch and index in Data object.")
+    if (any(is.na(E_hist))) cli::cli_abort("Missing values in catch and index in Data object.")
     E_rescale <- 1/mean(E_hist)
     E_hist <- E_hist * E_rescale
   } else {
@@ -239,9 +239,9 @@ DD_ <- function(x = 1, Data, state_space = FALSE, condition = c("catch", "effort
   wk <- wa[k]
 
   if (rescale == "mean1") rescale <- 1/mean(C_hist)
-  if (dep <= 0 || dep > 1) stop("Initial depletion (dep) must be between > 0 and <= 1.")
+  if (dep <= 0 || dep > 1) cli::cli_abort("Initial depletion (dep) must be between > 0 and <= 1.")
   if (!is.list(LWT)) {
-    if (!is.null(LWT) && length(LWT) != nsurvey) stop("LWT needs to be a vector of length ", nsurvey)
+    if (!is.null(LWT) && length(LWT) != nsurvey) cli::cli_abort("LWT needs to be a vector of length {nsurvey}")
     LWT <- list(Index = LWT)
     LWT$MW <- 1
   } else {

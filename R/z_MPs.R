@@ -67,10 +67,10 @@ make_MP <- function(.Assess, .HCR, diagnostic = c("min", "full", "none"), ...) {
     HCR_char <- as.character(.HCR)
   }
   if (!inherits(eval(.Assess), "Assess")) {
-    stop(paste(.Assess, "does not belong to class 'Assess'. Use: avail(\"Assess\") to find eligible objects."))
+    cli::cli_abort("{.fn {as.character(.Assess)}} does not belong to class 'Assess'. Use: avail(\"Assess\") to find eligible objects.")
   }
   if (!inherits(eval(.HCR), "HCR")) {
-    stop(paste(.HCR, "does not belong to class 'HCR.' Use: avail(\"HCR\") to find eligible objects."))
+    cli::cli_abort("{.fn {as.character(.HCR)}} does not belong to class 'HCR.' Use: avail(\"HCR\") to find eligible objects.")
   }
 
   dots <- list(...)

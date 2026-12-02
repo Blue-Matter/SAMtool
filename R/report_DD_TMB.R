@@ -133,7 +133,7 @@ rmd_DD_TMB <- function(Assessment, state_space = FALSE, ...) {
 
 profile_likelihood_DD_TMB <- function(Assessment, ...) {
   dots <- list(...)
-  if (!"R0" %in% names(dots) && !"h" %in% names(dots)) stop("Sequence of neither R0 nor h was not found. See help file.")
+  if (!"R0" %in% names(dots) && !"h" %in% names(dots)) cli::cli_abort("Sequence of neither R0 nor h was not found. See help file.")
   if (!is.null(dots$R0)) R0 <- dots$R0 else {
     R0 <- Assessment@R0
     profile_par <- "h"

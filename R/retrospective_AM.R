@@ -39,8 +39,8 @@
 #' @importFrom gplots rich.colors
 #' @export
 retrospective_AM <- function(MSE, MP, sim = 1, plot_legend = FALSE) {
-  if (!inherits(MSE, "MSE")) stop("No object of class MSE was provided.")
-  if (length(sim) > 1 || sim > MSE@nsim) stop(paste0(sim, " should be a number between 1 and ", MSE@nsim, "."))
+  if (!inherits(MSE, "MSE")) cli::cli_abort("No object of class MSE was provided.")
+  if (length(sim) > 1 || sim > MSE@nsim) cli::cli_abort("{sim} should be a number between 1 and {MSE@nsim}.")
   
   has_Assess_fn <- function(Data) {
     Misc <- Data@Misc[1:MSE@nsim]
@@ -51,18 +51,16 @@ retrospective_AM <- function(MSE, MP, sim = 1, plot_legend = FALSE) {
   if (length(MSE@MPs) == 1) {
     MP <- MSE@MPs[1]
   } else if (missing(MP)) {
-    stop("No MP was specified. Available options are: ", paste(MSE@MPs[has_Assess], collapse = ", "))
+    cli::cli_abort("No MP was specified. Available options are: {.val {MSE@MPs[has_Assess]}}")
   } else if (length(MP) > 1) {
-    stop("Specify only one MP.")
+    cli::cli_abort("Specify only one MP.")
   }
   
   MP_ind <- match(MP, MSE@MPs)
   if (is.na(MP_ind)) {
-    stop(paste(MP, "MP was not found in the MSE object. Available options are:", 
-               paste(MSE@MPs, collapse = " ")))
+    cli::cli_abort("{MP} MP was not found in the MSE object. Available options are: {.val {MSE@MPs}}")
   } else if (!has_Assess[MP_ind]) {
-    stop("No Assessment objects were found in MSE@PPD for ", MP, 
-         ". Use an MP created by: make_MP(diagnostic = \"full\").")
+    cli::cli_abort("No Assessment objects were found in MSE@PPD for {MP}. Use an MP created by: make_MP(diagnostic = \"full\").")
   }
   Assessment_report <- MSE@PPD[[MP_ind]]@Misc[[sim]][["Assessment_report"]]
   

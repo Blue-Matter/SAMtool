@@ -65,10 +65,10 @@ make_interim_MP <- function(.Assess = "SCA", .HCR = "HCR_MSY", AddInd = "VB", as
     .HCR <- substitute(.HCR)
   }
   if (!inherits(eval(.Assess), "Assess")) {
-    stop(paste(.Assess, "does not belong to class 'Assess'. Use: avail('Assess') to find eligible objects."))
+    cli::cli_abort("{.fn {as.character(.Assess)}} does not belong to class 'Assess'. Use: avail('Assess') to find eligible objects.")
   }
   if (!inherits(eval(.HCR), "HCR")) {
-    stop(paste(.HCR, "does not belong to class 'HCR.' Use: avail('HCR') to find eligible objects."))
+    cli::cli_abort("{.fn {as.character(.HCR)}} does not belong to class 'HCR.' Use: avail('HCR') to find eligible objects.")
   }
   
   dots <- list(...)
@@ -212,7 +212,7 @@ make_projection_MP <- function(.Assess = "SCA", .HCR = "HCR_MSY", assessment_int
   #  .HCR <- substitute(.HCR)
   #}
   if (!inherits(eval(.Assess), "Assess")) {
-    stop(paste(.Assess, "does not belong to class 'Assess'. Use: avail('Assess') to find eligible objects."))
+    cli::cli_abort("{.fn {as.character(.Assess)}} does not belong to class 'Assess'. Use: avail('Assess') to find eligible objects.")
   }
   #if (!inherits(eval(.HCR), "HCR")) {
   #  stop(paste(.HCR, "does not belong to class 'HCR.' Use: avail('HCR') to find eligible objects."))

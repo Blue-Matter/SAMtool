@@ -76,13 +76,13 @@ rmd_spict_yield_header <- function(header = NULL) {
 
 
 profile_likelihood_spict <- function(Assessment, ...) {
-  stop("Profiling currently not supported for spict in SAMtool.", call. = FALSE)
+  cli::cli_abort("Profiling currently not supported for spict in SAMtool.")
 }
 
 
 
 retrospective_spict <- function(Assessment, nyr) {
-  spict_test <- parse(text = "if (!requireNamespace(\"spict\")) stop(\"The spict package is needed.\")")
+  spict_test <- parse(text = "if (!requireNamespace(\"spict\")) cli::cli_abort(\"The spict package is needed.\")")
   eval(spict_test)
 
   ny <- length(Assessment@B)

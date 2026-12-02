@@ -10,7 +10,7 @@ RCM_int <- function(OM, RCMdata, condition = "catch", selectivity = "logistic", 
   dots <- list(...) # can be vul_par, ivul_par, log_rec_dev, log_early_rec_dev, map_vul_par, map_ivul_par, map_log_rec_dev, map_log_early_rec_dev, rescale, plusgroup, resample, OMeff, fix_dome
   if (!is.null(dots$maxF)) max_F <- dots$maxF
   if (!is.null(dots$resample) && dots$resample && !requireNamespace("mvtnorm", quietly = TRUE)) {
-    stop("Found argument: resample = TRUE. Please install the mvtnorm package.", call. = FALSE) # Re-sample covariance matrix
+    cli::cli_abort("Found argument: resample = TRUE. Please install the mvtnorm package.") # Re-sample covariance matrix
   }
   
   comp_like <- match.arg(comp_like)
@@ -62,14 +62,14 @@ RCM_int <- function(OM, RCMdata, condition = "catch", selectivity = "logistic", 
   
   # Selectivity
   if (length(selectivity) == 1) selectivity <- rep(selectivity, RCMdata@Misc$nsel_block)
-  if (length(selectivity) < RCMdata@Misc$nsel_block) stop("selectivity vector should be of length ", RCMdata@Misc$nsel_block, ").", call. = FALSE)
+  if (length(selectivity) < RCMdata@Misc$nsel_block) cli::cli_abort("selectivity vector should be of length {RCMdata@Misc$nsel_block}.")
   sel <- int_sel(selectivity, RCMdata, silent)
   
   # Survey selectivity
   if (nsurvey > 0) {
     if (is.null(s_selectivity)) s_selectivity <- rep("B", nsurvey)
     if (length(s_selectivity) == 1) s_selectivity <- rep(s_selectivity, nsurvey)
-    if (length(s_selectivity) != nsurvey) stop("Length of s_selectivity is not equal to ", nsurvey)
+    if (length(s_selectivity) != nsurvey) cli::cli_abort("Length of s_selectivity is not equal to {nsurvey}")
     s_sel <- int_s_sel(s_selectivity, nfleet, silent)
   } else {
     s_sel <- int_s_sel(NULL, silent = silent)
@@ -594,7 +594,7 @@ process_AddIndType <- function(s_sel, nfleet) {
   } else if (s_sel > 0) { # Fleet
     return(ifelse(nfleet > 1, 1, 3))
   } else {
-    stop("process_AddIndType() cannot process s_sel code = ", s_sel)
+    cli::cli_abort("process_AddIndType() cannot process s_sel code = {s_sel}")
   }
 }
 
@@ -611,7 +611,7 @@ process_AddIndV <- function(sur, report, s_sel, n_age, nfleet, nyears) { # Retur
 
 #' @importFrom pbapply pbsapply
 RCM_retro <- function(x, nyr = 5, y, cores = 1) {
-  if (!length(x@mean_fit)) stop("Re-run RCM() with argument `mean_fit = TRUE`", .call = FALSE)
+  if (!length(x@mean_fit)) cli::cli_abort("Re-run RCM() with argument `mean_fit = TRUE`")
   
   data <- x@mean_fit$obj$env$data
   n_y <- data$n_y
@@ -749,7 +749,7 @@ RCM_retro_subset <- function(yr, data, params, map) {
 #' @importFrom abind abind
 profile_likelihood_RCM <- function(x, cores = 1, ...) {
   dots <- list(...)
-  if (!length(x@mean_fit)) stop("No model found. Re-run RCM with mean_fit = TRUE.")
+  if (!length(x@mean_fit)) cli::cli_abort("No model found. Re-run RCM with mean_fit = TRUE.")
   
   LWT <- try(x@data@Misc$LWT, silent = TRUE)
   if (is.character(LWT)) LWT <- x@data$LWT
@@ -762,7 +762,7 @@ profile_likelihood_RCM <- function(x, cores = 1, ...) {
   if (!is.null(dots$D)) {
     if (length(dots) > 1) message("Only doing depletion profile...")
     if (!requireNamespace("reshape2", quietly = TRUE)) {
-      stop("Please install the reshape2 package to run this profile.")
+      cli::cli_abort("Please install the reshape2 package to run this profile.")
     }
     profile_grid <- expand.grid(D = dots$D)
     
@@ -815,7 +815,7 @@ profile_likelihood_RCM <- function(x, cores = 1, ...) {
   } else {
     
     valid_par <- c("R0", "h", "MRRmax", "MRgamma")
-    if (all(!names(dots) %in% valid_par)) stop("No valid parameters found for profiling.")
+    if (all(!names(dots) %in% valid_par)) cli::cli_abort("No valid parameters found for profiling.")
     
     profile_par <- valid_par[valid_par %in% names(dots)]
     profile_grid <- do.call(expand.grid, dots[profile_par])
@@ -887,7 +887,7 @@ profile_likelihood_RCM <- function(x, cores = 1, ...) {
 RCM_nll_profile_summary <- function(x) { # Summary table of RCM likelihoods for each data-gear combination
   
   if (!requireNamespace("reshape2", quietly = TRUE)) {
-    stop("Please install the reshape2 package.", call. = FALSE)
+    cli::cli_abort("Please install the reshape2 package.")
   }
   
   nll_fleet <- x[[2]][-nrow(x[[2]]), ] %>% select(starts_with("Fleet"))

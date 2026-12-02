@@ -66,7 +66,7 @@ Shortcut <- function(x = 1, Data, method = c("B", "N", "RF"), B_err = c(0.3, 0.7
     OM_ind <- lapply(1:length(sys.calls()), function(xx) try(get("N_P", envir = sys.frames()[[xx]], inherits = FALSE), silent = TRUE)) %>%
       vapply(function(xx) !is.character(xx), logical(1)) %>% which()
     if (!length(OM_ind)) {
-      stop("No operating model was found.")
+      cli::cli_abort("No operating model was found.")
       #return(new("Assessment", opt = "", SD = "", conv = FALSE))
     }
   }
@@ -327,7 +327,7 @@ Shortcut2 <- function(x, Data, method = "N", SCA_args = list(), VAR_args = list(
     return(run_SCA)
     
   } else {
-    stop("No assessment or shortcut method was run.")
+    cli::cli_abort("No assessment or shortcut method was run.")
   }
 }
 class(Shortcut2) <- "Assess"

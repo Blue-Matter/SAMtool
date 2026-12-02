@@ -156,11 +156,11 @@ cDD_ <- function(x = 1, Data, AddInd = "B", state_space = FALSE, SR = c("BH", "R
   Year <- Data@Year[yind]
   C_hist <- Data@Cat[x, yind]
   ny <- length(C_hist)
-  if (any(is.na(C_hist))) stop('Model is conditioned on complete catch time series, but there is missing catch.')
+  if (any(is.na(C_hist))) cli::cli_abort("Model is conditioned on complete catch time series, but there is missing catch.")
 
   Ind <- lapply(AddInd, Assess_I_hist, Data = Data, x = x, yind = yind)
   I_hist <- vapply(Ind, getElement, numeric(ny), "I_hist")
-  if (is.null(I_hist) || all(is.na(I_hist))) stop("No indices found.", call. = FALSE)
+  if (is.null(I_hist) || all(is.na(I_hist))) cli::cli_abort("No indices found.")
   
   I_sd <- vapply(Ind, getElement, numeric(ny), "I_sd")
   I_units <- vapply(Ind, getElement, numeric(1), "I_units")
@@ -203,9 +203,9 @@ cDD_ <- function(x = 1, Data, AddInd = "B", state_space = FALSE, SR = c("BH", "R
 
   if (!state_space && (nsurvey == 1 & AddInd == "B")) fix_sigma <- FALSE # Override: estimate sigma if there's a single survey
   if (rescale == "mean1") rescale <- 1/mean(C_hist)
-  if (dep <= 0 || dep > 1) stop("Initial depletion (dep) must be > 0 and <= 1.")
+  if (dep <= 0 || dep > 1) cli::cli_abort("Initial depletion (dep) must be > 0 and <= 1.")
   if (!is.list(LWT)) {
-    if (!is.null(LWT) && length(LWT) != nsurvey) stop("LWT needs to be a vector of length ", nsurvey)
+    if (!is.null(LWT) && length(LWT) != nsurvey) cli::cli_abort("LWT needs to be a vector of length {nsurvey}")
     LWT <- list(Index = LWT)
     LWT$MW <- 1
   } else {

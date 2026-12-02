@@ -22,10 +22,10 @@ compare_models <- function(..., label = NULL, color = NULL) {
 
   dots <- list(...)
   class_dots <- vapply(dots, inherits, logical(1), what = "Assessment")
-  if (!all(class_dots)) stop("Some objects provided were not of class Assessment", call. = FALSE)
+  if (!all(class_dots)) cli::cli_abort("Some objects provided were not of class Assessment")
 
   n_assess <- length(dots)
-  if (n_assess <= 1) stop("Need more than one assessment model for this function.", call. = FALSE)
+  if (n_assess <= 1) cli::cli_abort("Need more than one assessment model for this function.")
 
   if (is.null(label) || length(label) != n_assess) {
     label <- vapply(dots, slot, character(1), name = "Model")
@@ -690,7 +690,7 @@ plot_composition <- function(Year = 1:nrow(obs), obs, fit = NULL,
   annual_yscale <- match.arg(annual_yscale)
   if (is.null(CAL_bins)) data_type <- "age" else data_type <- "length"
 
-  if (!is.null(fit) && !all(dim(fit) == dim(obs))) stop("Dimensions of 'obs' and 'fit' do not match.")
+  if (!is.null(fit) && !all(dim(fit) == dim(obs))) cli::cli_abort("Dimensions of 'obs' and 'fit' do not match.")
 
   if (data_type == 'length') {
     data_val <- CAL_bins
@@ -746,7 +746,7 @@ plot_composition <- function(Year = 1:nrow(obs), obs, fit = NULL,
   }
   # Pearson residuals
   if (grepl('residuals', plot_type)) {
-    if (is.null(fit)) stop("No fitted data available.")
+    if (is.null(fit)) cli::cli_abort("No fitted data available.")
 
     obs_prob <- obs/rowSums(obs, na.rm = TRUE)
     fit_prob <- fit/rowSums(fit, na.rm = TRUE)
@@ -1066,7 +1066,7 @@ plot_assess_SR <- function(report, SB_var = "E", SB0_var = "E0_SR", SRR) {
     expectedR <- report$R/c(report$Rec_dev, 1)
   } else if (OM@SRrel %in% c(1, 2)) {
     expectedR <- R_pred(report[[SB_var]], report[["h"]], report[["R0"]], report[[SB0_var]], SRR)
-  } else stop("Error in plotting recruitment")
+  } else cli::cli_abort("Error in plotting recruitment")
   
   SB_SRR <- seq(0, 1.1, length.out = 100) * max(report[[SB_var]], report[[SB0_var]], na.rm = TRUE)
   if (SRR %in% c("BH", "Ricker")) {

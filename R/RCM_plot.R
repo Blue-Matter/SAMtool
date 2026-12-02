@@ -153,7 +153,7 @@ plot_RCM_Catch <- function(x, f = 1, name = paste("Fleet", f), Year) {
 
 plot_RCM_MA <- function(x, f = 1, s, name = paste("Fleet", f), Year, Age) {
   if (missing(Age)) Age <- seq(0, x@OM@maxage)
-  if (missing(f) && missing(s)) stop("Need fleet (f) or survey (s) index")
+  if (missing(f) && missing(s)) cli::cli_abort("Need fleet (f) or survey (s) index")
   RCMdata <- x@data
   if (missing(s)) {
     MApred <- sapply(x@report, function(i) i$CAApred[, , f] %*% Age/i$CN[, f])
@@ -177,7 +177,7 @@ plot_RCM_MA <- function(x, f = 1, s, name = paste("Fleet", f), Year, Age) {
 plot_RCM_ML <- function(x, f = 1, s, name = paste("Fleet", f), Year) {
   RCMdata <- x@data
   
-  if (missing(f) && missing(s)) stop("Need fleet (f) or survey (s) index")
+  if (missing(f) && missing(s)) cli::cli_abort("Need fleet (f) or survey (s) index")
   
   if (missing(s)) {
     if (RCMdata@MS_type == "length" && any(RCMdata@MS[, f] > 0, na.rm = TRUE)) {
@@ -228,7 +228,7 @@ plot_RCM_MW <- function(x, f = 1, name = paste("Fleet", f), Year) {
 }
 
 plot_RCM_agecomp <- function(x, f = 1, s, Year, Age) {
-  if (missing(f) && missing(s)) stop("Need fleet (f) or survey (s) index")
+  if (missing(f) && missing(s)) cli::cli_abort("Need fleet (f) or survey (s) index")
   RCMdata <- x@data
   if (missing(Year)) Year <- seq_len(dim(x@CAA)[2])
   if (missing(Age)) Age <- seq_len(dim(x@CAA)[3]) - 1
@@ -253,7 +253,7 @@ plot_RCM_agecomp <- function(x, f = 1, s, Year, Age) {
 }
 
 plot_RCM_lencomp <- function(x, f = 1, s, Year) {
-  if (missing(f) && missing(s)) stop("Need fleet (f) or survey (s) index")
+  if (missing(f) && missing(s)) cli::cli_abort("Need fleet (f) or survey (s) index")
   RCMdata <- x@data
   if (missing(s)) {
     if (any(RCMdata@CAL[, , f] > 0, na.rm = TRUE)) {

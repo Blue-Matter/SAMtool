@@ -32,12 +32,12 @@ setMethod("plot", signature(x = "prof", y = "missing"),
           function(x, contour_levels = 20, ...) {
             joint_profile <- length(x@MLE) == 2
             if (joint_profile && !requireNamespace("reshape2", quietly = TRUE)) {
-              stop("Please install the reshape2 package.", call. = FALSE)
+              cli::cli_abort("Please install the reshape2 package.")
             }
             
             if (x@Model == "RCM" && length(x@Par) == 1) {
               if (!requireNamespace("ggplot2", quietly = TRUE)) {
-                stop("Please install the ggplot2 package.", call. = FALSE)
+                cli::cli_abort("Please install the ggplot2 package.")
               }
               g <- parse(text = paste0('reshape2::melt(x@grid, id.vars = x@Par) %>% 
                 mutate(Type = ifelse(grepl("Fleet", variable), "Fishery", 
@@ -125,7 +125,7 @@ setMethod("plot", signature(x = "prof", y = "missing"),
 setMethod("profile", signature(fitted = "Assessment"),
           function(fitted, figure = TRUE, ...) {
             dots <- list(...)
-            if (!length(dots)) stop("No parameters for profile was found. See help.")
+            if (!length(dots)) cli::cli_abort("No parameters for profile was found. See help.")
             dots[["Assessment"]] <- fitted
 
             func <- get(paste0('profile_likelihood_', fitted@Model))
@@ -140,7 +140,7 @@ setMethod("profile", signature(fitted = "Assessment"),
 setMethod("profile", signature(fitted = "RCModel"),
           function(fitted, cores = 1, figure = TRUE, ...) {
             dots <- list(...)
-            if (!length(dots)) stop("No parameters for profile was found. See help.")
+            if (!length(dots)) cli::cli_abort("No parameters for profile was found. See help.")
             dots[["Assessment"]] <- fitted
             
             res <- profile_likelihood_RCM(fitted, cores, ...)

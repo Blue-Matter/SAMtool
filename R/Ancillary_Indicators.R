@@ -260,7 +260,7 @@ PRBcalc=function(MSE_null,MSE_alt,
 
 mahalanobis_robust<-function (x, center, cov, inverted = FALSE) {
   if (!requireNamespace("corpcor", quietly = TRUE)) {
-    stop("Please install the corpcor package.", call. = FALSE)
+    cli::cli_abort("Please install the corpcor package.")
   }
   x <- if (is.vector(x))
     matrix(x, ncol = length(x))
@@ -276,7 +276,7 @@ mahalanobis_robust<-function (x, center, cov, inverted = FALSE) {
 
 mahalanobis_contribution<-function(ind3Data,mu,covr){
   if (!requireNamespace("corpcor", quietly = TRUE)) {
-    stop("Please install the corpcor package.", call. = FALSE)
+    cli::cli_abort("Please install the corpcor package.")
   }
   InvSD <- 1/sqrt(covr[cbind(1:nrow(covr),1:nrow(covr))])
   Dmat<-diag(InvSD)

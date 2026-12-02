@@ -76,7 +76,7 @@ setMethod("simulate", signature(object = "Assessment"),
               "VPA" = "I_hist",
               "SCA" = c("C_hist", "I_hist", "CAA_hist", "CAL_hist")
             )
-            if (is.null(vars)) stop("Can not simulate data from model.", .call = FALSE)
+            if (is.null(vars)) cli::cli_abort("Can not simulate data from model.")
             
             process_vars <- switch(object@Model,
                                    "cDD" = NULL,
@@ -133,7 +133,7 @@ setMethod("simulate", signature(object = "Assessment"),
 setMethod("simulate", signature(object = "RCModel"),
           function(object, nsim = 1, seed = NULL, process_error = FALSE, refit = FALSE, cores = 1, ...) {
             
-            if (!length(object@mean_fit)) stop("No TMB object was found. Re-run RCM with mean_fit = TRUE")
+            if (!length(object@mean_fit)) cli::cli_abort("No TMB object was found. Re-run RCM with mean_fit = TRUE")
             
             if (!exists(".Random.seed", envir = .GlobalEnv, inherits = FALSE)) runif(1)
             if (is.null(seed)) {
@@ -204,35 +204,35 @@ simulate_comp <- function(x,
   out <- numeric(length(x))
   if (dist == "multinomial") {
     
-    if (is.null(dots$N)) stop("N not provided for lognormal distribution")
+    if (is.null(dots$N)) cli::cli_abort("N not provided for lognormal distribution")
     out[] <- rmultinom(n = 1, size = dots$N, prob = x)
     
   } else if (dist == "lognormal") {
     
-    if (is.null(dots$tau)) stop("tau not provided for lognormal distribution")
-    if (!requireNamespace("mvtnorm", quietly = TRUE)) stop("Please install the mvtnorm package.", call. = FALSE)
+    if (is.null(dots$tau)) cli::cli_abort("tau not provided for lognormal distribution")
+    if (!requireNamespace("mvtnorm", quietly = TRUE)) cli::cli_abort("Please install the mvtnorm package.")
     # tau = sqrt(0.02/p_obs)
     samp <- mvtnorm::rmvnorm(n = 1, mean = log(x), sigma = dots$tau * diag(length(x)))
     out[] <- exp(samp)
     
   } else if (dist == "mvlogistic") {
     
-    if (is.null(dots$tau)) stop("tau not provided for mvlogistic distribution")
+    if (is.null(dots$tau)) cli::cli_abort("tau not provided for mvlogistic distribution")
     mu <- mean(log(x))
     samp <- mvtnorm::rmvnorm(n = 1, mean = log(x) - mu, sigma = dots$tau * diag(length(x)))
     out[] <- exp(samp + mu)
     
   } else if (dist == "dirmult1") {
     
-    if (is.null(dots$N)) stop("N not provided for dirmult1 distribution")
-    if (is.null(dots$theta)) stop("theta not provided for dirmult1 distribution")
-    if (!requireNamespace("extraDistr", quietly = TRUE)) stop("Please install the extraDistr package.", call. = FALSE)
+    if (is.null(dots$N)) cli::cli_abort("N not provided for dirmult1 distribution")
+    if (is.null(dots$theta)) cli::cli_abort("theta not provided for dirmult1 distribution")
+    if (!requireNamespace("extraDistr", quietly = TRUE)) cli::cli_abort("Please install the extraDistr package.")
     
     out[] <- extraDistr::rdirmnom(n = 1, size = dots$N, alpha = dots$theta * dots$N * x/sum(x))
   } else {
     
-    if (is.null(dots$beta)) stop("theta not provided for dirmult2 distribution")
-    if (!requireNamespace("extraDistr", quietly = TRUE)) stop("Please install the extraDistr package.", call. = FALSE)
+    if (is.null(dots$beta)) cli::cli_abort("theta not provided for dirmult2 distribution")
+    if (!requireNamespace("extraDistr", quietly = TRUE)) cli::cli_abort("Please install the extraDistr package.")
     
     out[] <- extraDistr::rdirmnom(n = 1, size = dots$N, alpha = beta * x/sum(x))
   }

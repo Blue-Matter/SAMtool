@@ -39,13 +39,13 @@ setMethod("posterior", signature(x = "RCModel"),
           function(x, priors_only = FALSE, 
                    laplace = FALSE, chains = 2, iter = 2000, warmup = floor(iter/2), thin = 5,
                    seed = 34, init = "last.par.best", cores = chains, ...) {
-            if (!requireNamespace("tmbstan", quietly = TRUE)) stop("Install tmbstan to use this function.")
+            if (!requireNamespace("tmbstan", quietly = TRUE)) cli::cli_abort("Install tmbstan to use this function.")
             
             xchar <- substitute(x) %>% as.character()
             obj <- x@mean_fit$obj
             
             if (is.null(obj)) {
-              stop(paste0("No TMB object was found in ", xchar, "@mean_fit$obj. Re-run RCM with mean_fit = TRUE."))
+              cli::cli_abort("No TMB object was found in {xchar}@mean_fit$obj. Re-run RCM with mean_fit = TRUE.")
             }
             
             if (priors_only) {
@@ -90,8 +90,8 @@ setMethod("posterior", signature(x = "RCModel"),
 #' @exportMethod posterior
 setMethod("posterior", signature(x = "Assessment"),
           function(x, priors_only = FALSE, ...) {
-            stop("Posterior sampling not set up for assessment models.")
-            if (!requireNamespace("tmbstan", quietly = TRUE)) stop("Install tmbstan to use this function.")
+            cli::cli_abort("Posterior sampling not set up for assessment models.")
+            if (!requireNamespace("tmbstan", quietly = TRUE)) cli::cli_abort("Install tmbstan to use this function.")
             xchar <- substitute(x) %>% as.character()
             f <- get(paste0("posterior_", x@Model))
             f(x, ...)
@@ -124,8 +124,8 @@ RCMstan <- function(RCModel, stanfit, sim, cores = 1, silent = FALSE) {
     sim_stan <- sim
   }
   
-  if (any(sim_stan[, 1] > nchains)) stop("There is only ", nchains, " chain(s) in the stan model.")
-  if (any(sim_stan[, 2] > nsim_stan)) stop("There are only ", nsim_stan, " iterations in the stan model.")
+  if (any(sim_stan[, 1] > nchains)) cli::cli_abort("There is only {nchains} chain(s) in the stan model.")
+  if (any(sim_stan[, 2] > nsim_stan)) cli::cli_abort("There are only {nsim_stan} iterations in the stan model.")
   
   # Get samps
   if (!silent) message_info("Sampling ", nsim, " iterations for the operating model...")
@@ -137,7 +137,7 @@ RCMstan <- function(RCModel, stanfit, sim, cores = 1, silent = FALSE) {
   
   # Get model output
   obj <- RCModel@mean_fit$obj
-  if (is.null(obj)) stop("No TMB object found in RCModel@mean_fit.")
+  if (is.null(obj)) cli::cli_abort("No TMB object found in RCModel@mean_fit.")
     
   if (!silent) message_info("Re-constructing population model from MCMC parameter samples...")
   

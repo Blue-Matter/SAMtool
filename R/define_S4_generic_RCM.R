@@ -413,7 +413,7 @@ setMethod("RCM", signature(OM = "OM", data = "Data"),
             # Catch or effort
             if (condition == "effort") {
               if (all(is.na(data@Effort))) {
-                stop("Conditioning on effort but no effort series found", call. = FALSE)
+                cli::cli_abort("Conditioning on effort but no effort series found")
               } else {
                 dataS4@Ehist <- data@Effort[1, ]
                 if (nrow(data@Effort) == OM@nsim) { # Add sketched effort matrix to OM
@@ -422,7 +422,7 @@ setMethod("RCM", signature(OM = "OM", data = "Data"),
                 }
               }
             } else if (is.null(data_vec$Cat)) {
-              stop("Conditioning on catch but no catch data found", call. = FALSE)
+              cli::cli_abort("Conditioning on catch but no catch data found")
             }
             if (!is.null(data_vec$Cat)) dataS4@Chist <- data_vec$Cat
             if (!is.null(data_vec$CV_Cat)) dataS4@C_sd <- sdconv(1, data_vec$CV_Cat) 
@@ -432,7 +432,7 @@ setMethod("RCM", signature(OM = "OM", data = "Data"),
             if (!is.null(Ind$Index)) {
               dataS4@Index <- Ind$Index
               dataS4@I_sd <- Ind$I_sd
-              if (is.null(Ind$I_sd)) stop("No standard errors for the index was found.")
+              if (is.null(Ind$I_sd)) cli::cli_abort("No standard errors for the index was found.")
 
               if (any(!is.na(Ind$V))) {
                 extra_args$ivul_par <- Ind$V
@@ -452,7 +452,7 @@ setMethod("RCM", signature(OM = "OM", data = "Data"),
             }
             if (!is.null(data_matrix$CAL)) {
               if (all(is.na(data@CAL_mids))) {
-                stop("No length bins found in Data@CAL_mids.", call. = FALSE)
+                cli::cli_abort("No length bins found in Data@CAL_mids.")
               } else dataS4@length_bin <- data@CAL_mids
             }
 

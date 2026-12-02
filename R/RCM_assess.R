@@ -132,7 +132,7 @@ RCM_assess <- function(x = 1, Data, AddInd = "B", SR = c("BH", "Ricker"),
     } else if (StockPars == "OM") {
       StockPars_out <- RCM_assess_StockPars(x, Data, Data@Misc$StockPars, n_age, nyears, nsim, SR)
     } else {
-      stop("StockPars should be either \"Data\", \"OM\", or a list of parameters")
+      cli::cli_abort("StockPars should be either \"Data\", \"OM\", or a list of parameters")
     }
   } else {
     StockPars_out <- RCM_assess_StockPars(x, Data, StockPars, n_age, nyears, nsim, SR)
@@ -313,7 +313,7 @@ RCM_assess_StockPars <- function(x, Data, StockPars = list(), n_age, nyears, nsi
   # Fec_age
   
   check <- vapply(out, function(y) any(is.na(y)), logical(1))
-  if (any(check)) stop("Input parameters not found for RCM_assess: ", paste(names(check)[check], collapse = ", "))
+  if (any(check)) cli::cli_abort("Input parameters not found for RCM_assess: {.val {names(check)[check]}}")
   return(out)
 }
 

@@ -73,7 +73,7 @@ HCR_segment <- function(Assessment, reps = 1, OCP_type = c("SSB_SSB0", "SSB_SSBM
   Ftarget_type <- match.arg(Ftarget_type)
   
   n_OCP <- length(OCP)
-  if (length(relF) != n_OCP) stop("Length of relF should be equal to length of OCP.")
+  if (length(relF) != n_OCP) cli::cli_abort("Length of relF should be equal to length of OCP.")
   
   if (Assessment@conv) {
     
@@ -585,8 +585,7 @@ dots_check <- function(vars, dots) {
   out <- lapply(vars, function(x) getElement(dots, x)) %>% structure(names = vars)
   check <- vapply(out, is.null, logical(1))
   if (any(check)) {
-    stop(paste0(paste(vars[check], collapse = ", "), " was not found in call to catch_equation()."),
-         call.= FALSE)
+    cli::cli_abort("{.val {vars[check]}} was not found in function call to catch_equation().")
   }
   return(out)
 }

@@ -56,24 +56,24 @@ projection <- function(Assessment, constrain = c("F", "Catch"), Ftarget, Catch, 
                        obs_error, process_error, max_F = 3, seed = 499) {
   constrain <- match.arg(constrain)
   if (constrain == "Catch") {
-    if (missing(Catch)) stop("Need a value of argument Catch.")
+    if (missing(Catch)) cli::cli_abort("Need a value of argument Catch.")
     if (length(Catch) == 1) {
       Catch <- rep(Catch, p_years)
     } else {
-      stop(paste0("Catch needs to be of length p_years (", p_years, ")"))
+      cli::cli_abort("Catch needs to be of length p_years ({p_years})")
     }
     Ftarget <- NULL 
   }
   if (constrain == "F") {
-    if (missing(Ftarget)) stop("Need a value of F (argument \"Ftarget\").")
+    if (missing(Ftarget)) cli::cli_abort("Need a value of F (argument \"Ftarget\").")
     if (length(Ftarget) == 1) {
       Ftarget <- rep(Ftarget, p_years)
-    } else stop(paste0("Ftarget needs to be of length p_years (", p_years, ")"))
+    } else cli::cli_abort("Ftarget needs to be of length p_years ({p_years})")
     Catch <- NULL
   }
   if (!missing(obs_error)) {
     if (length(obs_error) < 2) {
-      stop("obs_error should be a list of length 2 for the standard deviation of index and catch, respectively.")
+      cli::cli_abort("obs_error should be a list of length 2 for the standard deviation of index and catch, respectively.")
     }
   } else {
     nsurvey <- ifelse(is.matrix(Assessment@Index), Assessment@Index %>% ncol(), 1)
@@ -99,8 +99,8 @@ projection_SP <- function(Assessment, constrain = c("F", "Catch"), Ftarget, Catc
   # Sample rec_devs and obs_error
   set.seed(seed)
   if (is.matrix(process_error)) {
-    if (nrow(process_error) != p_sim) stop("Number of rows of process_error not equal to ", p_sim, call. = FALSE)
-    if (ncol(process_error) != p_years) stop("Number of columns of process_error not equal to ", p_years, call. = FALSE)
+    if (nrow(process_error) != p_sim) cli::cli_abort("Number of rows of process_error not equal to {p_sim}")
+    if (ncol(process_error) != p_years) cli::cli_abort("Number of columns of process_error not equal to {p_years}")
     B_dev <- process_error
   } else {
     tau <- ifelse(!is.null(process_error), process_error[1], TMB_report$tau)
@@ -186,8 +186,8 @@ projection_SCA <- function(Assessment, constrain = c("F", "Catch"), Ftarget, Cat
   # Sample rec_devs and obs_error
   set.seed(seed)
   if (is.matrix(process_error)) {
-    if (nrow(process_error) != p_sim) stop("Number of rows of process_error not equal to ", p_sim, call. = FALSE)
-    if (ncol(process_error) != p_years) stop("Number of columns of process_error not equal to ", p_years, call. = FALSE)
+    if (nrow(process_error) != p_sim) cli::cli_abort("Number of rows of process_error not equal to {p_sim}")
+    if (ncol(process_error) != p_years) cli::cli_abort("Number of columns of process_error not equal to {p_years}")
     p_log_rec_dev <- process_error
   } else {
     tau <- ifelse(!is.null(process_error), process_error[1], TMB_report$tau)
@@ -373,8 +373,8 @@ projection_cDD <- projection_cDD_SS <- function(Assessment, constrain = c("F", "
   # Sample rec_devs and obs_error
   set.seed(seed)
   if (is.matrix(process_error)) {
-    if (nrow(process_error) != p_sim) stop("Number of rows of process_error not equal to ", p_sim, call. = FALSE)
-    if (ncol(process_error) != p_years) stop("Number of columns of process_error not equal to ", p_years, call. = FALSE)
+    if (nrow(process_error) != p_sim) cli::cli_abort("Number of rows of process_error not equal to {p_sim}")
+    if (ncol(process_error) != p_years) cli::cli_abort("Number of columns of process_error not equal to {p_years}")
     p_log_rec_dev <- process_error
   } else {
     tau <- ifelse(!is.null(process_error), process_error[1], TMB_report$tau)
@@ -480,8 +480,8 @@ projection_DD_TMB <- projection_DD_SS <- function(Assessment, constrain = c("F",
   # Sample rec_devs and obs_error
   set.seed(seed)
   if (is.matrix(process_error)) {
-    if (nrow(process_error) != p_sim) stop("Number of rows of process_error not equal to ", p_sim, call. = FALSE)
-    if (ncol(process_error) != p_years) stop("Number of columns of process_error not equal to ", p_years, call. = FALSE)
+    if (nrow(process_error) != p_sim) cli::cli_abort("Number of rows of process_error not equal to {p_sim}")
+    if (ncol(process_error) != p_years) cli::cli_abort("Number of columns of process_error not equal to {p_years}")
     p_log_rec_dev <- process_error
   } else {
     tau <- ifelse(!is.null(process_error), process_error[1], TMB_report$tau)

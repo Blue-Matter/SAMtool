@@ -183,19 +183,19 @@ calc_NPR <- function(surv, n_age, plusgroup = TRUE) {
 }
 
 get_F01 <- function(FM, YPR) {
-  if (is.null(FM) && is.null(YPR)) stop("F01 can not be used.")
+  if (is.null(FM) && is.null(YPR)) cli::cli_abort("F01 can not be used.")
   stopifnot(length(FM) == length(YPR))
   dY_dF <- (YPR[2:length(YPR)] - YPR[2:length(YPR) - 1])/(FM[2:length(FM)] - FM[2:length(FM) - 1])
   LinInterp(dY_dF, FM[-length(FM)], xlev = 0.1 * dY_dF[1])
 }
 
 get_Fmax <- function(FM, YPR) {
-  if (is.null(FM) && is.null(YPR)) stop("Fmax can not be used.")
+  if (is.null(FM) && is.null(YPR)) cli::cli_abort("Fmax can not be used.")
   FM[which.max(YPR)]
 }
 
 get_FSPR <- function(FM, SPR, target = 0.4) {
-  if (is.null(FM) && is.null(SPR)) stop("SPR can not be used.")
+  if (is.null(FM) && is.null(SPR)) cli::cli_abort("SPR can not be used.")
   stopifnot(length(FM) == length(SPR))
   LinInterp(SPR, FM, xlev = target)
 }
@@ -507,7 +507,7 @@ make_prior <- function(prior, nsurvey, SR_rel, dots = list(), msg = TRUE) { # lo
       pr_matrix[1, ] <- c(log(prior$R0[2]), prior$R0[3])
     } else {
       pr_matrix[1, ] <- prior$R0[2:3]
-      if (prior$R0[3] <= prior$R0[2]) stop("The upper bound of the R0 prior is less than the lower bound.")
+      if (prior$R0[3] <= prior$R0[2]) cli::cli_abort("The upper bound of the R0 prior is less than the lower bound.")
     }
   }
   if (!is.null(prior$h)) {
@@ -517,8 +517,8 @@ make_prior <- function(prior, nsurvey, SR_rel, dots = list(), msg = TRUE) { # lo
       a <- MSEtool::alphaconv(1.25 * prior$h[1] - 0.25, 1.25 * prior$h[2])
       b <- MSEtool::betaconv(1.25 * prior$h[1] - 0.25, 1.25 * prior$h[2])
       
-      if (a <= 0) stop("The alpha parameter < 0 (beta distribution) for the steepness prior. Try reducing the prior SD.", call. = FALSE)
-      if (b <= 0) stop("The beta parameter < 0 (beta distribution) for the steepness prior. Try reducing the prior SD.", call. = FALSE)
+      if (a <= 0) cli::cli_abort("The alpha parameter < 0 (beta distribution) for the steepness prior. Try reducing the prior SD.")
+      if (b <= 0) cli::cli_abort("The beta parameter < 0 (beta distribution) for the steepness prior. Try reducing the prior SD.")
       pr_matrix[2, ] <- c(a, b)
     } else { #Ricker
       pr_matrix[2, ] <- prior$h
@@ -542,9 +542,9 @@ make_prior <- function(prior, nsurvey, SR_rel, dots = list(), msg = TRUE) { # lo
       pr_matrix[4:(4+nsurvey-1), ] <- prior$q[1:nsurvey, ]
       use_prior[4:(4+nsurvey-1)] <- !is.na(pr_matrix[4:(4+nsurvey-1), 1])
     } else {
-      stop("prior$q should be a matrix of ", nsurvey, "rows and 2 columns.")
+      cli::cli_abort("prior$q should be a matrix of {nsurvey} rows and 2 columns.")
     }
-    if (any(pr_matrix[4:(4+nsurvey-1), 1] <= 0, na.rm = TRUE)) stop("Ensure q prior mean is greater than > 0.")
+    if (any(pr_matrix[4:(4+nsurvey-1), 1] <= 0, na.rm = TRUE)) cli::cli_abort("Ensure q prior mean is greater than > 0.")
     pr_matrix[4:(4+nsurvey-1), 1] <- log(pr_matrix[4:(4+nsurvey-1), 1])
   }
   return(list(use_prior = use_prior, pr_matrix = pr_matrix))
@@ -583,52 +583,3 @@ solve_F <- function(N, M, plusgroup = TRUE) {
   FM[is.na(FM) | FM < 0] <- 1e-8
   return(FM)
 }
-
-
-
-message <- function(...) {
-  if (requireNamespace("usethis", quietly = TRUE)) {
-    dots <- list(...)
-    do.call(c, dots) %>% paste0(collapse = "") %>% usethis::ui_done()
-  } else {
-    base::message(...)
-  }
-}
-
-message_info <- function(...) {
-  if (requireNamespace("usethis", quietly = TRUE)) {
-    dots <- list(...)
-    do.call(c, dots) %>% paste0(collapse = "") %>% usethis::ui_info()
-  } else {
-    base::message(...)
-  }
-}
-
-message_oops <- function(...) {
-  if (requireNamespace("usethis", quietly = TRUE)) {
-    dots <- list(...)
-    do.call(c, dots) %>% paste0(collapse = "") %>% usethis::ui_oops()
-  } else {
-    base::message(...)
-  }
-}
-
-warning <- function(...) {
-  if (requireNamespace("usethis", quietly = TRUE)) {
-    dots <- list(...)
-    do.call(c, dots) %>% paste0(collapse = "") %>% usethis::ui_warn()
-  } else {
-    base::warning(...)
-  }
-}
-
-
-stop <- function(..., call. = TRUE, domain = NULL) {
-  if (requireNamespace("usethis", quietly = TRUE)) {
-    dots <- list(...)
-    do.call(c, dots) %>% paste0(collapse = "") %>% usethis::ui_stop()
-  } else {
-    base::stop(..., call. = call., domain = domain)
-  }
-}
-

@@ -85,7 +85,7 @@ rmd_SP <- function(Assessment, state_space = FALSE, ...) {
 
 profile_likelihood_SP <- function(Assessment, ...) {
   dots <- list(...)
-  if (!"FMSY" %in% names(dots) && !"MSY" %in% names(dots)) stop("Sequence of neither FMSY nor MSY was found. See help file.")
+  if (!"FMSY" %in% names(dots) && !"MSY" %in% names(dots)) cli::cli_abort("Sequence of neither FMSY nor MSY was found. See help file.")
   if (!is.null(dots$FMSY)) FMSY <- dots$FMSY else {
     FMSY <- Assessment@FMSY
     profile_par <- "MSY"
@@ -299,7 +299,7 @@ SP_production <- function(depletion, figure = TRUE) {
     depletion <- depletion[1]
     message_oops(paste("Function is not vectorized. Depletion value of", depletion, "is used."))
   }
-  if (depletion <= 0 || depletion >= 1) stop(paste("Proposed depletion =", depletion, "but value must be between 0 and 1."))
+  if (depletion <= 0 || depletion >= 1) cli::cli_abort("Proposed depletion = {depletion} but value must be between 0 and 1.")
 
   calc_depletion <- function(n) ifelse(n == 1, 1/exp(1), n^(1/(1-n))) # Depletion at BMSY
   n_solver <- function(x) calc_depletion(x) - depletion

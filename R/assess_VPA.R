@@ -148,7 +148,7 @@ VPA <- function(x = 1, Data, AddInd = "B", expanded = FALSE, SR = c("BH", "Ricke
 
   Year <- Data@Year[yind]
   CAA_hist <- Data@CAA[x, yind, ]
-  if (all(is.na(CAA_hist))) stop("No age composition data found in Data object.", call. = FALSE)
+  if (all(is.na(CAA_hist))) cli::cli_abort("No age composition data found in Data object.")
 
   if (!expanded) {
     C_hist <- Data@Cat[x, yind]
@@ -170,7 +170,7 @@ VPA <- function(x = 1, Data, AddInd = "B", expanded = FALSE, SR = c("BH", "Ricke
     CAA_hist_VPA <- CAA_hist[, 0:max_age + 1]
     CAA_hist_VPA[, max_age + 1] <- rowSums(CAA_hist[, (max_age+1):ncol(CAA_hist), drop = FALSE])
   } else {
-    stop("max_age must be an integer or \"auto\".")
+    cli::cli_abort("max_age must be an integer or \"auto\".")
   }
   
   # Increase min-age until no zero's in terminal year
@@ -183,10 +183,10 @@ VPA <- function(x = 1, Data, AddInd = "B", expanded = FALSE, SR = c("BH", "Ricke
     if (min_age > 0) {
       CAA_hist_VPA <- CAA_hist_VPA[, -c(0:min_age + 1), drop = FALSE]
       CAA_hist_VPA <- CAA_hist[, 0:min_age + 1, drop = FALSE] %>% rowSums() %>% cbind(CAA_hist_VPA)
-      if (ncol(CAA_hist_VPA) == 1) stop("Only one age class left after consolidating plus- and minus- groups to remove zeros.")
+      if (ncol(CAA_hist_VPA) == 1) cli::cli_abort("Only one age class left after consolidating plus- and minus- groups to remove zeros.")
     }
   } else {
-    stop("min_age must be an integer or \"auto\".")
+    cli::cli_abort("min_age must be an integer or \"auto\".")
   }
     
   ages <- min_age:max_age
@@ -225,7 +225,7 @@ VPA <- function(x = 1, Data, AddInd = "B", expanded = FALSE, SR = c("BH", "Ricke
   }, numeric(length(ages)))
   nsurvey <- ncol(I_hist)
   if (is.null(LWT)) LWT <- rep(1, nsurvey)
-  if (length(LWT) != nsurvey) stop("LWT needs to be a vector of length ", nsurvey)
+  if (length(LWT) != nsurvey) cli::cli_abort("LWT needs to be a vector of length {nsurvey}")
   
   # Shrinkage
   if (is.null(shrinkage$vul)) shrinkage$vul <- c(3, 0.4)
@@ -250,24 +250,24 @@ VPA <- function(x = 1, Data, AddInd = "B", expanded = FALSE, SR = c("BH", "Ricke
     if (!is.null(start$Fratio) && is.numeric(start$Fratio)) params$log_Fratio <- log(start$Fratio)
     if (!is.null(start$vul_par) && is.numeric(start$vul_par)) {
       if (vulnerability == "logistic") {
-        if (start$vul_par[1] > 0.75 * max_age) stop("start$vul_par[1] needs to be less than 0.75 * max_age (", max_age, ")")
-        if (length(start$vul_par) < 2) stop("Two parameters needed for start$vul_par with logistic vulnerability (see help).")
-        if (start$vul_par[1] <= start$vul_par[2]) stop("start$vul_par[1] needs to be greater than start$vul_par[2] (see help).")
+        if (start$vul_par[1] > 0.75 * max_age) cli::cli_abort("start$vul_par[1] needs to be less than 0.75 * max_age ({max_age})")
+        if (length(start$vul_par) < 2) cli::cli_abort("Two parameters needed for start$vul_par with logistic vulnerability (see help).")
+        if (start$vul_par[1] <= start$vul_par[2]) cli::cli_abort("start$vul_par[1] needs to be greater than start$vul_par[2] (see help).")
 
         params$vul_par <- c(logit(start$vul_par[1]/max_age/0.75), log(start$vul_par[1] - start$vul_par[2]))
       } else if (vulnerability == "dome") {
-        if (start$vul_par[1] > 0.75 * max_age) stop("start$vul_par[1] needs to be less than 0.75 * max_age (", max_age, ")")
-        if (length(start$vul_par) < 4) stop("Four parameters needed for start$vul_par with dome vulnerability (see help).")
-        if (start$vul_par[1] <= start$vul_par[2]) stop("start$vul_par[1] needs to be greater than start$vul_par[2] (see help).")
+        if (start$vul_par[1] > 0.75 * max_age) cli::cli_abort("start$vul_par[1] needs to be less than 0.75 * max_age ({max_age})")
+        if (length(start$vul_par) < 4) cli::cli_abort("Four parameters needed for start$vul_par with dome vulnerability (see help).")
+        if (start$vul_par[1] <= start$vul_par[2]) cli::cli_abort("start$vul_par[1] needs to be greater than start$vul_par[2] (see help).")
         if (start$vul_par[3] <= start$vul_par[1] || start$vul_par[3] >= max_age) {
-          stop("start$vul_par[3] needs to be between start$vul_par[1] and max_age (", max_age, ")")
+          cli::cli_abort("start$vul_par[3] needs to be between start$vul_par[1] and max_age ({max_age})")
         }
-        if (start$vul_par[4] <= 0 || start$vul_par[4] >= 1) stop("start$vul_par[4] needs to be between 0-1 (see help).")
+        if (start$vul_par[4] <= 0 || start$vul_par[4] >= 1) cli::cli_abort("start$vul_par[4] needs to be between 0-1 (see help).")
 
         params$vul_par <- c(logit(start$vul_par[1]/max_age/0.75), log(start$vul_par[1] - start$vul_par[2]),
                             logit(1/(max_age - start$vul_par[1])), logit(start$vul_par[4]))
       } else if (vulnerability == "free") {
-        if (length(start$vul_par) < length(ages)) stop(paste0("start$vul_par needs to be of length", length(ages), "."))
+        if (length(start$vul_par) < length(ages)) cli::cli_abort("start$vul_par needs to be of length {length(ages)}.")
         params$vul_par <- log(start$vul_par[1:length(ages)])
       }
     }

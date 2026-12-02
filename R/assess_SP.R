@@ -224,13 +224,13 @@ SP_ <- function(x = 1, Data, AddInd = "B", state_space = FALSE, rescale = "mean1
   }
   Year <- Data@Year[yind]
   C_hist <- Data@Cat[x, yind]
-  if (any(is.na(C_hist))) stop('Model is conditioned on complete catch time series, but there is missing catch.')
+  if (any(is.na(C_hist))) cli::cli_abort("Model is conditioned on complete catch time series, but there is missing catch.")
   ny <- length(C_hist)
   if (rescale == "mean1") rescale <- 1/mean(C_hist)
 
   Ind <- lapply(AddInd, Assess_I_hist, Data = Data, x = x, yind = yind)
   I_hist <- vapply(Ind, getElement, numeric(ny), "I_hist")
-  if (is.null(I_hist) || all(is.na(I_hist))) stop("No indices found.", call. = FALSE)
+  if (is.null(I_hist) || all(is.na(I_hist))) cli::cli_abort("No indices found.")
   
   I_sd <- vapply(Ind, getElement, numeric(ny), "I_sd")
   nsurvey <- ncol(I_hist)
@@ -255,7 +255,7 @@ SP_ <- function(x = 1, Data, AddInd = "B", state_space = FALSE, rescale = "mean1
   prior <- make_prior_SP(prior)
   
   if (is.null(LWT)) LWT <- rep(1, nsurvey)
-  if (length(LWT) != nsurvey) stop("LWT needs to be a vector of length ", nsurvey)
+  if (length(LWT) != nsurvey) cli::cli_abort("LWT needs to be a vector of length {nsurvey}")
   data <- list(model = "SP", C_hist = C_hist, rescale = rescale, I_hist = I_hist, I_sd = I_sd, I_lambda = LWT,
                fix_sigma = as.integer(fix_sigma), nsurvey = nsurvey, ny = ny,
                est_B_dev = est_B_dev, nstep = n_seas, dt = 1/n_seas, n_itF = n_itF,

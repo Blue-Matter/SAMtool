@@ -22,7 +22,7 @@ Imports:
     graphics,
     methods,
     parallel,
-    pbapply,
+    rlang,
     rmarkdown,
     stats,
     utils,
@@ -41,8 +41,7 @@ Suggests:
     reshape2,
     shiny,
     testthat,
-    tmbstan,
-    usethis
+    tmbstan
 LazyData: yes
 LazyLoad: yes
 Roxygen: list(markdown = TRUE)

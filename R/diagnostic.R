@@ -34,7 +34,7 @@ prelim_AM <- function(x, Assess, ncpus = NULL, ...) {
   } else if (inherits(x, "Data")) {
     Data <- x
   } else {
-    stop("x does not appear to be either a Hist, Data, or OM object.")
+    cli::cli_abort("x does not appear to be either a Hist, Data, or OM object.")
   }
   
   Assess_char <- as.character(substitute(Assess))
@@ -43,7 +43,7 @@ prelim_AM <- function(x, Assess, ncpus = NULL, ...) {
   dots <- list(...)
   if (length(dots) > 0) message("\nAdditional arguments to be provided to ", deparse(substitute(Assess)), ":\n", paste(names(dots), collapse = "\n"))
   Assess <- match.fun(Assess)
-  if (!inherits(Assess, "Assess")) stop(paste(deparse(substitute(Assess))), "does not appear to be an Assess function.")
+  if (!inherits(Assess, "Assess")) cli::cli_abort("{.fn {Assess_char}} does not appear to be an Assess function.")
 
   if (cores > 1) parallel::clusterExport(.cl, varlist = c("Assess", "Data"))
   timing <- proc.time()
@@ -101,7 +101,7 @@ prelim_AM <- function(x, Assess, ncpus = NULL, ...) {
 #' @seealso [retrospective_AM]
 #' @export
 diagnostic <- function(MSE, MP, gradient_threshold = 0.1, figure = TRUE) {
-  if (!inherits(MSE, "MSE")) stop("No object of class MSE was provided.")
+  if (!inherits(MSE, "MSE")) cli::cli_abort("No object of class MSE was provided.")
 
   MPs <- MSE@MPs
   has_diagnostic_fn <- function(Data) {
@@ -110,13 +110,13 @@ diagnostic <- function(MSE, MP, gradient_threshold = 0.1, figure = TRUE) {
   }
 
   has_diagnostic <- vapply(MSE@PPD, has_diagnostic_fn, logical(1))
-  if (all(!has_diagnostic)) stop("No diagnostic information found in MSE@PPD for any MP. Use an MP created by: make_MP(diagnostic = \"min\").")
+  if (all(!has_diagnostic)) cli::cli_abort("No diagnostic information found in MSE@PPD for any MP. Use an MP created by: make_MP(diagnostic = \"min\").")
   
   MPs <- MPs[has_diagnostic]
 
   if (!missing(MP)) {
     match_ind <- pmatch(MP, MPs)
-    if (is.na(match_ind)) stop(paste(MP, "MP was not found in the MSE object. Available options are:", paste(MPs, collapse = " ")))
+    if (is.na(match_ind)) cli::cli_abort("{MP} MP was not found in the MSE object. Available options are: {.val {paste(MPs)}}")
     MPs <- MPs[match_ind]
   }
 
@@ -344,7 +344,7 @@ Assess_diagnostic <- function(x, Data, Assessment, include_assessment = TRUE) {
         if (length(v)) {
           if (is.matrix(v)) {
             if (!requireNamespace("reshape2", quietly = TRUE)) {
-              stop("Please install the reshape2 package.", call. = FALSE)
+              cli::cli_abort("Please install the reshape2 package.")
             }
             vmelt <- reshape2::melt(v)
             data.frame(Year_assess = Year,

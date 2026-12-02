@@ -55,7 +55,7 @@ RCM_est_data <- function(x, RCMdata, selectivity, s_selectivity, LWT = list(), c
                     "1" = "BH",
                     "2" = "Ricker",
                     "3" = "Mesnil-Rochet")
-  if (is.null(SR_type)) stop("Can not identify stock-recruit function in OM@SRrel")
+  if (is.null(SR_type)) cli::cli_abort("Can not identify stock-recruit function in OM@SRrel")
   
   selectivity <- as.integer(selectivity)
   s_selectivity <- as.integer(s_selectivity)
@@ -225,18 +225,18 @@ RCM_est_params <- function(x, RCMdata, selectivity, s_selectivity, prior = list(
   if (!is.null(dots$vul_transform)) vul_transform <- dots$vul_transform
   
   ## Check for obsolete arguments ----
-  if (!is.null(dots$vul_par)) stop("Specify vul_par via start$vul_par")
-  if (!is.null(dots$ivul_par)) stop("Specify ivul_par via start$vul_par")
-  if (!is.null(dots$log_rec_dev)) stop("Specify log_rec_dev via start$log_rec_dev")
-  if (!is.null(dots$log_early_rec_dev)) stop("Specify log_early_rec_dev via start$log_early_rec_dev")
+  if (!is.null(dots$vul_par)) cli::cli_abort("Specify vul_par via start$vul_par")
+  if (!is.null(dots$ivul_par)) cli::cli_abort("Specify ivul_par via start$vul_par")
+  if (!is.null(dots$log_rec_dev)) cli::cli_abort("Specify log_rec_dev via start$log_rec_dev")
+  if (!is.null(dots$log_early_rec_dev)) cli::cli_abort("Specify log_early_rec_dev via start$log_early_rec_dev")
   
-  if (!is.null(dots$map_vul_par)) stop("Specify map_vul_par via map$vul_par")
-  if (!is.null(dots$map_ivul_par)) stop("Specify map_ivul_par via map$ivul_par")
-  if (!is.null(dots$map_log_rec_dev)) stop("Specify map_log_rec_dev via map$log_rec_dev")
-  if (!is.null(dots$map_log_early_rec_dev)) stop("Specify map_log_early_rec_dev via map$log_early_rec_dev")
+  if (!is.null(dots$map_vul_par)) cli::cli_abort("Specify map_vul_par via map$vul_par")
+  if (!is.null(dots$map_ivul_par)) cli::cli_abort("Specify map_ivul_par via map$ivul_par")
+  if (!is.null(dots$map_log_rec_dev)) cli::cli_abort("Specify map_log_rec_dev via map$log_rec_dev")
+  if (!is.null(dots$map_log_early_rec_dev)) cli::cli_abort("Specify map_log_early_rec_dev via map$log_early_rec_dev")
   
-  if (!is.null(dots$map_s_vul_par)) stop("Pass map argument of index selectivity parameters via map$ivul_par")
-  if (!is.null(dots$s_vul_par)) stop("Pass index selectivity parameters via start$ivul_par")
+  if (!is.null(dots$map_s_vul_par)) cli::cli_abort("Pass map argument of index selectivity parameters via map$ivul_par")
+  if (!is.null(dots$s_vul_par)) cli::cli_abort("Pass index selectivity parameters via start$ivul_par")
   
   nyears <- RCMdata@Misc$nyears
   nfleet <- RCMdata@Misc$nfleet
@@ -257,7 +257,7 @@ RCM_est_params <- function(x, RCMdata, selectivity, s_selectivity, prior = list(
   
   if (is.null(start$vul_par)) {
     if (any(selectivity == -2)) {
-      stop("Some fleet selectivity specified to be free parameters. Provide start$vul_par matrix to RCM.")
+      cli::cli_abort("Some fleet selectivity specified to be free parameters. Provide start$vul_par matrix to RCM.")
     }
     start$vul_par <- matrix(c(LFS, L5, Vmaxlen), 3, RCMdata@Misc$nsel_block)
     
@@ -265,10 +265,10 @@ RCM_est_params <- function(x, RCMdata, selectivity, s_selectivity, prior = list(
     start$vul_par[2, sel_check_age] <- 0.25 * maxage
   }
   if (ncol(start$vul_par) != RCMdata@Misc$nsel_block) {
-    stop("start$vul_par needs to be a matrix with ", RCMdata@Misc$nsel_block, " columns")
+    cli::cli_abort("start$vul_par needs to be a matrix with {RCMdata@Misc$nsel_block} columns")
   }
   if (any(selectivity == -2) && nrow(start$vul_par) != n_age) {
-    stop("start$vul_par needs to be a matrix with ", n_age, " (maxage + 1) rows")
+    cli::cli_abort("start$vul_par needs to be a matrix with {n_age} (maxage + 1) rows")
   }
   
   if (vul_transform && any(sel_check)) {  # Parametric sel
@@ -282,7 +282,7 @@ RCM_est_params <- function(x, RCMdata, selectivity, s_selectivity, prior = list(
   
   if (is.null(map$vul_par)) {
     if (any(selectivity == -2)) {
-      stop("Some (fleet) selectivity specified to be free parameters. Provide map$vul_par matrix to RCM.")
+      cli::cli_abort("Some (fleet) selectivity specified to be free parameters. Provide map$vul_par matrix to RCM.")
     }
     map$vul_par <- matrix(0, 3, RCMdata@Misc$nsel_block)
     map$vul_par[3, selectivity %in% c(-1, -6)] <- NA # Fix third parameter for logistic sel
@@ -301,15 +301,15 @@ RCM_est_params <- function(x, RCMdata, selectivity, s_selectivity, prior = list(
     }
   }
   if (ncol(map$vul_par) != RCMdata@Misc$nsel_block) {
-    stop("map$vul_par needs to be a matrix with ", RCMdata@Misc$nsel_block, " columns")
+    cli::cli_abort("map$vul_par needs to be a matrix with {RCMdata@Misc$nsel_block} columns")
   }
   
   if (any(selectivity == -2) ) { # Free parameters, convert start matrix to logit space
-    if (nrow(map$vul_par) != n_age) stop("map$vul_par needs to be a matrix with ", n_age, " (maxage + 1) rows")
+    if (nrow(map$vul_par) != n_age) cli::cli_abort("map$vul_par needs to be a matrix with {n_age} (maxage + 1) rows")
     
     if (vul_transform) {
       test <- start$vul_par[, selectivity == -2] >= 0 & start$vul_par[, selectivity == -2] <= 1
-      if (any(!test)) stop("There are free selectivity parameters in start$vul_par that are less than zero or greater than one.")
+      if (any(!test)) cli::cli_abort("There are free selectivity parameters in start$vul_par that are less than zero or greater than one.")
       test_est <- !is.na(map$vul_par[, selectivity == -2])
       test_fix <- test & !test_est
       start$vul_par[, selectivity == -2][test_fix] <- logit(start$vul_par[, selectivity == -2][test_fix], soft_bounds = FALSE)
@@ -325,7 +325,7 @@ RCM_est_params <- function(x, RCMdata, selectivity, s_selectivity, prior = list(
   
   if (is.null(start$ivul_par)) {
     if (any(s_selectivity == -2)) {
-      stop("Some s_selectivity specified to be free parameters. Provide start$ivul_par matrix to RCM.")
+      cli::cli_abort("Some s_selectivity specified to be free parameters. Provide start$ivul_par matrix to RCM.")
     }
     start$ivul_par <- matrix(c(LFS, L5, Vmaxlen), 3, nsurvey)
     
@@ -333,10 +333,10 @@ RCM_est_params <- function(x, RCMdata, selectivity, s_selectivity, prior = list(
     start$ivul_par[2, sel_check_age] <- 0.25 * maxage
   }
   if (ncol(start$ivul_par) != nsurvey) {
-    stop("start$ivul_par needs to be a matrix with ", nsurvey, " columns.")
+    cli::cli_abort("start$ivul_par needs to be a matrix with {nsurvey} columns.")
   }
   if (any(s_selectivity == -2) && nrow(start$ivul_par) != n_age) {
-    stop("start$ivul_par needs to be a matrix with ", n_age, " (maxage + 1) rows.")
+    cli::cli_abort("start$ivul_par needs to be a matrix with {n_age} (maxage + 1) rows.")
   }
   
   if (vul_transform && any(sel_check)) { # Parametric sel
@@ -350,7 +350,7 @@ RCM_est_params <- function(x, RCMdata, selectivity, s_selectivity, prior = list(
   
   if (is.null(map$ivul_par)) {
     if (any(s_selectivity == -2)) {
-      stop("Some s_selectivity specified to be free parameters. Provide map$ivul_par matrix to RCM.")
+      cli::cli_abort("Some s_selectivity specified to be free parameters. Provide map$ivul_par matrix to RCM.")
     }
     map$ivul_par <- matrix(0, 3, nsurvey)
     map$ivul_par[3, s_selectivity < 0] <- NA # if logistic
@@ -365,16 +365,16 @@ RCM_est_params <- function(x, RCMdata, selectivity, s_selectivity, prior = list(
     }
   }
   if (ncol(map$ivul_par) != nsurvey) {
-    stop("map$ivul_par needs to be a matrix with ", nsurvey, " columns.")
+    cli::cli_abort("map$ivul_par needs to be a matrix with {nsurvey} columns.")
   }
   
   if (any(s_selectivity == -2)) {  # Free parameters, convert start matrix to logit space
-    if (nrow(map$ivul_par) != n_age) stop("map$ivul_par needs to be a matrix with ", n_age, " (maxage + 1) rows.")
+    if (nrow(map$ivul_par) != n_age) cli::cli_abort("map$ivul_par needs to be a matrix with {n_age} (maxage + 1) rows.")
     
     if (vul_transform) {
       test <- start$ivul_par[, s_selectivity == -2] >= 0 & start$ivul_par[, s_selectivity == -2] <= 1
       
-      if (any(!test)) stop("There are free selectivity parameters in start$ivul_par that are less than zero or greater than one.")
+      if (any(!test)) cli::cli_abort("There are free selectivity parameters in start$ivul_par that are less than zero or greater than one.")
       
       test_est <- !is.na(map$ivul_par[, s_selectivity == -2])
       test_fix <- test & !test_est
@@ -384,26 +384,26 @@ RCM_est_params <- function(x, RCMdata, selectivity, s_selectivity, prior = list(
   }
   
   if (is.null(start$log_early_rec_dev)) start$log_early_rec_dev <- rep(0, n_age - 1)
-  if (length(start$log_early_rec_dev) != n_age - 1) stop("start$log_early_rec_dev is not a vector of length n_age - 1")
+  if (length(start$log_early_rec_dev) != n_age - 1) cli::cli_abort("start$log_early_rec_dev is not a vector of length n_age - 1")
   
   if (is.null(start$log_rec_dev)) start$log_rec_dev <- rep(0, nyears)
-  if (length(start$log_rec_dev) != nyears) stop("start$log_rec_dev is not a vector of length nyears")
+  if (length(start$log_rec_dev) != nyears) cli::cli_abort("start$log_rec_dev is not a vector of length nyears")
   
   ## Mesnil Rochet parameters ----
   if (is.null(start$MR_SRR)) start$MR_SRR <- c(0.8, 0.001)
-  if (length(start$MR_SRR) != 2) stop("start$MR_SRR needs to be a length 2 vector.")
+  if (length(start$MR_SRR) != 2) cli::cli_abort("start$MR_SRR needs to be a length 2 vector.")
   
   ## Index q ----
   # can be either estimated by TMB or analytically calculated - see map argument later
   if (is.null(start$q)) start$q <- rep(1, nsurvey)
-  if (length(start$q) != nsurvey) stop("start$q needs to be a length ", nsurvey, " vector.")
+  if (length(start$q) != nsurvey) cli::cli_abort("start$q needs to be a length {nsurvey} vector.")
   
   ## SRR and steepness ----
   SR_type <- switch(StockPars$SRrel[x],
                     "1" = "BH",
                     "2" = "Ricker",
                     "3" = "Mesnil-Rochet")
-  if (is.null(SR_type)) stop("Can not identify stock-recruit function in OM@SRrel")
+  if (is.null(SR_type)) cli::cli_abort("Can not identify stock-recruit function in OM@SRrel")
   
   transformed_h <- switch(SR_type,
                           "BH" = logit((StockPars$hs[x] - 0.2)/0.8),
@@ -487,7 +487,7 @@ RCM_est_params <- function(x, RCMdata, selectivity, s_selectivity, prior = list(
   } else {
     map_out$log_early_rec_dev <- factor(map$log_early_rec_dev)
     if (length(map_out$log_early_rec_dev) != n_age - 1) {
-      stop("map$log_early_rec_dev needs to be a vector of length ", n_age - 1)
+      cli::cli_abort("map$log_early_rec_dev needs to be a vector of length {n_age - 1}")
     }
   }
   
@@ -496,7 +496,7 @@ RCM_est_params <- function(x, RCMdata, selectivity, s_selectivity, prior = list(
   } else {
     map_out$log_rec_dev <- factor(map$log_rec_dev)
     if (length(map_out$log_rec_dev) != nyears) {
-      stop("map$log_rec_dev needs to be a vector of length ", nyears)
+      cli::cli_abort("map$log_rec_dev needs to be a vector of length {nyears}")
     }
   }
   
@@ -529,7 +529,7 @@ RCM_est_params <- function(x, RCMdata, selectivity, s_selectivity, prior = list(
   
   # If q is not estimated, it is solved analytically - can still fix it to 1 in RCMdata@abs_I
   if (is.null(map$q)) map$q <- rep(NA, nsurvey)
-  if (length(map$q) != nsurvey) stop("map$q must be length ", nsurvey)
+  if (length(map$q) != nsurvey) cli::cli_abort("map$q must be length {nsurvey}")
   map_out$log_q <- factor(map$q)
   
   list(params = TMB_params, map = map_out)
@@ -770,7 +770,7 @@ RCM_SPR <- function(F_at_age, M, fec, N_at_age, R, R_early, equilibrium = TRUE,
 
 dmvlogistic <- function(x, p, sd, xmin = 1e-8, log = FALSE) {
   resid <- log(x[x > xmin]) - log(p[x > xmin])
-  if (!length(resid)) stop("Density function can not be calculated from x")
+  if (!length(resid)) cli::cli_abort("Density function can not be calculated from x")
   accum <- log(sum(x[x <= xmin])) - log(sum(p[x <= xmin]))
   
   eta <- c(resid, accum) - mean(c(resid, accum))

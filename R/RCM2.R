@@ -4,22 +4,22 @@ check_StockPars <- function(StockPars, nsim = 1, maxage, nyears) {
   
   vector_var <- c("SRrel", "R0", "Linf", "spawn_time_frac", "hs", "procsd")
   for (i in vector_var) {
-    if (!length(StockPars[[i]])) stop(paste0("length(StockPars$", i, ") needs to be ", nsim))
+    if (!length(StockPars[[i]])) cli::cli_abort("length(StockPars[[{.val {i}}]]) needs to be {.val {nsim}}")
     if (length(StockPars[[i]]) != nsim) StockPars[[i]] <- rep(StockPars[[i]], nsim)
   }
   
   vector_var <- "ageMarray"
   for (i in vector_var) {
-    if (!length(StockPars[[i]])) stop(paste0("length(StockPars$", i, ") needs to be ", nsim))
+    if (!length(StockPars[[i]])) cli::cli_abort("length(StockPars[[{.val {i}}]]) needs to be {.val {nsim}}")
     if (!is.matrix(StockPars[[i]])) StockPars[[i]] <- matrix(StockPars[[i]], nsim, 1)
   }
   
   array_var <- c("Len_age", "LatASD", "Wt_age", "Mat_age", "Fec_Age")
   for (i in array_var) {
-    if (!length(StockPars[[i]])) stop(paste0("StockPars$", i, " needs to be a matrix [maxage + 1, nyears + 1]"))
+    if (!length(StockPars[[i]])) cli::cli_abort("StockPars[[{.val {i}}]] needs to be a matrix [maxage + 1, nyears + 1]")
     if (is.matrix(StockPars[[i]])) {
       if (!all(dim(StockPars[[i]]) == c(maxage + 1, nyears +1 ))) {
-        stop(paste0("dim(StockPars$", i, ") needs to be [maxage + 1, nyears + 1]"))
+        cli::cli_abort("dim(StockPars[[{.val {i}}]] needs to be [maxage + 1, nyears + 1]")
       }
       StockPars[[i]] <- replicate(nsim, StockPars[[i]]) %>% aperm(c(3, 1, 2))
     }
@@ -27,10 +27,10 @@ check_StockPars <- function(StockPars, nsim = 1, maxage, nyears) {
   
   array_var <- "M_ageArray"
   for (i in array_var) {
-    if (!length(StockPars[[i]])) stop(paste0("StockPars$", i, " needs to be a matrix [maxage + 1, nyears]"))
+    if (!length(StockPars[[i]])) cli::cli_abort("StockPars[[{.val {i}}]] needs to be a matrix [maxage + 1, nyears]")
     if (is.matrix(StockPars[[i]])) {
       if (!all(dim(StockPars[[i]]) == c(maxage + 1, nyears))) {
-        stop(paste0("dim(StockPars$", i, ") needs to be [maxage + 1, nyears]"))
+        cli::cli_abort("dim(StockPars[[{.val {i}}]] needs to be [maxage + 1, nyears]")
       }
       StockPars[[i]] <- replicate(nsim, StockPars[[i]]) %>% aperm(c(3, 1, 2))
     }
@@ -63,7 +63,7 @@ RCM_single_fit <- function(StockPars, RCMdata, condition = "catch", selectivity 
     RCMdata@Misc$maxage <- maxage
     if (!silent) message("Maximum age in model set to ", maxage)
   } else if (is.null(RCMdata@Misc$maxage)) {
-    stop("No catch at age found to identify maximum age. Specify maxage in RCMdata@Misc$maxage.")
+    cli::cli_abort("No catch at age found to identify maximum age. Specify maxage in RCMdata@Misc$maxage.")
   }
   
   dat_update <- check_RCMdata(RCMdata, condition = condition, silent = silent)
@@ -126,19 +126,18 @@ RCM_single_fit <- function(StockPars, RCMdata, condition = "catch", selectivity 
   
   # Selectivity
   if (length(selectivity) == 1) selectivity <- rep(selectivity, RCMdata@Misc$nsel_block)
-  if (length(selectivity) < RCMdata@Misc$nsel_block) stop("selectivity vector should be of length ", RCMdata@Misc$nsel_block, ").", call. = FALSE)
+  if (length(selectivity) < RCMdata@Misc$nsel_block) cli::cli_abort("selectivity vector should be of length {.val {RCMdata@Misc$nsel_block}}")
   sel <- int_sel(selectivity, RCMdata, silent)
   
   # Survey selectivity
   if (nsurvey > 0) {
     if (is.null(s_selectivity)) s_selectivity <- rep("B", nsurvey)
     if (length(s_selectivity) == 1) s_selectivity <- rep(s_selectivity, nsurvey)
-    if (length(s_selectivity) != nsurvey) stop("Length of s_selectivity is not equal to ", nsurvey)
+    if (length(s_selectivity) != nsurvey) cli::cli_abort("Length of s_selectivity is not equal to {.val {nsurvey}}")
     s_sel <- int_s_sel(s_selectivity, nfleet, silent)
   } else {
     s_sel <- int_s_sel(NULL, silent = silent)
   }
-  
   
   # SR
   if (!silent) {

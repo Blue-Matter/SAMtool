@@ -313,7 +313,7 @@ compare_RCM <- function(..., compare = FALSE, filename = "compare_RCM", dir = te
 
   dots <- list(...)
   test <- vapply(dots, inherits, logical(1), what = "RCModel") %>% all()
-  if (!test) stop("Objects provided are not of class RCModel.", call. = FALSE)
+  if (!test) cli::cli_abort("Objects provided are not of class RCModel.")
   
   # Update scenario
   if (is.null(scenario$names)) {
@@ -347,21 +347,21 @@ compare_RCM <- function(..., compare = FALSE, filename = "compare_RCM", dir = te
 
   ####### Assign variables
   x <- dots[[1]] # Dummy variable
-  report_list <- lapply(dots, function(xx) if (length(xx@mean_fit)) return(xx@mean_fit$report) else stop("Error in RCM objects."))
+  report_list <- lapply(dots, function(xx) if (length(xx@mean_fit)) return(xx@mean_fit$report) else cli::cli_abort("Error in RCM objects."))
 
   nsim <- length(report_list)
   RCMdata <- dots[[1]]@data
   
   if (is.null(Age)) {
     max_age <- dots[[1]]@OM@maxage
-    if (!length(max_age)) stop("OM@maxage not found. Specify age classes in 'Age' argument.")
+    if (!length(max_age)) cli::cli_abort("OM@maxage not found. Specify age classes in 'Age' argument.")
     Age <- 0:max_age
   }
   if (is.null(Year)) {
     nyears <- dots[[1]]@OM@nyears
     CurrentYr <- dots[[1]]@OM@CurrentYr 
     if (!length(nyears) || !length(CurrentYr)) {
-      stop("OM@nyears and OM@CurrentYr not found. Specify year vector in 'Year' argument.")
+      cli::cli_abort("OM@nyears and OM@CurrentYr not found. Specify year vector in 'Year' argument.")
     }
     Year <- seq(CurrentYr - nyears + 1, CurrentYr)
   }

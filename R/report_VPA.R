@@ -88,7 +88,7 @@ plot_yield_VPA <- function(data, report, fmsy, msy, xaxis = c("F", "Biomass", "D
 
 profile_likelihood_VPA <- function(Assessment, ...) {
   dots <- list(...)
-  if (!"Fterm" %in% names(dots)) stop("Sequence of Fterm was not found. See help file.")
+  if (!"Fterm" %in% names(dots)) cli::cli_abort("Sequence of Fterm was not found. See help file.")
   Fterm <- dots$Fterm
 
   params <- Assessment@info$params

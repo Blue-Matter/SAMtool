@@ -120,9 +120,9 @@ SSS <- function(x = 1, Data, dep = 0.4, SR = c("BH", "Ricker"),
       }
     }
     if (!is.null(start$vul_par) && is.numeric(start$vul_par)) {
-      if (start$vul_par[1] > 0.75 * max_age) stop("start$vul_par[1] needs to be less than 0.75 * Data@MaxAge (see help).")
-      if (length(start$vul_par) < 2) stop("Two parameters needed for start$vul_par with logistic vulnerability (see help).")
-      if (start$vul_par[1] <= start$vul_par[2]) stop("start$vul_par[1] needs to be greater than start$vul_par[2] (see help).")
+      if (start$vul_par[1] > 0.75 * max_age) cli::cli_abort("start$vul_par[1] needs to be less than 0.75 * Data@MaxAge (see help).")
+      if (length(start$vul_par) < 2) cli::cli_abort("Two parameters needed for start$vul_par with logistic vulnerability (see help).")
+      if (start$vul_par[1] <= start$vul_par[2]) cli::cli_abort("start$vul_par[1] needs to be greater than start$vul_par[2] (see help).")
 
       params$vul_par <- c(logit(start$vul_par[1]/max_age/0.75), log(start$vul_par[1] - start$vul_par[2]))
     }
