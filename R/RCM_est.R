@@ -287,11 +287,11 @@ RCM_est_params <- function(x, RCMdata, selectivity, s_selectivity, prior = list(
     map$vul_par <- matrix(0, 3, RCMdata@Misc$nsel_block)
     map$vul_par[3, selectivity %in% c(-1, -6)] <- NA # Fix third parameter for logistic sel
     if (!is.null(dots$fix_dome) && dots$fix_dome) { # Obsolete
-      warning("fix_dome is obsolete. Recommend using the map argument in RCM")
+      .MsgAlert("{.arg fix_dome} is obsolete. Recommend using the {.arg map} argument in RCM.", type = "warning")
       map$vul_par[3, selectivity %in% c(0, -5)] <- NA # Fix dome
     }
     
-    for(ff in 1:nfleet) {
+    for (ff in seq_len(nfleet)) {
       if (all(RCMdata@CAA[,,ff] <= 0, na.rm = TRUE) && all(RCMdata@CAL[,,ff] <= 0, na.rm = TRUE)) {
         map$vul_par[, unique(RCMdata@sel_block[, ff])] <- NA # Fix sel if no comp data
       }
@@ -301,7 +301,7 @@ RCM_est_params <- function(x, RCMdata, selectivity, s_selectivity, prior = list(
     }
   }
   if (ncol(map$vul_par) != RCMdata@Misc$nsel_block) {
-    cli::cli_abort("map$vul_par needs to be a matrix with {RCMdata@Misc$nsel_block} columns")
+    cli::cli_abort("{.arg map$vul_par} needs to be a matrix with {RCMdata@Misc$nsel_block} columns")
   }
   
   if (any(selectivity == -2) ) { # Free parameters, convert start matrix to logit space

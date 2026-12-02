@@ -9,7 +9,7 @@ gen_plots <- function() {
 mods <- avail("Assess")
 
 for(i in 1:length(mods)) {
-  res <- do.call(mods[i], list(x = 1, Data = SimulatedData))
+  res <- Gmisc::fastDoCall(mods[i], list(x = 1, Data = SimulatedData))
 
   par(mfrow = c(3,3))
 

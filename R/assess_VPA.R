@@ -268,7 +268,7 @@ VPA <- function(x = 1, Data, AddInd = "B", expanded = FALSE, SR = c("BH", "Ricke
                             logit(1/(max_age - start$vul_par[1])), logit(start$vul_par[4]))
       } else if (vulnerability == "free") {
         if (length(start$vul_par) < length(ages)) cli::cli_abort("start$vul_par needs to be of length {length(ages)}.")
-        params$vul_par <- log(start$vul_par[1:length(ages)])
+        params$vul_par <- log(start$vul_par[seq_along(ages)])
       }
     }
   }

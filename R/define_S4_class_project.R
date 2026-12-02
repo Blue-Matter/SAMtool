@@ -158,7 +158,7 @@ SP_catch_solver <- function(FM, B, dt, MSY, K, n, n_term, TAC = NULL) {
   B_int[1] <- B
   Cpred_int <- numeric(1/dt)
 
-  for(j in 1:length(Cpred_int)) {
+  for (j in seq_along(Cpred_int)) {
     Cpred_int[j] <- dt * FM * B_int[j]
     B_int[j+1] <- B_int[j] - Cpred_int[j] + dt *
       ifelse(n == 1, -exp(1) * MSY * B_int[j]/K * log(B_int[j]/K),
@@ -302,7 +302,7 @@ projection_SCA_internal <- function(x, FMort, Catch, constrain, TMB_report, TMB_
     if (constrain == "F") VB <- colSums(t(N) * TMB_report$vul * weight * exp(-0.5 * M_p))
     Cpred <- colSums(t(CAApred) * weight)
   } else {
-    out <- lapply(1:length(Fout), function(x) SCA_catch_solver(FM = Fout[x], N = N[x, ], weight = weight, vul = vul, M = M_p[, x]))
+    out <- lapply(seq_along(Fout), function(x) SCA_catch_solver(FM = Fout[x], N = N[x, ], weight = weight, vul = vul, M = M_p[, x]))
     CAApred <- do.call(rbind, lapply(out, getElement, 1))
     VB <- colSums(t(N) * TMB_report$vul * weight)
     Cpred <- vapply(out, getElement, numeric(1), 2)

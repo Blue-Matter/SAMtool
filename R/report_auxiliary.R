@@ -102,7 +102,7 @@ match_R_years <- function(RR) {
 
   R <- matrix(NA, nrow = length(RR), ncol = diff(yrs) + 1)
   R_yrs <- seq(min(yrs), max(yrs))
-  for(i in 1:length(RR)) {
+  for (i in seq_along(RR)) {
     if (!all(is.na(RR[[i]]))) {
       ind <- match(as.numeric(names(RR[[i]])), R_yrs)
       R[i, ind] <- RR[[i]]
@@ -804,7 +804,7 @@ plot_composition <- function(Year = 1:nrow(obs), obs, fit = NULL,
   # Mean length or age over time
   if (plot_type == 'mean') {
     mu <- mupred <- numeric(length = length(Year))
-    for(i in 1:length(mu)) {
+    for (i in seq_along(mu)) {
       mu[i] <- weighted.mean(data_val, obs[i, ], na.rm = TRUE)
       if (!is.null(fit)) mupred[i] <- weighted.mean(data_val, fit[i, ], na.rm = TRUE)
     }
@@ -841,7 +841,7 @@ plot_composition <- function(Year = 1:nrow(obs), obs, fit = NULL,
     if (max(obs_prob_all, fit_prob_all, na.rm = TRUE) == 1) yaxp <- c(0, 1, 4)
 
     las <- 1
-    for(i in 1:length(Year)) {
+    for (i in seq_along(Year)) {
       yaxt <- ifelse(i %% 16 %in% c(1:4), "s", "n") # TRUE = first column
       xaxt <- ifelse(i < length(Year) & i %% 4 %in% c(1:3), "n", "s") # TRUE = first three rows
 
@@ -1038,7 +1038,7 @@ plot_assess_F <- function(report, f_name, Year) {
     ylim = c(0, 1.1) * range(FF, na.rm = TRUE), 
     xlab = "Year", ylab = "Fishing Mortality (F)", zero_line = TRUE
   )
-  if (nf > 1) legend("topleft", f_name, text.col = gplots::rich.colors(nfleet), bty = "n")
+  if (nf > 1) legend("topleft", f_name, text.col = gplots::rich.colors(nf), bty = "n")
   invisible()
 }
 
@@ -1090,7 +1090,7 @@ plot_tv_biology <- function(x, y, z, theta = 45, phi = 35, expand = 0.55, xlab =
   
   if (figure) {
     persp(
-      x = x, y = y, z = d$wt[1:nyears, ], theta = theta, phi = phi, expand = expand, xlab = xlab, ylab = ylab, 
+      x = x, y = y, z = z, theta = theta, phi = phi, expand = expand, xlab = xlab, ylab = ylab, 
       zlab = zlab, ticktype = "detailed"
     )
   }

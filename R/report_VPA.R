@@ -102,7 +102,7 @@ profile_likelihood_VPA <- function(Assessment, ...) {
     if (!is.character(opt2)) nll <- opt2$objective else nll <- NA_real_
     return(nll)
   }
-  nll <- vapply(1:length(Fterm), profile_fn, numeric(1), Assessment = Assessment, params = params, map = map) - Assessment@opt$objective
+  nll <- vapply(seq_along(Fterm), profile_fn, numeric(1), Assessment = Assessment, params = params, map = map) - Assessment@opt$objective
   profile_grid <- data.frame(Fterm = Fterm, nll = nll)
 
   pars <- "Fterm"

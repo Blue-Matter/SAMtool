@@ -155,6 +155,11 @@ importFrom(pbapply,
   pblapply,
   pbsapply
 )
+importFrom(rlang,
+  .data,
+  .env,
+  caller_env
+)
 importFrom(rmarkdown,render)
 importFrom(stats,
   acf,

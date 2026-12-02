@@ -226,11 +226,11 @@ setMethod("plot", signature(x = "RCModel", y = "missing"),
               #OM_update <- c(OM_update, compare_rmd)
               
               ####### Output from all simulations {.tabset}
-              fleet_output <- lapply(1:nfleet, rmd_RCM_fleet_output, f_name = f_name)
+              fleet_output <- lapply(seq_len(nfleet), rmd_RCM_fleet_output, f_name = f_name)
               rmd[[grep("<!-- FLEET OUTPUT -->", rmd)]] <- do.call(c, fleet_output)
               
               if (length(x@data@Index) && any(x@data@Index > 0, na.rm = TRUE)) {
-                index_output <- lapply(1:nsurvey, rmd_RCM_index_output, s_name = s_name)
+                index_output <- lapply(seq_len(nsurvey), rmd_RCM_index_output, s_name = s_name)
                 rmd[[grep("<!-- INDEX OUTPUT -->", rmd)]] <- do.call(c, index_output)
               }
             }
@@ -238,45 +238,45 @@ setMethod("plot", signature(x = "RCModel", y = "missing"),
             ####### Fit to mean inputs from operating model
             # Generate summary table (parameter estimates)
             if (length(x@mean_fit)) {
-              fsel_block <- lapply(1:nfleet, rmd_RCM_individual_fsel_block, f_name = f_name)
+              fsel_block <- lapply(seq_len(nfleet), rmd_RCM_individual_fsel_block, f_name = f_name)
               rmd[[grep("<!-- INDIVIDUAL FLEET SEL BLOCKS -->", rmd)]] <- do.call(c, fsel_block)
 
               if (any(x@data@CAA > 0, na.rm = TRUE)) {
-                CAA_plots <- lapply(1:nfleet, rmd_RCM_individual_CAA, f_name = f_name)
+                CAA_plots <- lapply(seq_len(nfleet), rmd_RCM_individual_CAA, f_name = f_name)
                 rmd[[grep("<!-- INDIVIDUAL FLEET AGE COMP -->", rmd)]] <- do.call(c, CAA_plots)
               } else {
                 rmd[[grep("<!-- INDIVIDUAL FLEET AGE COMP -->", rmd)]] <- "No fishery catch at age found."
               }
               
               if (any(x@data@CAL > 0, na.rm = TRUE)) {
-                CAL_plots <- lapply(1:nfleet, rmd_RCM_individual_CAL, f_name = f_name)
+                CAL_plots <- lapply(seq_len(nfleet), rmd_RCM_individual_CAL, f_name = f_name)
                 rmd[[grep("<!-- INDIVIDUAL FLEET LENGTH COMP -->", rmd)]] <- do.call(c, CAL_plots)
               } else {
                 rmd[[grep("<!-- INDIVIDUAL FLEET LENGTH COMP -->", rmd)]] <- "No fishery catch at length found."
               } 
               
               if (any(x@data@MS > 0, na.rm = TRUE)) {
-                MS_plots <- lapply(1:nfleet, rmd_RCM_individual_MS, f_name = f_name)
+                MS_plots <- lapply(seq_len(nfleet), rmd_RCM_individual_MS, f_name = f_name)
                 rmd[[grep("<!-- INDIVIDUAL FLEET MEAN SIZE -->", rmd)]] <- do.call(c, MS_plots)
               }
               
               if (any(x@data@Index > 0, na.rm = TRUE)) {
-                I_fits <- lapply(1:nsurvey, rmd_RCM_individual_index, s_name = s_name, resid = FALSE)
-                I_resids <- lapply(1:nsurvey, rmd_RCM_individual_index, s_name = s_name, resid = TRUE)
+                I_fits <- lapply(seq_len(nsurvey), rmd_RCM_individual_index, s_name = s_name, resid = FALSE)
+                I_resids <- lapply(seq_len(nsurvey), rmd_RCM_individual_index, s_name = s_name, resid = TRUE)
                 rmd[[grep("<!-- INDIVIDUAL INDEX FIT -->", rmd)]] <- c(do.call(c, I_fits), do.call(c, I_resids))
               } else {
                 rmd[[grep("<!-- INDIVIDUAL INDEX FIT -->", rmd)]] <- "No indices of abundance found."
               }
 
               if (any(x@data@IAA > 0, na.rm = TRUE)) {
-                IAA_plots <- lapply(1:nsurvey, rmd_RCM_individual_IAA, s_name = s_name)
+                IAA_plots <- lapply(seq_len(nsurvey), rmd_RCM_individual_IAA, s_name = s_name)
                 rmd[[grep("<!-- INDIVIDUAL INDEX AGE COMP -->", rmd)]] <- do.call(c, IAA_plots)
               } else {
                 rmd[[grep("<!-- INDIVIDUAL INDEX AGE COMP -->", rmd)]] <- "No index age composition found."
               }
               
               if (any(x@data@IAL > 0, na.rm = TRUE)) {
-                IAL_plots <- lapply(1:survey, rmd_RCM_individual_IAL, s_name = s_name)
+                IAL_plots <- lapply(seq_len(nsurvey), rmd_RCM_individual_IAL, s_name = s_name)
                 rmd[[grep("<!-- INDIVIDUAL INDEX LENGTH COMP -->", rmd)]] <- do.call(c, IAL_plots)
               } else {
                 rmd[[grep("<!-- INDIVIDUAL INDEX LENGTH COMP -->", rmd)]] <- "No index length composition found."
@@ -319,7 +319,7 @@ compare_RCM <- function(..., compare = FALSE, filename = "compare_RCM", dir = te
   if (is.null(scenario$names)) {
     sc_names <- as.character(substitute(list(...)))[-1]
     sc_nchar <- sapply(sc_names, nchar) %>% as.numeric()
-    if (all(sc_nchar > 100)) sc_names <- paste("Model", 1:length(dots))
+    if (all(sc_nchar > 100)) sc_names <- paste("Model", seq_along(dots))
     scenario$names <- sc_names
   }
   if (is.null(scenario$col)) scenario$col <- gplots::rich.colors(length(dots))
@@ -372,8 +372,8 @@ compare_RCM <- function(..., compare = FALSE, filename = "compare_RCM", dir = te
   nsurvey <- vapply(dots, function(xx) xx@data@Misc$nsurvey, numeric(1)) %>% unique()
   length_bin <- RCMdata@Misc$lbinmid
 
-  if (is.null(f_name)) f_name <- paste("Fleet", 1:nfleet)
-  if (is.null(s_name)) s_name <- paste("Index", 1:nsurvey)
+  if (is.null(f_name)) f_name <- paste("Fleet", seq_len(nfleet))
+  if (is.null(s_name)) s_name <- paste("Index", seq_len(nsurvey))
 
   ####### Document header
   if (is.null(title)) title <- "Comparisons of OM conditioning"
@@ -396,10 +396,10 @@ compare_RCM <- function(..., compare = FALSE, filename = "compare_RCM", dir = te
 
 
   ####### Output from all simulations {.tabset}
-  fleet_output <- lapply(1:nfleet, rmd_RCM_fleet_output, f_name = f_name)
+  fleet_output <- lapply(seq_len(nfleet), rmd_RCM_fleet_output, f_name = f_name)
 
   if (any(RCMdata@Index > 0, na.rm = TRUE)) {
-    survey_output <- lapply(1:nsurvey, rmd_RCM_index_output, s_name = s_name)
+    survey_output <- lapply(seq_len(nsurvey), rmd_RCM_index_output, s_name = s_name)
   } else survey_output <- NULL
 
   #### MSY comparisons
@@ -464,13 +464,13 @@ compare_RCM <- function(..., compare = FALSE, filename = "compare_RCM", dir = te
                    "### Summary\n",
                    "`r summary_nll`\n\n",
                    "### Fleet likelihoods {.tabset}\n",
-                   do.call(c, lapply(1:length(dots), nll_table_fn, ii = 2)),
+                   do.call(c, lapply(seq_along(dots), nll_table_fn, ii = 2)),
                    "### Fleet weights {.tabset}\n",
-                   do.call(c, lapply(1:length(dots), nll_table_fn, ii = 3)),
+                   do.call(c, lapply(seq_along(dots), nll_table_fn, ii = 3)),
                    "### Survey likelihoods {.tabset}\n",
-                   do.call(c, lapply(1:length(dots), nll_table_fn, ii = 4)),
+                   do.call(c, lapply(seq_along(dots), nll_table_fn, ii = 4)),
                    "### Survey weights {.tabset}\n",
-                   do.call(c, lapply(1:length(dots), nll_table_fn, ii = 5)))
+                   do.call(c, lapply(seq_along(dots), nll_table_fn, ii = 5)))
   } else {
 
     nll_table_fn <- function(i, ii) {
@@ -481,13 +481,13 @@ compare_RCM <- function(..., compare = FALSE, filename = "compare_RCM", dir = te
                    "### Summary\n",
                    "`r summary_nll %>% knitr::kable(format = \"markdown\")`\n\n",
                    "### Fleet likelihoods\n",
-                   do.call(c, lapply(1:length(dots), nll_table_fn, ii = 2)),
+                   do.call(c, lapply(seq_along(dots), nll_table_fn, ii = 2)),
                    "### Fleet weights\n",
-                   do.call(c, lapply(1:length(dots), nll_table_fn, ii = 3)),
+                   do.call(c, lapply(seq_along(dots), nll_table_fn, ii = 3)),
                    "### Survey likelihoods\n",
-                   do.call(c, lapply(1:length(dots), nll_table_fn, ii = 4)),
+                   do.call(c, lapply(seq_along(dots), nll_table_fn, ii = 4)),
                    "### Survey weights\n",
-                   do.call(c, lapply(1:length(dots), nll_table_fn, ii = 5)))
+                   do.call(c, lapply(seq_along(dots), nll_table_fn, ii = 5)))
   }
 
   rmd <- c(header, all_sims_output, nll_table, rmd_ref_pt, rmd_footer())

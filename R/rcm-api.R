@@ -182,5 +182,5 @@ RCM2 <- function(Stock, data = NULL, Fleet = NULL, Herm = NULL, nSim = NULL, pYe
   if (length(herm)) args$Herm <- herm
   if (!is.null(Obs)) args$Obs <- Obs
   if (!is.null(Imp)) args$Imp <- Imp
-  .PrepareComplex(do.call(MSEtool::OM, args))
+  .PrepareComplex(do.call2(MSEtool::OM, args))
 }

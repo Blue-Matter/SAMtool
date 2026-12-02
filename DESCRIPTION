@@ -22,6 +22,7 @@ Imports:
     graphics,
     methods,
     parallel,
+    pbapply,
     rlang,
     rmarkdown,
     stats,
@@ -39,7 +40,6 @@ Suggests:
     mvtnorm,
     numDeriv,
     reshape2,
-    shiny,
     testthat,
     tmbstan
 LazyData: yes

@@ -475,7 +475,7 @@ setMethod("RCM", signature(OM = "OM", data = "Data"),
             ####### Re-assign index slots from AddInd to their original places
             if (any(Ind$slotname != "AddInd")) {
               Data_out <- output@OM@cpars$Data
-              for(i in 1:length(Ind$slotname)) {
+              for(i in seq_along(Ind$slotname)) {
                 if (Ind$slotname[i] != "AddInd") {
                   slot(Data_out, Ind$slotname[i]) <- Data_out@AddInd[, i, ] %>% 
                     matrix(1, length(Data_out@Year))

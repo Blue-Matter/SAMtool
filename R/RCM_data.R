@@ -1,11 +1,11 @@
 
-
+#' @importFrom rlang caller_env .data .env
 vec_slot_fn <- function(x, Data, err = FALSE) {
   res <- slot(Data, x)
   if (length(res) && !all(is.na(res))) {
     return(res[1, ])
   } else {
-    if (err) cli::cli_abort("Nothing found in Data@{x}")
+    if (err) cli::cli_abort("Nothing found in Data@{x}", call = rlang::caller_env())
     return(NULL)
   }
 }
@@ -194,7 +194,7 @@ int_sel <- function(selectivity, RCMdata, silent = FALSE) {
     .MsgAlert("Fishery selectivity setup:", type = "info")
     Yr <- RCMdata@Misc$CurrentYr - RCMdata@Misc$nyears:1 + 1
     no_blocks <- apply(RCMdata@sel_block, 2, function(x) length(unique(x)) == 1) %>% all()
-    for(bb in 1:length(sel)) {
+    for (bb in seq_along(sel)) {
       fout <- switch(sel[bb] %>% as.character(),
                      "-6" = "logistic function (age)",
                      "-5" = "dome function (age)",

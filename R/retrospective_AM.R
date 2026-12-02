@@ -91,7 +91,7 @@ retrospective_AM <- function(MSE, MP, sim = 1, plot_legend = FALSE) {
   old_par <- par(mfcol = c(2, 3), mar = c(5, 4, 1, 1), oma = c(0, 0, 2.5, 6))
   on.exit(par(old_par), add = TRUE)
   
-  for(i in 1:length(plot_type)) {
+  for (i in seq_along(plot_type)) {
     if (plot_type[i] == "SSB_SSBMSY") {
       ylab <- expression(SSB/SSB[MSY])
       Hist <- MSE@SSB_hist[sim, ]/MSE@OM$SSBMSY[sim]
@@ -207,7 +207,7 @@ retrospective_AM <- function(MSE, MP, sim = 1, plot_legend = FALSE) {
       
       for(j in length(Assess):1) {
         if (conv[j] && length(Assess[[j]]) > 0) {
-          lines(Assess_Yr[[j]][1:length(Assess[[j]])], Assess[[j]], col = color.vec[j])
+          lines(Assess_Yr[[j]][seq_along(Assess[[j]])], Assess[[j]], col = color.vec[j])
           points(Assess_Yr[[j]][length(Assess[[j]])], 
                  Assess[[j]][length(Assess[[j]])], 
                  col = color.vec[j], pch = 16, cex = 1.5)

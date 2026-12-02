@@ -46,10 +46,10 @@ prelim_AM <- function(x, Assess, ncpus = NULL, ...) {
   Assess <- match.fun(Assess)
   if (!inherits(Assess, "Assess")) cli::cli_abort("{.fn {Assess_char}} does not appear to be an Assess function.")
 
-  if (cores > 1) parallel::clusterExport(.cl, varlist = c("Assess", "Data"))
+  if (ncpus > 1) parallel::clusterExport(.cl, varlist = c("Assess", "Data"))
   timing <- proc.time()
   .MsgAlert("Running {Assess_char} with {nsim} simulations for {x_char}.", type = "info")
-  res <- pblapply(1:nsim, Assess, Data = Data, ..., cl = if (cores > 1) .cl else NULL)
+  res <- pblapply(1:nsim, Assess, Data = Data, ..., cl = if (ncpus > 1) .cl else NULL)
   timing2 <- (proc.time() - timing)[3]
   .MsgAlert("Assessments complete.", type = "info")
 
@@ -123,7 +123,7 @@ diagnostic <- function(MSE, MP, gradient_threshold = 0.1, figure = TRUE) {
 
   .MsgAlert("Creating plots for MP: {MPs}", type = "info")
   res_mat <- matrix(NA, ncol = length(MPs), nrow = 5)
-  for(i in 1:length(MPs)) {
+  for (i in seq_along(MPs)) {
     objects <- MSE@PPD[[match(MPs[i], MSE@MPs)]]
     diagnostic <- lapply(objects@Misc[1:MSE@nsim], getElement, "diagnostic")
 
@@ -202,8 +202,8 @@ plot_hessian_convergence <- function(convergence_code, Year) {
   box()
   mtext('Is Hessian matrix \n positive definite? \n (green: yes, red: no)')
   
-  lapply(1:nsim, function(i) {
-    lapply(1:length(convergence_code[[i]]), function(j) {
+  lapply(seq_len(nsim), function(i) {
+    lapply(seq_along(convergence_code[[i]]), function(j) {
       xcoord <- rep(c(Year[[i]][j] - 0.5, Year[[i]][j] + 0.5), each = 2)
       ycoord <- c(i - 0.5, i + 0.5, i + 0.5, i - 0.5)
       polygon(x = xcoord, y = ycoord, border = 'black', col = ifelse(convergence_code[[i]][j], 'green', 'red'))
@@ -224,8 +224,8 @@ plot_msg <- function(convergence_code, Year) {
   box()
   mtext('Did nlminb reach iteration limit? \n (red: yes)')
   
-  lapply(1:nsim, function(i) {
-    lapply(1:length(convergence_code[[i]]), function(j) {
+  lapply(seq_len(nsim), function(i) {
+    lapply(seq_along(convergence_code[[i]]), function(j) {
       if (convergence_code[[i]][j] == "function evaluation limit reached without convergence (9)" ||
          convergence_code[[i]][j] == "iteration limit reached without convergence (10)") {
         color <- "red"
@@ -287,8 +287,8 @@ plot_max_gr <- function(max_gr, Year, threshold = 1) {
   box()
   mtext(paste0('Maximum gradient of likelihood \n (green: < ', threshold, ', red: > ', threshold, ')'))
   
-  lapply(1:nsim, function(i) {
-    lapply(1:length(max_gr[[i]]), function(j) {
+  lapply(seq_len(nsim), function(i) {
+    lapply(seq_along(max_gr[[i]]), function(j) {
       xcoord <- rep(c(Year[[i]][j] - 0.5, Year[[i]][j] + 0.5), each = 2)
       ycoord <- c(i - 0.5, i + 0.5, i + 0.5, i - 0.5)
       polygon(x = xcoord, y = ycoord, border = 'black', col = ifelse(max_gr[[i]][j] < threshold, 'green', 'red'))
@@ -337,7 +337,7 @@ Assess_diagnostic <- function(x, Data, Assessment, include_assessment = TRUE) {
         if (x %in% vars_TMBreport) {
           v <- Assessment@TMB_report[[x]]
           if (x == "M" && is.matrix(v)) {
-            v <- v[1:length(Data@Year), 1] %>% structure(names = Data@Year)
+            v <- v[seq_along(Data@Year), 1] %>% structure(names = Data@Year)
           }
         } else {
           v <- slot(Assessment, x)
@@ -358,7 +358,7 @@ Assess_diagnostic <- function(x, Data, Assessment, include_assessment = TRUE) {
             xout <- x
             if (is.null(Year_est) || !length(Year_est)) {
               Year_est <- NA_real_
-              if (length(v) > 1) xout <- paste0(x, "", 1:length(v))
+              if (length(v) > 1) xout <- paste0(x, "", seq_along(v))
             } 
             data.frame(Year_assess = Year,
                        Year_est = Year_est,

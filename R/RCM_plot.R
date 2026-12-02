@@ -80,7 +80,7 @@ plot_RCM_fsel <- function(x, f = 1, name = paste("Fleet", f),
   
   RCMdata <- x@data
   bl <- unique(RCMdata@sel_block[, f])
-  vul_bb <- lapply(1:length(bl), function(bb) {
+  vul_bb <- lapply(seq_along(bl), function(bb) {
     if (type == "length") {
       sapply(x@report, function(i) {
         if (!is.null(i$vul_len)) i$vul_len[, bl[bb]] else NA
@@ -111,7 +111,7 @@ plot_RCM_fsel <- function(x, f = 1, name = paste("Fleet", f),
       xvar, NULL, type = "n", xlab = xlab, ylim = c(0, 1), 
       ylab = paste("Selectivity", name), zero_line = TRUE
     )
-    for (i in 1:length(bl)) {
+    for (i in seq_along(bl)) {
       if (test[i]) matlines(xvar, vul_bb[[i]], type = "l", lty = 1, col = bl_col[i])
     }
     if (length(bl) > 1) {
@@ -435,7 +435,7 @@ plot_RCM_Catchsummary <- function(x, Year, f_name) {
       ylim = c(0, 1.1) * range(Chist, na.rm = TRUE), 
       xlab = "Year", ylab = "Catch", zero_line = TRUE
     )
-    if (nf > 1) legend("topleft", f_name, text.col = gplots::rich.colors(nfleet), bty = "n")
+    if (nf > 1) legend("topleft", f_name, text.col = gplots::rich.colors(nf), bty = "n")
   }
   invisible()
 }
@@ -468,7 +468,7 @@ plot_RCM_individual_fsel_block <- function(x, f = 1, type = c("length", "age"),
         test <- vapply(vul, function(x) all(!is.na(x)) && sum(x), logical(1))
         if (test) {
           matplot(Length, Length, ylim = c(0, 1), type = "n", ylab = paste(name, "Selectivity"), zero_line = TRUE)
-          for (i in 1:length(vul)) lines(Length, vul[[i]], lty = 1, col = cols[i])
+          for (i in seq_along(vul)) lines(Length, vul[[i]], lty = 1, col = cols[i])
           legend("topleft", legend = Year_legend, col = cols, lty = 1, bty = "n")
         }
       } else {
@@ -529,7 +529,7 @@ plot_RCM_individual_agecomp <- function(x, f = 1, s, Year, Age,
       
       if (missing(Year)) Year <- seq_len(length(N))
       if (missing(Age)) Age <- seq_len(ncol(obs)) - 1
-      plot_composition(Year, obs, fit, plot_type = plot_type, ages = Age, ind = rowSums(obs) > 0)
+      plot_composition(Year, obs, pred, plot_type = plot_type, ages = Age, ind = rowSums(obs) > 0)
     }
   }
   invisible()
@@ -556,7 +556,7 @@ plot_RCM_individual_lencomp <- function(x, f = 1, s, Year,
       
       if (missing(Year)) Year <- seq_len(length(N))
       len_bins <- RCMdata@Misc$lbinmid
-      plot_composition(Year, obs, fit, plot_type = plot_type, CAL_bins = len_bins, ind = rowSums(obs) > 0)
+      plot_composition(Year, obs, pred, plot_type = plot_type, CAL_bins = len_bins, ind = rowSums(obs) > 0)
     }
   }
   
@@ -620,7 +620,7 @@ plot_composition_RCM <- function(Year, fit, dat = NULL, CAL_bins = NULL, ages = 
   
   las <- 1
   
-  for(i in 1:length(Year)) {
+  for (i in seq_along(Year)) {
     yaxt <- ifelse(i %% 16 %in% c(1:4), "s", "n") # TRUE = first column
     xaxt <- ifelse(i < length(Year) & i %% 4 %in% c(1:3), "n", "s") # TRUE = first three rows
     

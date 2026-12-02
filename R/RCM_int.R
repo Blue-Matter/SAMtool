@@ -282,25 +282,20 @@ RCM_int <- function(OM, RCMdata, condition = "catch", selectivity = "logistic", 
   
   # Check whether observed matches predicted
   if (any(RCMdata@Misc$condition == "catch2")) {
-    catch_check_fn <- function(x, report, RCMdata) {
-      if (report[[x]]$conv) {
-        catch_diff <- report[[x]]$Cpred/RCMdata@Chist - 1
+    catch_check_fn <- function(report, RCMdata) {
+      if (report$conv) {
+        catch_diff <- report$Cpred/RCMdata@Chist - 1
         catch_diff <- catch_diff[, RCMdata@Misc$condition == "catch2"]
-        flag <- max(abs(catch_diff), na.rm = TRUE) > 0.01 || any(is.na(report[[x]]$Cpred))
+        flag <- max(abs(catch_diff), na.rm = TRUE) > 0.01 || any(is.na(report$Cpred))
       } else {
         flag <- FALSE
       }
       return(flag)
     }
     
-    do_catch_check <- vapply(1:length(res), catch_check_fn, logical(1), report = res, RCMdata = RCMdata)
+    do_catch_check <- vapply(res, catch_check_fn, logical(1), RCMdata = RCMdata)
     if (any(do_catch_check)) {
-      flag_ind <- paste(grep(TRUE, do_catch_check), collapse = " ")
-      if (length(res) > 1) {
-        warning("Note: there is predicted catch that deviates from observed catch by more than 1% in simulations: ", flag_ind)
-      } else {
-        warning("Note: there is predicted catch that deviates from observed catch by more than 1%")
-      }
+      .MsgAlert("There is predicted catch that deviates from observed catch by more than 1% in simulations: {.val {grep(TRUE, do_catch_check)}}", type = "warning")
     }
   }
   .MsgAlert("Complete.", type = "success", silent = silent)
@@ -667,7 +662,7 @@ RCM_retro <- function(x, nyr = 5, y, cores = 1) {
     on.exit(parallel::stopCluster(.cl))
   }
   
-  conv <- pbsapply(1:length(y), lapply_fn, new_args = new_args, x = x, n_y = n_y,
+  conv <- pbsapply(seq_along(y), lapply_fn, new_args = new_args, x = x, n_y = n_y,
                    cl = if (cores > 1) .cl else NULL)
   if (any(!conv)) warning("Peels that did not converge: ", paste0(which(!conv) - 1, collapse = " "))
   

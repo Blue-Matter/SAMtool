@@ -10,6 +10,7 @@ make_unique_names <- function(par_names) {
   do.call(c, par_new)
 }
 
+#' @exportS3Method NULL
 do.call2 <- function(..., fast = TRUE) {
   if (fast && requireNamespace("Gmisc", quietly = TRUE)) {
     Gmisc::fastDoCall(...)
@@ -206,7 +207,7 @@ LinInterp <- function(x,y,xlev,ascending=F,zeroint=F){
     y<-c(0,y)
   }
   if (ascending){
-    cond <- (1:length(x)) < which.max(x)
+    cond <- seq_along(x) < which.max(x)
   } else {
     cond<-rep(TRUE,length(x))
   }

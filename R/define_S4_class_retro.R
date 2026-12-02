@@ -107,7 +107,7 @@ setMethod("plot", signature(x = "retro", y = "missing"),
             xlim <- range(as.numeric(dimnames(retro@TS)$Year))
             nyr_label <- dimnames(retro@TS)$Peel
 
-            for(i in 1:length(retro@TS_var)) {
+            for (i in seq_along(retro@TS_var)) {
               matrix_to_plot <- t(retro@TS[, , i])
               ylim <- c(0, 1.1 * max(matrix_to_plot, na.rm = TRUE))
               ylab <- attr(retro, "TS_lab")[i]
