@@ -56,16 +56,27 @@ RCM_assess <- function(x = 1, Data, AddInd = "B", SR = c("BH", "Ricker"),
     yind <- yind:length(Data@Cat[x, ])
   }
   
+  nyears <- length(yind)
+  nfleet <- 1
+  nsurvey <- length(AddInd)
+  
   RCMdata <- new("RCMdata")
-  RCMdata@Misc$nyears <- nyears <- length(yind)
-  RCMdata@Misc$nfleet <- nfleet <- 1
-  RCMdata@Misc$condition <- "catch"
-  
-  n_age <- Data@MaxAge + 1
-  
-  # Age based model only
-  RCMdata@Misc$lbinmid <- lbin <- c(5, 10)
-  RCMdata@Misc$nlbin <- nlbin <- length(lbin)
+  RCMcontrol <- new(
+    "RCMcontrol",
+    nyears = nyears,
+    nfleet = nfleet,
+    nsurvey = nsurvey,
+    minage = 0L,
+    maxage = Data@MaxAge,
+    nage = Data@MaxAge + 1,
+    plusgroup = TRUE,
+    nlbin = 0, # Age based model only
+    condition = "catch",
+    selectivity = paste0(selectivity, "_age"),
+    s_selectivity = ifelse(AddInd == "VB", 1, AddInd),
+    sel_block <- matrix(1, nyears, nfleet)
+  )
+  RCMinput <- new("RCMinput")
   
   RCMdata@Chist <- matrix(Data@Cat[x, yind], nyears, nfleet)
   RCMdata@C_sd <- sdconv(1, Data@CV_Cat[x, yind]) %>% matrix(nyears, nfleet)
@@ -82,48 +93,22 @@ RCM_assess <- function(x = 1, Data, AddInd = "B", SR = c("BH", "Ricker"),
     }
   })
   
-  sel <- int_sel(selectivity, silent = TRUE)
-  
-  # No length comps or mean size
-  RCMdata@CAL <- array(NA_real_, c(nyears, max(c(nlbin, 2)), nfleet))
-  RCMdata@CAL_ESS <- array(0, c(nyears, nfleet))
-  RCMdata@MS <- array(NA_real_, c(nyears, nfleet))
-  RCMdata@MS_type <- "length"
-  RCMdata@MS_cv <- 0.2
-  
   # Indices
-  RCMdata@Misc$nsurvey <- nsurvey <- length(AddInd)
   Index <- lapply(AddInd, Assess_I_hist, Data, x, yind)
   RCMdata@Index <- vapply(Index, getElement, numeric(nyears), "I_hist")
   RCMdata@I_sd <- vapply(Index, getElement, numeric(nyears), "I_sd")
   RCMdata@I_units <- vapply(Index, getElement, numeric(1), "I_units")
   
-  s_sel <- local({
-    vout <- ifelse(AddInd == "VB", 1, AddInd) # AddInd - fix selectivity to values in Data@AddIndV
-    int_s_sel(vout, nfleet, silent = TRUE)
-  })
-  
   # No index age/length comps
   RCMdata@IAA <- array(NA_real_, c(nyears, n_age, nsurvey))
-  RCMdata@IAL <- array(NA_real_, c(nyears, max(c(nlbin,2)), nsurvey))
   RCMdata@IAA_ESS <- RCMdata@IAL_ESS <- matrix(0, nyears, nsurvey)
   
   # Misc arguments that need to be filled in - no equilibrium catch right now
   RCMdata@C_eq <- RCMdata@E_eq <- rep(0, nfleet)
   RCMdata@C_eq_sd <- rep(0.01, nfleet)
   
-  RCMdata@sel_block <- matrix(1, nyears, nfleet)
-  RCMdata@Misc$nsel_block <- 1
-  
   RCMdata@abs_I <- rep(0, nsurvey)
   RCMdata@age_error <- diag(n_age)
-  
-  LWT <- make_LWT(list(), nfleet, nsurvey)
-  prior <- make_prior(prior, nsurvey, msg = FALSE)
-  
-  Ages <- 0:Data@MaxAge
-  n_age <- length(Ages)
-  nsim <- 1
   
   # Create StockPars_out from Data, OM, or custom list
   if (is.character(StockPars)) {
@@ -150,9 +135,8 @@ RCM_assess <- function(x = 1, Data, AddInd = "B", SR = c("BH", "Ricker"),
   RCMdata@Misc$maxage <- Data@MaxAge
   RCM_check <- check_RCMdata(RCMdata, silent = TRUE)
   
-  RCM_out <- RCM_est(x = 1, RCMdata = RCM_check[[1]], selectivity = sel, s_selectivity = s_sel, LWT = LWT,
-                     comp_like = "multinomial", prior = prior, StockPars = StockPars_out,
-                     FleetPars = FleetPars, mean_fit = FALSE)
+  RCM_out <- FitRCM(RCMdata, RCMinput, RCMcontrol)
+  
   obj <- RCM_out$obj
   opt <- RCM_out$opt
   SD <- RCM_out$SD

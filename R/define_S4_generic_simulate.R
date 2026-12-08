@@ -172,7 +172,7 @@ setMethod("simulate", signature(object = "RCModel"),
                                   DLL = "SAMtool", silent = TRUE)
                 obj2$par[] <- object@mean_fit$obj$par
                 mod <- optimize_TMB_model(obj2, control = list(iter.max = 2e+05, eval.max = 4e+05), restart = 0)
-                mod$report <- obj2$report(obj2$env$last.par.best) %>% RCM_posthoc_adjust(obj2)
+                mod$report <- obj2$report(obj2$env$last.par.best) %>% .RCMPosthocUpdate(obj2)
                 mod$obj <- obj2
                 return(mod)
               }, cl = if (cores > 1) .cl else NULL) %>% 
@@ -261,9 +261,9 @@ RCM_sim <- function(..., obj, process_error = FALSE) {
     obj2 <- MakeADFun(data = newdata, parameters = newparams,
                       random = obj$env$random, map = obj$env$map,
                       DLL = "SAMtool", silent = obj$env$silent)
-    report <- obj2$simulate(obj$env$last.par.best) %>% RCM_posthoc_adjust(obj)
+    report <- obj2$simulate(obj$env$last.par.best) %>% .RCMPosthocUpdate(obj)
   } else {
-    report <- obj$simulate(obj$env$last.par.best) %>% RCM_posthoc_adjust(obj)
+    report <- obj$simulate(obj$env$last.par.best) %>% .RCMPosthocUpdate(obj)
   }
   
   res <- report[c(tmbvars, process_vars)]

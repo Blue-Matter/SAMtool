@@ -178,7 +178,7 @@ if (length(x@mean_fit)) {
 ```
 
 ```{r, fig.cap = "Annual length-at-age."}
-if (length(x@mean_fit)) plot_tv_biology(x = Yearplusone, y = Age, z = d$len_age, zlab = "Length", check = TRUE)
+if (length(x@mean_fit)) plot_tv_biology(x = Year, y = Age, z = d$len_age, zlab = "Length", check = TRUE)
 ```
 
 ```{r, fig.cap="Weight-at-length in last historical year"}
@@ -190,7 +190,7 @@ if (length(x@mean_fit)) plot_generic_at_age(Age, d$wt[nyears, ], label = "Mean w
 ```
 
 ```{r, fig.cap = "Annual weight-at-age."}
-if (length(x@mean_fit)) plot_tv_biology(x = Yearplusone, y = Age, z = d$wt, zlab = "Weight", check = TRUE)
+if (length(x@mean_fit)) plot_tv_biology(x = Year, y = Age, z = d$wt, zlab = "Weight", check = TRUE)
 ```
 
 ```{r, fig.cap="Maturity-at-age in last historical year."}
@@ -198,7 +198,7 @@ if (length(x@mean_fit)) plot_generic_at_age(Age, d$mat[nyears, ], label = "Matur
 ```
 
 ```{r, fig.cap = "Annual maturity-at-age."}
-if (length(x@mean_fit)) plot_tv_biology(x = Yearplusone, y = Age, z = d$mat, zlab = "Maturity", check = TRUE)
+if (length(x@mean_fit)) plot_tv_biology(x = Year, y = Age, z = d$mat, zlab = "Maturity", check = TRUE)
 ```
 
 ```{r, fig.cap="Fecundity-at-age (product of spawning output and maturity) in the historical year."}
@@ -206,18 +206,12 @@ if (length(x@mean_fit)) plot_generic_at_age(Age, d$fec[nyears, ], label = "Fecun
 ```
 
 ```{r, fig.cap="Natural mortality in last historical year."}
-if (length(x@mean_fit)) {
-  if (d$use_prior[3]) {
-    plot_generic_at_age(Age, rep(report1$Mest, length(Age)), label = "Natural mortality")
-  } else {
-    plot_generic_at_age(Age, d$M_data[nyears, ], label = "Natural mortality")
-  }
-}
+if (length(x@mean_fit)) plot_generic_at_age(Age, x@mean_fit$report$M[nyears, ], label = "Natural mortality")
 ```
 
 ```{r, fig.cap = "Annual natural mortality at age."}
 if (length(x@mean_fit) && !d$use_prior[3]) {
-  plot_tv_biology(x = Yearplusone, y = Age, z = d$M_data, zlab = "Natural mortality", check = TRUE)
+  plot_tv_biology(x = Year, y = Age, z = d$M_data, zlab = "Natural mortality", check = TRUE)
 }
 ```
 
@@ -316,7 +310,7 @@ if (length(x@mean_fit)) plot_assess_timeseries(report1, "N", label = "Abundance 
 
 ```{r, results="asis"}
 if (length(x@mean_fit)) {
-  nll <- RCM_get_likelihoods(report1, x@data@Misc$LWT, f_name, s_name)
+  nll <- RCM_get_likelihoods(report1, x@config$RCMcontrol@LWT, f_name, s_name)
   nll$tot
 }
 ```

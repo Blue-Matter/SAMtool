@@ -1,8 +1,8 @@
 
-
-#' @name RCM
+#' @name RCM-legacy
+#' 
 #' @aliases RCM RCM,OM,list-method RCM,OM,Data-method
-#' @title Rapid Conditioning Model (RCM)
+#' @title **Legacy operating model and inputs** for Rapid Conditioning Model (RCM)
 #'
 #' @description Intended for conditioning operating models for MSEtool. For data-limited stocks, this function can generate a range of potential depletion scenarios inferred from sparse data.
 #' From a historical time series of total catch or effort, and potentially age/length compositions and multiple indices of abundance, the RCM returns a range of values for depletion, selectivity,
@@ -294,7 +294,7 @@
 #' @export
 setGeneric("RCM", function(OM, data, ...) standardGeneric("RCM"))
 
-#' @rdname RCM
+#' @rdname RCM-legacy
 #' @export
 setMethod("RCM", signature(OM = "OM", data = "RCMdata"),
           function(OM, data, condition = "catch", selectivity = "logistic", s_selectivity = NULL, LWT = list(),
@@ -302,12 +302,14 @@ setMethod("RCM", signature(OM = "OM", data = "RCMdata"),
                    max_F = 3, cores = 1L, integrate = FALSE, mean_fit = FALSE, drop_nonconv = FALSE,
                    drop_highF = FALSE, control = list(iter.max = 2e+05, eval.max = 4e+05), 
                    start = list(), map = list(), silent = FALSE, ...) {
-            RCM_int(OM = OM, RCMdata = data, condition = condition, selectivity = selectivity, s_selectivity = s_selectivity, LWT = LWT,
-                    comp_like = comp_like, prior = prior, max_F = max_F, cores = cores, integrate = integrate, mean_fit = mean_fit,
-                    drop_nonconv = drop_nonconv, drop_highF = drop_highF, control = control, start = start, map = map, silent = silent, ...)
+            .RCMInternalLegacy(
+              OM = OM, RCMdata = data, condition = condition, selectivity = selectivity, s_selectivity = s_selectivity, LWT = LWT,
+              comp_like = comp_like, prior = prior, max_F = max_F, cores = cores, integrate = integrate, mean_fit = mean_fit,
+              drop_nonconv = drop_nonconv, drop_highF = drop_highF, control = control, start = start, map = map, silent = silent, ...
+            )
           })
 
-#' @rdname RCM
+#' @rdname RCM-legacy
 #' @export
 setMethod("RCM", signature(OM = "OM", data = "list"),
           function(OM, data, condition = "catch", selectivity = "logistic", s_selectivity = NULL, LWT = list(),
@@ -380,13 +382,15 @@ setMethod("RCM", signature(OM = "OM", data = "list"),
             if (!is.null(data$age_error)) dataS4@age_error <- data$age_error
             if (!is.null(data$sel_block)) dataS4@sel_block <- data$sel_block
             
-            RCM_int(OM = OM, RCMdata = dataS4, condition = condition, selectivity = selectivity, s_selectivity = s_selectivity, LWT = LWT,
-                    comp_like = comp_like, prior = prior, max_F = max_F, cores = cores, integrate = integrate, mean_fit = mean_fit,
-                    drop_nonconv = drop_nonconv, drop_highF = drop_highF, control = control, start = start, map = map, silent = silent, ...)
+            .RCMInternalLegacy(
+              OM = OM, RCMdata = dataS4, condition = condition, selectivity = selectivity, s_selectivity = s_selectivity, LWT = LWT,
+              comp_like = comp_like, prior = prior, max_F = max_F, cores = cores, integrate = integrate, mean_fit = mean_fit,
+              drop_nonconv = drop_nonconv, drop_highF = drop_highF, control = control, start = start, map = map, silent = silent, ...
+            )
           })
 
 
-#' @rdname RCM
+#' @rdname RCM-legacy
 #' @export
 setMethod("RCM", signature(OM = "OM", data = "Data"),
           function(OM, data, condition = "catch", selectivity = "logistic", s_selectivity = NULL, LWT = list(),
@@ -472,10 +476,12 @@ setMethod("RCM", signature(OM = "OM", data = "Data"),
             if (!is.null(extra_args$map_ivul_par)) map$ivul_par <- extra_args$map_ivul_par
 
             ####### Run RCM
-            output <- RCM_int(OM = OM, RCMdata = dataS4, condition = condition, selectivity = selectivity, s_selectivity = Ind$s_sel, LWT = LWT,
-                              comp_like = comp_like, prior = prior, max_F = max_F, cores = cores, integrate = integrate, mean_fit = mean_fit,
-                              drop_nonconv = drop_nonconv, drop_highF = drop_highF, control = control,
-                              map = map, start = start, silent = silent, OMeff = extra_args$OMeff, ...)
+            output <- .RCMInternalLegacy(
+              OM = OM, RCMdata = dataS4, condition = condition, selectivity = selectivity, s_selectivity = Ind$s_sel, LWT = LWT,
+              comp_like = comp_like, prior = prior, max_F = max_F, cores = cores, integrate = integrate, mean_fit = mean_fit,
+              drop_nonconv = drop_nonconv, drop_highF = drop_highF, control = control,
+              map = map, start = start, silent = silent, OMeff = extra_args$OMeff, ...
+            )
             
             ####### Re-assign index slots from AddInd to their original places
             if (any(Ind$slotname != "AddInd")) {
@@ -515,14 +521,14 @@ setMethod("RCM", signature(OM = "OM", data = "Data"),
           })
 
 
-#' @rdname RCM
+#' @rdname RCM-legacy
 #' @export
 setMethod("RCM", signature(OM = "list", data = "RCMdata"),
           function(OM, data, condition = "catch", selectivity = "logistic", s_selectivity = NULL, LWT = list(),
                    comp_like = c("multinomial", "lognormal", "mvlogistic", "dirmult1", "dirmult2"), prior = list(),
                    max_F = 3, integrate = FALSE, control = list(iter.max = 2e+05, eval.max = 4e+05), 
                    start = list(), map = list(), silent = FALSE, ...) {
-            RCM_single_fit(
+            RCMSingleFitLegacy(
               StockPars = OM, RCMdata = data, condition = condition, selectivity = selectivity, s_selectivity = s_selectivity, LWT = LWT,
               comp_like = comp_like, prior = prior, max_F = max_F, integrate = integrate, 
               control = control, start = start, map = map, silent = silent, 

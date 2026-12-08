@@ -90,17 +90,7 @@ RCModel <- setClass(
             data = "ANY", config = "ANY", Misc = "ANY")
 )
 
-setMethod("initialize", "RCModel", function(.Object, ...) {
-  dots <- list(...)
-  if (length(dots)) {
-    for(i in names(dots)) slot(.Object, i) <- dots[[i]]
-  }
-  attr(.Object, "version") <- paste("SAMtool", packageVersion("SAMtool"), "with MSEtool", packageVersion("MSEtool"))
-  attr(.Object, "date") <- date()
-  attr(.Object, "R.version") <- getRversion()
-  
-  return(.Object)
-})
+setMethod("initialize", "RCModel", function(.Object, ...) default_initialize(.Object, ...))
 
 #' @name plot.RCModel
 #' @aliases plot,RCModel,missing-method
@@ -191,15 +181,13 @@ setMethod("plot", signature(x = "RCModel", y = "missing"),
               if (is.null(Year)) Year <- seq_len(x@data@Misc$nyears)
             }
             
-            if (is.null(Age)) Age <- seq(0, x@data@Misc$maxage)
+            if (is.null(Age)) Age <- seq(x@config$RCMcontrol@minage, x@config$RCMcontrol@maxage)
             Yearplusone <- c(Year, max(Year) + 1)
             
-            nfleet <- x@data@Misc$nfleet
-            nsurvey <- x@data@Misc$nsurvey
+            nfleet <- x@config$RCMcontrol@nfleet
+            nsurvey <- x@config$RCMcontrol@nsurvey
             if (is.null(f_name)) f_name <- paste("Fleet", seq_len(nfleet))
-            if (is.null(s_name)) {
-              if (nsurvey > 0) s_name <- if (nsurvey > 0) paste("Index", seq_len(nsurvey)) else "Index"
-            }
+            if (is.null(s_name)) s_name <- paste("Index", seq_len(nsurvey))
 
             ####### Document header
             if (is.null(title)) {
@@ -222,9 +210,11 @@ setMethod("plot", signature(x = "RCModel", y = "missing"),
               fleet_output <- lapply(seq_len(nfleet), rmd_RCM_fleet_output, f_name = f_name)
               rmd[[grep("<!-- FLEET OUTPUT -->", rmd)]] <- do.call(c, fleet_output)
               
-              if (length(x@data@Index) && any(x@data@Index > 0, na.rm = TRUE)) {
+              if (nsurvey > 0 && any(x@data@Index > 0, na.rm = TRUE)) {
                 index_output <- lapply(seq_len(nsurvey), rmd_RCM_index_output, s_name = s_name)
                 rmd[[grep("<!-- INDEX OUTPUT -->", rmd)]] <- do.call(c, index_output)
+              } else {
+                rmd[[grep("<!-- INDEX OUTPUT -->", rmd)]] <- ""
               }
             }
 
@@ -253,7 +243,7 @@ setMethod("plot", signature(x = "RCModel", y = "missing"),
                 rmd[[grep("<!-- INDIVIDUAL FLEET MEAN SIZE -->", rmd)]] <- do.call(c, MS_plots)
               }
               
-              if (any(x@data@Index > 0, na.rm = TRUE)) {
+              if (nsurvey > 0 && any(x@data@Index > 0, na.rm = TRUE)) {
                 I_fits <- lapply(seq_len(nsurvey), rmd_RCM_individual_index, s_name = s_name, resid = FALSE)
                 I_resids <- lapply(seq_len(nsurvey), rmd_RCM_individual_index, s_name = s_name, resid = TRUE)
                 rmd[[grep("<!-- INDIVIDUAL INDEX FIT -->", rmd)]] <- c(do.call(c, I_fits), do.call(c, I_resids))
@@ -261,14 +251,14 @@ setMethod("plot", signature(x = "RCModel", y = "missing"),
                 rmd[[grep("<!-- INDIVIDUAL INDEX FIT -->", rmd)]] <- "No indices of abundance found."
               }
 
-              if (any(x@data@IAA > 0, na.rm = TRUE)) {
+              if (nsurvey > 0 && any(x@data@IAA > 0, na.rm = TRUE)) {
                 IAA_plots <- lapply(seq_len(nsurvey), rmd_RCM_individual_IAA, s_name = s_name)
                 rmd[[grep("<!-- INDIVIDUAL INDEX AGE COMP -->", rmd)]] <- do.call(c, IAA_plots)
               } else {
                 rmd[[grep("<!-- INDIVIDUAL INDEX AGE COMP -->", rmd)]] <- "No index age composition found."
               }
               
-              if (any(x@data@IAL > 0, na.rm = TRUE)) {
+              if (nsurvey > 0 && any(x@data@IAL > 0, na.rm = TRUE)) {
                 IAL_plots <- lapply(seq_len(nsurvey), rmd_RCM_individual_IAL, s_name = s_name)
                 rmd[[grep("<!-- INDIVIDUAL INDEX LENGTH COMP -->", rmd)]] <- do.call(c, IAL_plots)
               } else {

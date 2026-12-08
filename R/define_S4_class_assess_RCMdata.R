@@ -123,19 +123,18 @@ Assessment <- setClass("Assessment",
                                  obj = "list", opt = "optAssess", SD = "sdreportAssess",
                                  TMB_report = "list", dependencies = "character"))
 
-
-
-setMethod("initialize", "Assessment", function(.Object, ...) {
+default_initialize <- function(.Object, ...) {
   dots <- list(...)
   if (length(dots)) {
-    for(i in names(dots)) slot(.Object, i) <- dots[[i]]
+    for (i in names(dots)) if (any(i == slotNames(.Object))) slot(.Object, i) <- dots[[i]]
   }
   attr(.Object, "version") <- paste("SAMtool", packageVersion("SAMtool"), "with MSEtool", packageVersion("MSEtool"))
   attr(.Object, "date") <- date()
   attr(.Object, "R.version") <- getRversion()
-  
   return(.Object)
-})
+}
+
+setMethod("initialize", "Assessment", function(.Object, ...) default_initialize(.Object, ...))
 
 
 #' @name summary.Assessment
@@ -274,13 +273,90 @@ if (getRversion() >= "2.15.1") {
 #' @author Q. Huynh
 #' @export RCMdata
 #' @exportClass RCMdata
-RCMdata <- setClass("RCMdata", slots = c(Chist = "vectormatrix", C_sd = "vectormatrix", C_wt = "array", Ehist = "vectormatrix", 
-                                         CAA = "array", CAA_ESS = "vectormatrix", 
-                                         CAL = "array", CAL_ESS = "vectormatrix", length_bin = "vector", 
-                                         MS = "vectormatrix", MS_type = "character", MS_cv = "vectormatrix",
-                                         Index = "vectormatrix", I_sd = "vectormatrix", I_wt = "array",
-                                         IAA = "array", IAA_ESS = "vectormatrix", IAL = "array", IAL_ESS = "vectormatrix",
-                                         C_eq = "vector", C_eq_sd = "vector", E_eq = "vector",
-                                         abs_I = "vector", I_units = "vectormatrix", I_delta = "vector", age_error = "matrix", sel_block = "matrix",
-                                         Misc = "list"))
+RCMdata <- setClass(
+  "RCMdata", 
+  slots = c(
+    Chist = "vectormatrix", C_sd = "vectormatrix", C_wt = "array", Ehist = "vectormatrix", 
+    CAA = "array", CAA_ESS = "vectormatrix", 
+    CAL = "array", CAL_ESS = "vectormatrix", length_bin = "vector", 
+    MS = "vectormatrix", MS_type = "character", MS_cv = "vectormatrix",
+    Index = "vectormatrix", I_sd = "vectormatrix", I_wt = "array",
+    IAA = "array", IAA_ESS = "vectormatrix", IAL = "array", IAL_ESS = "vectormatrix",
+    C_eq = "vector", C_eq_sd = "vector", E_eq = "vector",
+    abs_I = "vector", I_units = "vectormatrix", I_delta = "vector", age_error = "matrix", sel_block = "matrix",
+    Misc = "list"
+  )
+)
 
+setMethod("initialize", "RCMdata", function(.Object, ...) default_initialize(.Object, ...))
+
+RCMcontrol <- setClass(
+  "RCMcontrol", 
+  slots = c(
+    nyears = "numeric",
+    CurrentYr = "numeric",
+    nfleet = "numeric",
+    nsurvey = "numeric",
+    minage = "numeric",
+    maxage = "numeric",
+    nage = "numeric",
+    plusgroup = "logical",
+    nlbin = "numeric",
+    lbin = "numeric",
+    lbinmid = "numeric",
+    condition = "character",
+    sel_block = "matrix",
+    selectivity = "ANY",
+    s_selectivity = "ANY",
+    SR_type = "numeric",
+    comp_like = "character",
+    LWT = "list",
+    start = "list",
+    vul_transform = "logical",
+    map = "list",
+    prior = "list",
+    max_F = "vectormatrix", # Can be a matrix year x fleet
+    nlminb_control = "list",
+    random = "ANY",
+    scale = "numeric",
+    n_itF = "numeric",
+    resample = "logical",
+    pbc_rec_dev = "numeric",
+    pbc_early_rec_dev = "numeric"
+  )
+)
+setMethod("initialize", "RCMcontrol", function(.Object, ...) default_initialize(.Object, ...))
+
+#RCMoutput <- setClass(
+#  "RCMoutput", 
+#  slots = c(
+#    max_F = "numeric",
+#    nsim = "numeric",
+#    proyears = "numeric",
+#    drop_highF = "logical",
+#    drop_nonconv = "logical"
+#  )
+#)
+
+RCMinput <- setClass(
+  "RCMinput",
+  slots = c(
+    h = "numeric",
+    R0 = "numeric",  # Default is 1 (scale-less population)
+    sigmaR = "numeric",
+    Linf = "numeric",
+    AgeMaturity = "numeric",
+    SpawnTimeFrac = "numeric",
+    M = "matrix",
+    WtAge = "matrix",
+    MatAge = "matrix",
+    FecAge = "matrix",
+    LenAge = "matrix",
+    LatASD = "matrix",
+    LFS = "numeric",
+    L5 = "numeric",
+    Vmaxlen = "numeric"
+  )
+)
+
+setMethod("initialize", "RCMinput", function(.Object, ...) default_initialize(.Object, ...))

@@ -6,6 +6,7 @@ export(DDSS_75MSY)
 export(DDSS_MSY)
 export(DD_SS)
 export(DD_TMB)
+export(FitRCM)
 export(HCR40_10)
 export(HCR60_20)
 export(HCR80_40MSY)
@@ -146,12 +147,15 @@ importFrom(graphics,
   title
 )
 importFrom(parallel,
+  clusterEvalQ,
   clusterExport,
+  clusterMap,
   makeCluster,
   parLapply,
   stopCluster
 )
 importFrom(pbapply,
+  pbMap,
   pblapply,
   pbsapply
 )

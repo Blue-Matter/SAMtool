@@ -87,6 +87,7 @@ setMethod("plot", signature(x = "Assessment", y = "retro"),
 #' @param object An object of class [retro-class].
 #' @param x An object of class [retro-class].
 #' @param color An optional character vector of colors for plotting.
+#' @param ... Miscellaneous arguments to base graphics
 #' @author Q. Huynh
 #' @aliases plot.retro plot,retro,missing-method
 #' @return A series of plots showing retrospective patterns in fishing mortality, spawning biomass, recruitment, etc.
@@ -100,7 +101,7 @@ setMethod("plot", signature(x = "Assessment", y = "retro"),
 #' }
 #' @exportMethod plot
 setMethod("plot", signature(x = "retro", y = "missing"),
-          function(x, color = NULL) {
+          function(x, color = NULL, ...) {
             retro <- x
             if (is.null(color) || length(color) != dim(retro@TS)[1]) color <- rich.colors(dim(retro@TS)[1])
             Year <- as.numeric(dimnames(retro@TS)$Year)
@@ -112,7 +113,7 @@ setMethod("plot", signature(x = "retro", y = "missing"),
               ylim <- c(0, 1.1 * max(matrix_to_plot, na.rm = TRUE))
               ylab <- attr(retro, "TS_lab")[i]
 
-              plot(NULL, NULL, xlim = xlim, ylim = ylim, xlab = "Year", ylab = ylab)
+              plot(NULL, NULL, xlim = xlim, ylim = ylim, xlab = "Year", ylab = ylab, ...)
               abline(h = 0, col = "grey")
               if (grepl("MSY", as.character(ylab))) abline(h = 1, lty = 3)
 
@@ -132,4 +133,6 @@ setMethod("summary", signature(object = "retro"), function(object, na.rm = FALSE
   calculate_Mohn_rho(object@TS, ts_lab = attr(object, "TS_lab"), na.rm = na.rm)
 })
 
+#' @rdname plot.retro
+#' @export
 setMethod("show", signature(object = "retro"), function(object) print(summary(object)))

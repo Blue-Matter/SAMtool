@@ -22,7 +22,7 @@
 #' @param Imp Optional implementation model for the returned operating model. See [MSEtool::OM()].
 #' @param Name Name of the returned operating model.
 #' @param Seed Random seed for populating the stock objects.
-#' @inheritParams RCM
+#' @inheritParams RCM-legacy
 #' @param C_eq Optional vector of length `nfleet`, the equilibrium catch of each fleet before the first historical
 #' year. With `condition = "catch"`, an equilibrium F is estimated for each fleet so that the first historical year
 #' starts from a fished equilibrium instead of the unfished state. See slot `C_eq` in [RCMdata-class].

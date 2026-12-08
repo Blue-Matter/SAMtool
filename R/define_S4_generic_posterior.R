@@ -145,19 +145,19 @@ RCMstan <- function(RCModel, stanfit, sim, cores = 1, silent = FALSE) {
     .cl <- parallel::makeCluster(as.integer(cores))
     on.exit(parallel::stopCluster(.cl))
   }   
-  res <- pblapply(1:nsim, RCM_report_samps, samps = samps[, -ncol(samps)], obj = obj, conv = TRUE, 
-                  cl = if (cores > 1) .cl else NULL)
+  res <- pblapply(
+    seq_len(nsim), .GenerateRCMReportSamples, samps = samps[, -ncol(samps)], obj = obj, conv = TRUE, 
+    cl = if (cores > 1) .cl else NULL
+  )
   
   .MsgAlert("Updating operating model with MCMC samples...", type = "info", silent = silent)
-  newOM <- RCM_update_OM(
+  newOM <- RCMUpdateLegacyOM(
     OM = OM, 
     report = res, 
     StockPars = list(Perr_y = matrix(1, nsim, OM@maxage + OM@nyears + OM@proyears)), 
-    obj_data = obj$env$data, 
-    maxage = OM@maxage, 
-    nyears = OM@nyears, 
+    obj_data = obj$env$data,
     proyears = OM@proyears, 
-    prior = list(use_prior = obj$env$data$use_prior), 
+    nsim = length(res),
     silent = silent
   )
   

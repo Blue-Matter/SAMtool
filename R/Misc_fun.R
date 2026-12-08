@@ -163,7 +163,7 @@ tiny_comp <- function(x) {
   return(x_out)
 }
 
-find_na <- function(x, na = 0) {
+.RCMdata_find_na_comp <- function(x, na = 0) {
   all_na <- all(is.na(x))
   if (!all_na) {
     x_out <- x

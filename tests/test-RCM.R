@@ -107,7 +107,7 @@ lapply2_fn <- function(x, i = 1, data_master, Hist) {
   do_check <- check_RCMdata(RCMdata, OM, condition)
   
   out <- SAMtool:::RCM_est(x = 1, RCMdata = do_check$RCMdata, selectivity = selectivity,
-                           s_selectivity = s_selectivity, LWT = SAMtool:::make_LWT(list(), 1, 1),
+                           s_selectivity = s_selectivity, LWT = SAMtool:::.CheckLWT(list(), 1, 1),
                            comp_like = "multinomial", prior = SAMtool:::make_prior(list(), 1), 
                            StockPars = do_check$StockPars, FleetPars = do_check$FleetPars,
                            ObsPars = do_check$ObsPars)

@@ -5,16 +5,21 @@
 \alias{plot,retro,missing-method}
 \alias{summary,retro-method}
 \alias{summary.retro}
+\alias{show,retro-method}
 \title{Methods for retro object}
 \usage{
-\S4method{plot}{retro,missing}(x, color = NULL)
+\S4method{plot}{retro,missing}(x, color = NULL, ...)
 
 \S4method{summary}{retro}(object, na.rm = FALSE)
+
+\S4method{show}{retro}(object)
 }
 \arguments{
 \item{x}{An object of class \link[=retro-class]{retro}.}
 
 \item{color}{An optional character vector of colors for plotting.}
+
+\item{...}{Miscellaneous arguments to base graphics}
 
 \item{object}{An object of class \link[=retro-class]{retro}.}
 

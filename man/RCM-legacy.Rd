@@ -2,12 +2,13 @@
 % Please edit documentation in R/RCM_data.R, R/define_S4_generic_RCM.R
 \name{check_RCMdata}
 \alias{check_RCMdata}
+\alias{RCM-legacy}
 \alias{RCM}
 \alias{RCM,OM,list-method}
 \alias{RCM,OM,Data-method}
 \alias{RCM,OM,RCMdata-method}
 \alias{RCM,list,RCMdata-method}
-\title{Rapid Conditioning Model (RCM)}
+\title{\strong{Legacy operating model and inputs} for Rapid Conditioning Model (RCM)}
 \usage{
 check_RCMdata(RCMdata, OM, condition = "catch", silent = FALSE)
 

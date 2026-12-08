@@ -116,7 +116,7 @@ match_R_years <- function(RR) {
 #' @importFrom rmarkdown render
 report <- function(Assessment, retro = NULL, filename = paste0("report_", Assessment@Model), dir = tempdir(), open_file = TRUE, quiet = TRUE,
                    render_args = list(), ...) {
-  name <- ifelse(nchar(Assessment@Name) > 0, Assessment@Name, substitute(Assessment))
+  name <- ifelse(nzchar(Assessment@Name), Assessment@Name, substitute(Assessment))
 
   # Generate markdown report
   filename_html <- paste0(filename, ".html")

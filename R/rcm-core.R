@@ -140,13 +140,15 @@
     start$vul_par <- .FleetSelStart(fl_for_convert, nSim)$vul_par
   }
 
-  fit <- RCM_int(OM = OM_fit, RCMdata = RCMdata, condition = condition,
-                 selectivity = selectivity, s_selectivity = s_selectivity,
-                 LWT = LWT, comp_like = comp_like, prior = prior,
-                 max_F = max_F, cores = cores, integrate = integrate,
-                 mean_fit = mean_fit, drop_nonconv = drop_nonconv,
-                 drop_highF = drop_highF, control = control,
-                 start = start, map = map, silent = silent, ...)
+  fit <- .RCMInternalLegacy(
+    OM = OM_fit, RCMdata = RCMdata, condition = condition,
+    selectivity = selectivity, s_selectivity = s_selectivity,
+    LWT = LWT, comp_like = comp_like, prior = prior,
+    max_F = max_F, cores = cores, integrate = integrate,
+    mean_fit = mean_fit, drop_nonconv = drop_nonconv,
+    drop_highF = drop_highF, control = control,
+    start = start, map = map, silent = silent, ...
+  )
 
   if (nrow(fit@SSB) != nSim) {
     cli::cli_abort(c("{.val {name}} kept {nrow(fit@SSB)} of {nSim} simulations.",

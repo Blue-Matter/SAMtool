@@ -78,17 +78,16 @@ Type sum_EPR(vector<Type> NPR, matrix<Type> fec, int n_age, int y) {
 
 
 template<class Type>
-array<Type> calc_vul(matrix<Type> vul_par, vector<int> vul_type, vector<Type> lbinmid, int n_y, int n_age,
+array<Type> calc_vul(matrix<Type> vul_par, vector<int> vul_type, int nlbin, vector<Type> lbinmid, int n_y, int n_age, 
+                     int min_age, int max_age,
                      vector<matrix<Type> > PLA, vector<Type> &LFS, vector<Type> &L5,
                      vector<Type> &Vmaxlen, Type Linf, int nfleet, matrix<int> sel_block, int nsel_block, 
                      matrix<Type> &vul_len, Type &prior, matrix<int> est_vul) {
   
-  int nlbin = lbinmid.size();
   array<Type> vul(n_y, n_age, nfleet); // Corresponding age based selectivity
   vul.setZero();
   vector<Type> sls(nsel_block);
   vector<Type> srs(nsel_block);
-  Type maxage = Type(n_age) - 1;
   
   for(int b=0;b<nsel_block;b++) { // Parameters for sel_block - don't do anything for age-specific index
     if(vul_type(b) == -2) { // Free parameters - adding priors only
@@ -112,7 +111,7 @@ array<Type> calc_vul(matrix<Type> vul_par, vector<int> vul_type, vector<Type> lb
       if(vul_type(b) == 0 || vul_type(b) == - 1) {
         LFS(b) = ilogit_x * Linf;
       } else {
-        LFS(b) = ilogit_x * maxage;
+        LFS(b) = ilogit_x * Type(max_age);
       }
       L5(b) = LFS(b) - exp(vul_par(1,b));
       sls(b) = (LFS(b) - L5(b))/pow(-log2(0.05), 0.5);
@@ -125,7 +124,7 @@ array<Type> calc_vul(matrix<Type> vul_par, vector<int> vul_type, vector<Type> lb
         if(vul_type(b) == 0) {
           srs(b) = (Linf - LFS(b))/pow(-log2(Vmaxlen(b)), 0.5);
         } else {
-          srs(b) = (maxage - LFS(b))/pow(-log2(Vmaxlen(b)), 0.5);
+          srs(b) = (Type(max_age) - LFS(b))/pow(-log2(Vmaxlen(b)), 0.5);
         }
         if(est_vul(2,b)) {
           Type jac = Vmaxlen(b) - Vmaxlen(b) * Vmaxlen(b);
@@ -164,7 +163,7 @@ array<Type> calc_vul(matrix<Type> vul_par, vector<int> vul_type, vector<Type> lb
         vector<Type> vul_age(n_age); // Ensure max(vul) = 1
         
         for(int a=0;a<n_age;a++) { // Calculate age-based sel
-          Type aa = Type(a);
+          Type aa = Type(a + min_age); // Actual age, for consistency with LFS = invlogit(.) * max_age
           Type lo = pow(2, -((aa - LFS(b))/sls(b) * (aa - LFS(b))/sls(b)));
           Type hi;
           if(vul_type(b) == -6) {
@@ -188,18 +187,17 @@ array<Type> calc_vul(matrix<Type> vul_par, vector<int> vul_type, vector<Type> lb
 }
 
 template<class Type>
-array<Type> calc_ivul(matrix<Type> vul_par, vector<int> vul_type, vector<Type> lbinmid, int n_y, int n_age,
+array<Type> calc_ivul(matrix<Type> vul_par, vector<int> vul_type, int nlbin, vector<Type> lbinmid, int n_y, int n_age,
+                      int min_age, int max_age,
                       vector<matrix<Type> > PLA, vector<Type> &LFS, vector<Type> &L5,
                       vector<Type> &Vmaxlen, Type Linf, matrix<Type> mat, array<Type> fleet_var, 
                       matrix<Type> &vul_len, Type &prior, matrix<int> est_vul) {
   
-  int nlbin = lbinmid.size();
   array<Type> vul(n_y, n_age, vul_type.size()); // Corresponding age based selectivity
   vul.setZero();
   
   vector<Type> sls(vul_type.size());
   vector<Type> srs(vul_type.size());
-  Type maxage = Type(n_age) - 1;
 
   for(int ff=0;ff<vul_type.size();ff++) {
 
@@ -231,7 +229,7 @@ array<Type> calc_ivul(matrix<Type> vul_par, vector<int> vul_type, vector<Type> l
       if (vul_type(ff) == 0 || vul_type(ff) == -1) {
         LFS(ff) = ilogit_x * Linf;
       } else {
-        LFS(ff) = ilogit_x * maxage;
+        LFS(ff) = ilogit_x * Type(max_age);
       }
       L5(ff) = LFS(ff) - exp(vul_par(1,ff));
       sls(ff) = (LFS(ff) - L5(ff))/pow(-log2(0.05), 0.5);
@@ -244,7 +242,7 @@ array<Type> calc_ivul(matrix<Type> vul_par, vector<int> vul_type, vector<Type> l
         if(vul_type(ff) == 0) {
           srs(ff) = (Linf - LFS(ff))/pow(-log2(Vmaxlen(ff)), 0.5);
         } else {
-          srs(ff) = (maxage - LFS(ff))/pow(-log2(Vmaxlen(ff)), 0.5);
+          srs(ff) = (Type(max_age) - LFS(ff))/pow(-log2(Vmaxlen(ff)), 0.5);
         }
         
         if(est_vul(2,ff)) {
@@ -276,7 +274,7 @@ array<Type> calc_ivul(matrix<Type> vul_par, vector<int> vul_type, vector<Type> l
         vector<Type> vul_age(n_age);
         
         for(int a=0;a<n_age;a++) {
-          Type aa = Type(a);
+          Type aa = Type(a + min_age); // Actual age, for consistency with LFS = invlogit(.) * max_age
           Type lo = pow(2, -((aa - LFS(ff))/sls(ff) * (aa - LFS(ff))/sls(ff)));
           Type hi;
           if(vul_type(ff) == -6) {

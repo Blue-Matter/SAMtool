@@ -70,7 +70,7 @@ plot_RCM_SPR(x, type = "dyn", Year = Year, scenario = scenario)
 
 ```{r, results="asis"}
 nll_list <- Map(
-  RCM_get_likelihoods, x = x@report, LWT = lapply(dots, function(x) x@data@Misc$LWT),
+  RCM_get_likelihoods, x = x@report, LWT = lapply(dots, function(x) x@config$RCMcontrol@LWT),
   MoreArgs = list(f_name = f_name, s_name = s_name)
 ) %>%
   structure(names = scenario$names)

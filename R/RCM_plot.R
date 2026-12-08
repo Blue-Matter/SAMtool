@@ -79,14 +79,16 @@ plot_RCM_fsel_block <- function(x, f = 1, name = paste("Fleet", f),
   type <- match.arg(type)
   
   RCMdata <- x@data
-  bl <- unique(RCMdata@sel_block[, f])
+  RCMcontrol <- x@config$RCMcontrol
+  sel_block <- x@config$RCMcontrol@sel_block
+  bl <- unique(sel_block[, f])
   vul_bb <- lapply(seq_along(bl), function(bb) {
     if (type == "length") {
       sapply(x@report, function(i) {
         if (!is.null(i$vul_len)) i$vul_len[, bl[bb]] else NA
       })
     } else {
-      yvec <- RCMdata@sel_block[, f] == bl[bb]
+      yvec <- sel_block[, f] == bl[bb]
       y <- which(yvec)[1]
       sapply(x@report, function(i) {
         i$vul[y, , f]
@@ -97,10 +99,12 @@ plot_RCM_fsel_block <- function(x, f = 1, name = paste("Fleet", f),
   if (any(test)) {
     
     bl_col <- if (length(bl) == 1) 1 else gplots::rich.colors(length(bl))
-    if (missing(Year)) Year <- seq_len(nrow(RCMdata@sel_block))
-    
+    if (missing(Year)) {
+      RCMcontrol <- x@config$RCMcontrol
+      Year <- seq(RCMcontrol@CurrentYr - RCMcontrol@nyears + 1, RCMcontrol@CurrentYr)
+    }
     if (type == "length") {
-      xvar <- RCMdata@Misc$lbinmid
+      xvar <- x@config$RCMcontrol@lbinmid
       xlab <- "Length"
     } else {
       if (missing(Age)) Age <- seq(0, x@OM@maxage)
@@ -116,7 +120,7 @@ plot_RCM_fsel_block <- function(x, f = 1, name = paste("Fleet", f),
     }
     if (length(bl) > 1) {
       Year_legend <- sapply(bl, function(bb) {
-        Year[RCMdata@sel_block[, f] == bb] %>% range() %>% paste(collapse = "-")
+        Year[sel_block[, f] == bb] %>% range() %>% paste(collapse = "-")
       })
       legend("topright", Year_legend, col = bl_col, lwd = 1, bty = "n")
     }
@@ -129,7 +133,7 @@ plot_RCM_fsel_terminal <- function(x, f = 1, name = paste("Fleet", f), type = c(
   
   RCMdata <- x@data
   if (type == "length") {
-    bl <- RCMdata@sel_block[, f]
+    bl <- x@config@RCMdata@sel_block[, f]
     b <- bl[length(bl)]
     vul <- sapply(x@report, function(i) if (!is.null(i$vul_len)) i$vul_len[, b] else NA)
   } else {
@@ -141,7 +145,7 @@ plot_RCM_fsel_terminal <- function(x, f = 1, name = paste("Fleet", f), type = c(
   test <- all(!is.na(vul)) && sum(vul)
   if (test) {
     if (type == "length") {
-      xvar <- RCMdata@Misc$lbinmid
+      xvar <- x@config$RCMcontrol@lbinmid
       xlab <- "Length"
     } else {
       if (missing(Age)) Age <- seq(0, x@OM@maxage)
@@ -157,6 +161,10 @@ plot_RCM_fsel_terminal <- function(x, f = 1, name = paste("Fleet", f), type = c(
       legend("topright", legend = scenario$names, col = scenario$col_legend, lty = scenario$lty, lwd = 1, bty = "n")
     }
   }
+  if (length(scenario$names) > 1) {
+    legend("topleft", legend = scenario$names, col = scenario$col_legend, lty = scenario$lty, lwd = 1, bty = "n")
+  }
+  
   invisible()
 }
 
@@ -170,7 +178,10 @@ make_scenario <- function(scenario = list()) {
 
 plot_RCM_F <- function(x, f, name = paste("Fleet", f), Year, scenario = make_scenario()) {
   FM <- sapply(x@report, function(i) i$F[, f])
-  if (missing(Year)) Year <- seq_len(nrow(FM))
+  if (missing(Year)) {
+    RCMcontrol <- x@config$RCMcontrol
+    Year <- seq(RCMcontrol@CurrentYr - RCMcontrol@nyears + 1, RCMcontrol@CurrentYr)
+  }
   matplot(
     Year, FM, type = "l", col = scenario$col, lty = scenario$lty, ylim = c(0, 1.1) * range(FM, na.rm = TRUE), 
     xlab = "Year", ylab = paste("Fishing Mortality of", name), zero_line = TRUE
@@ -183,7 +194,11 @@ plot_RCM_F <- function(x, f, name = paste("Fleet", f), Year, scenario = make_sce
 plot_RCM_Catch <- function(x, f = 1, name = paste("Fleet", f), Year, scenario = make_scenario(list(col = 2))) {
   RCMdata <- x@data
   Cpred <- sapply(x@report, function(i) i$Cpred[, f])
-  if (missing(Year)) Year <- seq_len(nrow(Cpred))
+  
+  if (missing(Year)) {
+    RCMcontrol <- x@config$RCMcontrol
+    Year <- seq(RCMcontrol@CurrentYr - RCMcontrol@nyears + 1, RCMcontrol@CurrentYr)
+  }
   if (any(RCMdata@Chist > 0, na.rm = TRUE)) {
     Chist <- RCMdata@Chist[, f]
     ylim <- c(0.9, 1.1) * range(Cpred, Chist, na.rm = TRUE)
@@ -215,7 +230,11 @@ plot_RCM_MA <- function(x, f = 1, s, name = paste("Fleet", f), Year, Age, scenar
   }
   
   if (sum(MApred, na.rm = TRUE)) {
-    if (missing(Year)) Year <- seq_len(nrow(MApred))
+    
+    if (missing(Year)) {
+      RCMcontrol <- x@config$RCMcontrol
+      Year <- seq(RCMcontrol@CurrentYr - RCMcontrol@nyears + 1, RCMcontrol@CurrentYr)
+    }
     matplot(
       Year, MApred, type = "l", col = scenario$col, lty = scenario$lty, 
       xlab = "Year", ylab = "Mean age", ylim = c(0.9, 1.1) * range(MApred, MAobs, na.rm = TRUE)
@@ -238,22 +257,28 @@ plot_RCM_ML <- function(x, f = 1, s, name = paste("Fleet", f), Year, scenario = 
       MLobs <- RCMdata@MS[, f]
       MLpred <- sapply(x@report, function(i) i$MLpred[, f])
     } else if (any(RCMdata@CAL[, , f] > 0, na.rm = TRUE)) {
-      MLobs <- (RCMdata@CAL[, , f] %*% RCMdata@Misc$lbinmid)/rowSums(RCMdata@CAL[, , f], na.rm = TRUE)
-      MLpred <- sapply(x@report, function(i) (i$CALpred[, , f] %*% RCMdata@Misc$lbinmid)/rowSums(i$CALpred[, , f], na.rm = TRUE))
+      lbinmid <- x@config$RCMcontrol@lbinmid
+      MLobs <- (RCMdata@CAL[, , f] %*% lbinmid)/rowSums(RCMdata@CAL[, , f], na.rm = TRUE)
+      MLpred <- sapply(x@report, function(i) (i$CALpred[, , f] %*% lbinmid)/rowSums(i$CALpred[, , f], na.rm = TRUE))
     } else {
       MLobs <- MLpred <- NA
     }
   } else {
+    lbinmid <- x@config$RCMcontrol@lbinmid
     MLpred <- sapply(x@report, function(i) if (!is.null(i$IALpred)) {
-      i$IALpred[, , s] %*% RCMdata@Misc$lbinmid/rowSums(i$IAApred[, , s])
+      i$IALpred[, , s] %*% lbinmid/rowSums(i$IAApred[, , s])
     } else {
       NA
     })
-    MLobs <- (RCMdata@IAL[, , s] %*% RCMdata@Misc$lbinmid)/rowSums(RCMdata@IAL[, , s], na.rm = TRUE)
+    MLobs <- (RCMdata@IAL[, , s] %*% lbinmid)/rowSums(RCMdata@IAL[, , s], na.rm = TRUE)
   }
   
   if (!all(is.na(MLpred))) {
-    if (missing(Year)) Year <- seq_len(nrow(MLpred))
+    
+    if (missing(Year)) {
+      RCMcontrol <- x@config$RCMcontrol
+      Year <- seq(RCMcontrol@CurrentYr - RCMcontrol@nyears + 1, RCMcontrol@CurrentYr)
+    }
     matplot(
       Year, MLpred, type = "l", col = scenario$col, lty = scenario$lty, 
       xlab = "Year", ylab = "Mean length", ylim = c(0.9, 1.1) * range(MLpred, MLobs, na.rm = TRUE)
@@ -273,7 +298,10 @@ plot_RCM_MW <- function(x, f = 1, name = paste("Fleet", f), Year, scenario = mak
   } else MWobs <- NA
   if (!all(is.na(MWobs))) {
     MWpred <- sapply(x@report, function(i) i$MWpred[, f])
-    if (missing(Year)) Year <- seq_len(nrow(MWpred))
+    if (missing(Year)) {
+      RCMcontrol <- x@config$RCMcontrol
+      Year <- seq(RCMcontrol@CurrentYr - RCMcontrol@nyears + 1, RCMcontrol@CurrentYr)
+    }
     matplot(
       Year, MWpred, type = "l", col = scenario$col, lty = scenario$lty, 
       xlab = "Year", ylab = "Mean weight", ylim = c(0.9, 1.1) * range(MWpred, MWobs, na.rm = TRUE)
@@ -290,7 +318,10 @@ plot_RCM_MW <- function(x, f = 1, name = paste("Fleet", f), Year, scenario = mak
 plot_RCM_agecomp <- function(x, f = 1, s, Year, Age, scenario = make_scenario()) {
   if (missing(f) && missing(s)) cli::cli_abort("Need fleet (f) or survey (s) index")
   RCMdata <- x@data
-  if (missing(Year)) Year <- seq_len(dim(x@CAA)[2])
+  if (missing(Year)) {
+    RCMcontrol <- x@config$RCMcontrol
+    Year <- seq(RCMcontrol@CurrentYr - RCMcontrol@nyears + 1, RCMcontrol@CurrentYr)
+  }
   if (missing(Age)) Age <- seq_len(dim(x@CAA)[3]) - 1
   if (missing(s)) {
     if (any(RCMdata@CAA[, , f] > 0, na.rm = TRUE)) {
@@ -311,20 +342,26 @@ plot_RCM_lencomp <- function(x, f = 1, s, Year, scenario = make_scenario()) {
   RCMdata <- x@data
   if (missing(s)) {
     if (any(RCMdata@CAL[, , f] > 0, na.rm = TRUE)) {
-      if (missing(Year)) Year <- seq_len(dim(x@CAL)[2])
+      if (missing(Year)) {
+        RCMcontrol <- x@config$RCMcontrol
+        Year <- seq(RCMcontrol@CurrentYr - RCMcontrol@nyears + 1, RCMcontrol@CurrentYr)
+      }
       plot_composition_RCM(
         Year, x@CAL[, , , f], x@RCMdata@CAL[, , f], 
-        N = round(RCMdata@CAL_ESS[, f], 1), CAL_bins = RCMdata@Misc$lbinmid, dat_color = 1
+        N = round(RCMdata@CAL_ESS[, f], 1), CAL_bins = x@config$RCMcontrol@lbinmid, dat_color = 1
       )
     }
   } else if (length(RCMdata@IAL) && any(RCMdata@IAL[, , s] > 0, na.rm = TRUE)) {
     pred_IAL <- sapply(x@report, function(i) i$IAL[, , s], simplify = "array") %>% 
       aperm(c(3, 1, 2))
-    if (missing(Year)) Year <- seq_len(dim(RCMdata@IAL)[1])
+    if (missing(Year)) {
+      RCMcontrol <- x@config$RCMcontrol
+      Year <- seq(RCMcontrol@CurrentYr - RCMcontrol@nyears + 1, RCMcontrol@CurrentYr)
+    }
     plot_composition_RCM(
       Year, pred_IAL, RCMdata@IAL[, , s], 
       N = round(RCMdata@IAL_ESS[, s], 1), 
-      CAL_bins = RCMdata@Misc$lbinmid, dat_color = 1
+      CAL_bins = x@config$RCMcontrol@lbinmid, dat_color = 1
     )
   }
   invisible()
@@ -342,7 +379,7 @@ plot_RCM_isel <- function(x, s = 1, name = paste("Index", s), type = c("length",
   if (all(!is.na(ivul)) && sum(ivul, na.rm = TRUE)) {
     RCMdata <- x@data
     if (type == "length") {
-      xvar <- RCMdata@Misc$lbinmid
+      xvar <- x@config$RCMcontrol@lbinmid
       xlab <- "Length"
     } else {
       if (missing(Age)) Age <- seq(0, x@OM@maxage)
@@ -372,7 +409,10 @@ plot_RCM_index <- function(x, s = 1, name = paste("Index", s), type = c("fit", "
     Ipred <- sapply(x@report, function(i) i$Ipred[, s])
   }
   if (sum(Ipred, Iobs, na.rm = TRUE)) {
-    if (missing(Year)) Year <- seq_len(length(Iobs))
+    if (missing(Year)) {
+      RCMcontrol <- x@config$RCMcontrol
+      Year <- seq(RCMcontrol@CurrentYr - RCMcontrol@nyears + 1, RCMcontrol@CurrentYr)
+    }
     if (zoom) {
       ind <- seq(min(which(!is.na(Iobs))), max(which(!is.na(Iobs))))
     } else {
@@ -438,7 +478,12 @@ plot_RCM_initD <- function(x) {
 plot_RCM_R <- function(x, Year, dev = FALSE, scenario = make_scenario()) {
   yvar <- sapply(x@report, getElement, ifelse(dev, "log_rec_dev", "R"))
   if (missing(Year)) {
-    xvar <- seq_len(nrow(yvar)) 
+    RCMcontrol <- x@config$RCMcontrol
+    if (dev) {
+      Year <- seq(RCMcontrol@CurrentYr - RCMcontrol@nyears + 1, RCMcontrol@CurrentYr)
+    } else {
+      Year <- seq(RCMcontrol@CurrentYr - RCMcontrol@nyears + 1, RCMcontrol@CurrentYr+1)
+    }
   } else if (dev) {
     xvar <- Year
   } else {
@@ -472,7 +517,13 @@ plot_RCM_SSB <- function(x, Year, type = c("SSB", "depletion", "dynamic_SSB0"), 
     yvar <- sapply(x@report, getElement, "dynamic_SSB0")
     ylab <- expression(Dynamic~~SSB[0])
   }
-  if (missing(Year)) Yearplusone <- seq_len(nrow(yvar)) else Yearplusone <- c(Year, max(Year) + 1)
+  
+  if (missing(Year)) {
+    RCMcontrol <- x@config$RCMcontrol
+    Yearplusone <- seq(RCMcontrol@CurrentYr - RCMcontrol@nyears + 1, RCMcontrol@CurrentYr+1)
+  } else {
+    Yearplusone <- c(Year, max(Year) + 1)
+  }
   matplot(
     Yearplusone, yvar, ylim = c(0, 1.1) * max(yvar, na.rm = TRUE), 
     type = "l", col = scenario$col, lty = scenario$lty, xlab = "Year", ylab = ylab, zero_line = TRUE
@@ -486,7 +537,10 @@ plot_RCM_SSB <- function(x, Year, type = c("SSB", "depletion", "dynamic_SSB0"), 
 plot_RCM_SPR <- function(x, type = c("eq", "dyn"), Year, scenario = make_scenario()) {
   type <- match.arg(type)
   yvar <- sapply(x@report, getElement, ifelse(type == "eq", "SPR_eq", "SPR_dyn"))
-  if (missing(Year)) Year <- seq_len(nrow(yvar))
+  if (missing(Year)) {
+    RCMcontrol <- x@config$RCMcontrol
+    Year <- seq(RCMcontrol@CurrentYr - RCMcontrol@nyears + 1, RCMcontrol@CurrentYr)
+  }
   matplot(
     Year, yvar, type = "l", col = scenario$col, lty = scenario$lty, ylim = c(0, 1), 
     xlab = "Year", ylab = ifelse(type == "eq", "Equilibrium SPR", "Dynamic SPR"), zero_line = TRUE
@@ -501,7 +555,10 @@ plot_RCM_Catchsummary <- function(x, Year, f_name) {
   Chist <- x@data@Chist
   nf <- ncol(Chist)
   if (sum(Chist)) {
-    if (missing(Year)) Year <- seq_len(nrow(Chist))
+    if (missing(Year)) {
+      RCMcontrol <- x@config$RCMcontrol
+      Year <- seq(RCMcontrol@CurrentYr - RCMcontrol@nyears + 1, RCMcontrol@CurrentYr)
+    }
     if (missing(f_name)) f_name <- paste("Fleet", seq_len(nf))
     matplot(
       Year, Chist, type = "l", lty = 1, col = if (nf == 1) 1 else gplots::rich.colors(nf), 
@@ -518,19 +575,22 @@ plot_RCM_individual_fsel_block <- function(x, f = 1, type = c("length", "age"),
   
   if (length(x@mean_fit)) {
     RCMdata <- x@data
-    b <- x@data@sel_block[, f]
+    b <- x@config$RCMcontrol@sel_block[, f]
     nb <- length(unique(b))
     
     if (nb > 1) {
       cols <- gplots::rich.colors(nb)
       
-      if (missing(Year)) Year <- seq_len(length(b))
+      if (missing(Year)) {
+        RCMcontrol <- x@config$RCMcontrol
+        Year <- seq(RCMcontrol@CurrentYr - RCMcontrol@nyears + 1, RCMcontrol@CurrentYr)
+      }
       Year_legend <- sapply(unique(b), function(bb) {
         Year[b == bb] %>% range() %>% paste(collapse = "-")
       })
       
       if (type == "length") {
-        Length <- RCMdata@Misc$lbinmid
+        Length <- x@config$RCMcontrol@lbinmid
         vul <- lapply(unique(b), function(bb) {
           if (!is.null(x@mean_fit$report$vul_len)) {
             x@mean_fit$report$vul_len[, bb]
@@ -566,7 +626,10 @@ plot_RCM_individual_index <- function(x, s = 1, s_name = paste("Index", s), resi
     ind <- !is.na(RCMdata@Index[, s])
     
     if (any(ind)) {
-      if (missing(Year)) Year <- seq_len(length(ind))
+      if (missing(Year)) {
+        RCMcontrol <- x@config$RCMcontrol
+        Year <- seq(RCMcontrol@CurrentYr - RCMcontrol@nyears + 1, RCMcontrol@CurrentYr)
+      }
       if (resid) {
         plot_residuals(Year[ind], log(RCMdata@Index[, s]/report1$Ipred[, s])[ind], label = paste(s_name, "residual"))
       } else {
@@ -600,7 +663,10 @@ plot_RCM_individual_agecomp <- function(x, f = 1, s, Year, Age,
     if (sum(obs)) {
       plot_type <- match.arg(plot_type)
       
-      if (missing(Year)) Year <- seq_len(length(N))
+      if (missing(Year)) {
+        RCMcontrol <- x@config$RCMcontrol
+        Year <- seq(RCMcontrol@CurrentYr - RCMcontrol@nyears + 1, RCMcontrol@CurrentYr)
+      }
       if (missing(Age)) Age <- seq_len(ncol(obs)) - 1
       plot_composition(Year, obs, pred, plot_type = plot_type, ages = Age, ind = rowSums(obs) > 0)
     }
@@ -627,8 +693,11 @@ plot_RCM_individual_lencomp <- function(x, f = 1, s, Year,
     if (sum(obs)) {
       plot_type <- match.arg(plot_type)
       
-      if (missing(Year)) Year <- seq_len(length(N))
-      len_bins <- RCMdata@Misc$lbinmid
+      if (missing(Year)) {
+        RCMcontrol <- x@config$RCMcontrol
+        Year <- seq(RCMcontrol@CurrentYr - RCMcontrol@nyears + 1, RCMcontrol@CurrentYr)
+      }
+      len_bins <- x@config$RCMcontrol@lbinmid
       plot_composition(Year, obs, pred, plot_type = plot_type, CAL_bins = len_bins, ind = rowSums(obs) > 0)
     }
   }
