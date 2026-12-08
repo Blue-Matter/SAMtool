@@ -400,6 +400,7 @@
 #' @param RCMinput [RCMinput-class] object with the biological parameters (natural mortality, growth, maturity, fecundity, and
 #' stock-recruit parameters) and the selectivity starting values
 #' @param RCMcontrol An [RCMcontrol-class] object with the model structure and fitting options
+#' @param silent Logical, whether to silence TMB messages to console
 #'
 #' @return A class [RCMfit-class] object containing the following slots:
 #' - `obj` TMB object returned by [TMB::MakeADFun()]
@@ -410,9 +411,18 @@
 #' @seealso [RCM] [RCMdata-class] [RCMinput-class] [RCMcontrol-class]
 #' @author Q. Huynh
 #' @export
-FitRCM <- function(RCMdata, RCMinput, RCMcontrol) {
+FitRCM <- function(RCMdata, RCMinput, RCMcontrol, silent = TRUE) {
+  if (is.null(attr(RCMcontrol, "checked"))) RCMcontrol <- .CheckRCMcontrol(RCMcontrol, silent = TRUE)
+  if (is.null(attr(RCMdata, "checked"))) {
+    RCMdata <- CheckRCMdata(
+      RCMdata, nyears = RCMcontrol@nyears, nage = RCMcontrol@nage, nfleet = RCMcontrol@nfleet,
+      condition = RCMcontrol@condition, nsurvey = RCMcontrol@nsurvey, nlbin = RCMcontrol@nlbin, silent = TRUE
+    )
+  }
+  if (is.null(attr(RCMinput, "checked"))) {
+    RCMinput <- .CheckRCMinput(RCMinput, nage = RCMcontrol@nage, nyears = RCMcontrol@nyears)
+  }
   
-  RCMinput <- .CheckRCMInput(RCMinput, nage = RCMcontrol@nage, nyears = RCMcontrol@nyears)
   ParametersTMB <- .MakeRCMParametersMap(RCMcontrol, RCMinput, RCMdata)
   DataTMB <- .MakeRCMDataTMB(
     RCMdata, RCMcontrol, RCMinput,
@@ -421,7 +431,7 @@ FitRCM <- function(RCMdata, RCMinput, RCMcontrol) {
   
   obj <- MakeADFun(
     data = DataTMB, parameters = ParametersTMB$params, map = ParametersTMB$map, random = RCMcontrol@random,
-    DLL = "SAMtool", silent = TRUE
+    DLL = "SAMtool", silent = silent
   )
   
   if (any(RCMcontrol@condition == "catch2")) {

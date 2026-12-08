@@ -711,6 +711,8 @@ CheckRCMdata <- function(RCMdata, nyears, nage, nfleet = 1, condition = rep("cat
   if (!length(RCMdata@age_error)) RCMdata@age_error <- diag(nage)
   if (any(dim(RCMdata@age_error) != nage)) cli::cli_abort("age_error should be a square matrix of {nage} rows and columns")
   
+  attr(RCMdata, "checked") <- TRUE
+  
   return(RCMdata)
 }
 
@@ -798,6 +800,7 @@ CheckRCMdata <- function(RCMdata, nyears, nage, nfleet = 1, condition = rep("cat
   RCMcontrol@LWT <- .CheckLWT(RCMcontrol@LWT, RCMcontrol@nfleet, RCMcontrol@nsurvey)
   
   # Dimensions of start and map are checked when the TMB parameter list is made (see .MakeRCMParametersMap)
+  if (!length(RCMcontrol@vul_transform)) RCMcontrol@vul_transform <- TRUE
   
   # Initial prior check
   if (!silent && length(RCMcontrol@prior)) {
@@ -820,6 +823,13 @@ CheckRCMdata <- function(RCMdata, nyears, nage, nfleet = 1, condition = rep("cat
   }
   
   if (!length(RCMcontrol@scale)) RCMcontrol@scale <- 1
+  
+  if (!length(RCMcontrol@n_itF)) RCMcontrol@n_itF <- 3L
+  
+  if (!length(RCMcontrol@pbc_rec_dev)) RCMcontrol@pbc_rec_dev <- rep(1, RCMcontrol@nyears)
+  if (!length(RCMcontrol@pbc_early_rec_dev)) RCMcontrol@pbc_early_rec_dev <- rep(1, RCMcontrol@nage -1)
+  
+  attr(RCMcontrol, "checked") <- TRUE
   
   return(RCMcontrol)
 }
@@ -985,7 +995,7 @@ RCMSelectivity <- data.frame(
   return(RCMinput)
 }
 
-.CheckRCMInput <- function(RCMinput, nage, nyears) {
+.CheckRCMinput <- function(RCMinput, nage, nyears) {
   
   numerics <- c("LFS", "L5", "Vmaxlen", "Linf", "h", "R0", "sigmaR", "AgeMaturity", "SpawnTimeFrac")
   sapply(numerics, function(i) {
@@ -996,6 +1006,8 @@ RCMSelectivity <- data.frame(
     if (nrow(slot(RCMinput, i)) != nyears) cli::cli_abort("Need {nyears} rows for RCMinput@{i}")
     if (ncol(slot(RCMinput, i)) != nage) cli::cli_abort("Need {nage} columns for RCMinput@{i}")
   })
+  
+  attr(RCMinput, "checked") <- TRUE
   
   return(RCMinput)
 }

@@ -59,6 +59,9 @@ RCM_assess <- function(x = 1, Data, AddInd = "B", SR = c("BH", "Ricker"),
   nyears <- length(yind)
   nfleet <- 1
   nsurvey <- length(AddInd)
+  maxage <- Data@MaxAge
+  minage <- 0L
+  nage <- maxage - minage + 1
   
   RCMdata <- new("RCMdata")
   RCMcontrol <- new(
@@ -66,17 +69,20 @@ RCM_assess <- function(x = 1, Data, AddInd = "B", SR = c("BH", "Ricker"),
     nyears = nyears,
     nfleet = nfleet,
     nsurvey = nsurvey,
-    minage = 0L,
-    maxage = Data@MaxAge,
-    nage = Data@MaxAge + 1,
+    minage = minage,
+    maxage = maxage,
+    nage = nage,
     plusgroup = TRUE,
     nlbin = 0, # Age based model only
     condition = "catch",
     selectivity = paste0(selectivity, "_age"),
     s_selectivity = ifelse(AddInd == "VB", 1, AddInd),
-    sel_block = matrix(1L, nyears, nfleet)
+    SR_type = switch(SR, "BH" = 1L, "Ricker" = 2L),
+    sel_block = matrix(1L, nyears, nfleet),
+    LWT = LWT,
+    prior = prior
   )
-  RCMinput <- new("RCMinput")
+  RCMcontrol <- .CheckRCMcontrol(RCMcontrol, silent = TRUE)
   
   RCMdata@Chist <- matrix(Data@Cat[x, yind], nyears, nfleet)
   RCMdata@C_sd <- sdconv(1, Data@CV_Cat[x, yind]) %>% matrix(nyears, nfleet)
@@ -100,7 +106,7 @@ RCM_assess <- function(x = 1, Data, AddInd = "B", SR = c("BH", "Ricker"),
   RCMdata@I_units <- vapply(Index, getElement, numeric(1), "I_units")
   
   # No index age/length comps
-  RCMdata@IAA <- array(NA_real_, c(nyears, n_age, nsurvey))
+  RCMdata@IAA <- array(NA_real_, c(nyears, nage, nsurvey))
   RCMdata@IAA_ESS <- RCMdata@IAL_ESS <- matrix(0, nyears, nsurvey)
   
   # Misc arguments that need to be filled in - no equilibrium catch right now
@@ -108,31 +114,24 @@ RCM_assess <- function(x = 1, Data, AddInd = "B", SR = c("BH", "Ricker"),
   RCMdata@C_eq_sd <- rep(0.01, nfleet)
   
   RCMdata@abs_I <- rep(0, nsurvey)
-  RCMdata@age_error <- diag(n_age)
+  RCMdata@age_error <- diag(nage)
   
   # Create StockPars_out from Data, OM, or custom list
   if (is.character(StockPars)) {
     if (StockPars == "Data") {
-      StockPars_out <- RCM_assess_StockPars(x, Data, list(), n_age, nyears, nsim, SR)
+      RCMinput <- RCM_assess_input(x, Data, StockPars = list(), RCMcontrol)
     } else if (StockPars == "OM") {
-      StockPars_out <- RCM_assess_StockPars(x, Data, Data@Misc$StockPars, n_age, nyears, nsim, SR)
+      RCMinput <- RCM_assess_input(x, Data, StockPars = Data@Misc$StockPars, RCMcontrol)
     } else {
-      cli::cli_abort("StockPars should be either \"Data\", \"OM\", or a list of parameters")
+      cli::cli_abort("{.arg StockPars} should be either \"Data\", \"OM\", or a list of parameters")
     }
+  } else if (is.list(StockPars)) {
+    StockPars_out <- RCM_assess_input(x, Data, StockPars = StockPars, RCMcontrol)
   } else {
-    StockPars_out <- RCM_assess_StockPars(x, Data, StockPars, n_age, nyears, nsim, SR)
+    cli::cli_abort("{.arg StockPars} should be either \"Data\", \"OM\", or a list of parameters")
   }
   
   # Create FleetPars from Data
-  FleetPars <- list()
-  #FleetPars$LFS_y <- array(Data@LFS[x], dim=c(1, nyears+1))
-  #FleetPars$L5_y <- array(Data@LFC[x], dim=c(1, nyears+1))
-  FleetPars$LFS_y <- apply(RCMdata@CAA, 2, sum, na.rm = TRUE) %>% which.max() %>% pmax(1) %>% pmin(0.75 * n_age) %>%
-    array(c(1, nyears + 1))
-  FleetPars$L5_y <- FleetPars$LFS_y - 1
-  FleetPars$Vmaxlen_y <- ifelse(is.null(Data@Vmaxlen[x]), 0.5, Data@Vmaxlen[x]) %>% array(c(1, nyears+1))
-  
-  RCMdata@Misc$maxage <- Data@MaxAge
   RCMdata <- CheckRCMdata(
     RCMdata, nyears = nyears, nage = RCMcontrol@nage, nfleet = nfleet,
     condition = RCMcontrol@condition, nsurvey = nsurvey, nlbin = 0, silent = TRUE
@@ -212,96 +211,100 @@ RCM_assess <- function(x = 1, Data, AddInd = "B", SR = c("BH", "Ricker"),
 class(RCM_assess) <- "Assess"
 
 
-RCM_assess_StockPars <- function(x, Data, StockPars = list(), n_age, nyears, nsim, SR) {
-  out <- list()
-  Ages <- 1:n_age - 1
+RCM_assess_input <- function(x = 1, Data, StockPars = list(), RCMcontrol) {
+  RCMinput <- new("RCMinput")
+  Ages <- seq(RCMcontrol@minage, RCMcontrol@maxage)
+  nage <- RCMcontrol@nage
+  nyears <- RCMcontrol@nyears
   
   # Age-only model for now
   if (is.null(StockPars$Len_age)) {
-    Len_age <- Data@vbLinf[x]*(1-exp(-Data@vbK[x]*(Ages-Data@vbt0[x])))
-    out$Len_age <- local({
-      Len_age <- Data@vbLinf[x]*(1-exp(-Data@vbK[x]*(Ages-Data@vbt0[x])))
-      array(Len_age, dim = c(1, n_age, nyears+1))
-    })
+    RCMinput@LenAge <- matrix(
+      Data@vbLinf[x]*(1-exp(-Data@vbK[x]*(Ages-Data@vbt0[x]))),
+      nyears, nage, byrow = TRUE
+    )
   } else {
-    out$Len_age <- StockPars$Len_age[x, 1:n_age, 1:(nyears+1), drop = FALSE]
+    RCMinput@LenAge <- StockPars$Len_age[x, seq_len(nage), seq_len(nyears)] %>% t()
   }
   
   if (is.null(StockPars$Linf)) {
-    out$Linf <- Data@vbLinf[x]
+    RCMinput@Linf <- Data@vbLinf[x]
   } else {
-    out$Linf <- StockPars$Linf[x]
+    RCMinput@Linf <- StockPars$Linf[x]
   }
   
   if (is.null(StockPars$LatASD)) {
-    Len_age <- Data@vbLinf[x]*(1-exp(-Data@vbK[x]*(Ages-Data@vbt0[x])))
-    out$LatASD <- out$Len_age * Data@LenCV[x]
+    RCMinput@LatASD <- RCMinput@LenAge * Data@LenCV[x]
   } else {
-    out$LatASD <- StockPars$LatASD[x, 1:n_age, 1:(nyears+1), drop = FALSE]
+    RCMinput@LatASD <- StockPars$LatASD[x, seq_len(nage), seq_len(nyears)] %>% t()
   }
   
   if (is.null(StockPars$Wt_age)) {
-    out$Wt_age <- local({
-      Len_age <- Data@vbLinf[x]*(1-exp(-Data@vbK[x]*(Ages-Data@vbt0[x])))
-      array(Data@wla[x] * Len_age ^ Data@wlb[x], dim = c(1, n_age, nyears+1))
-    })
+    RCMinput@WtAge <- Data@wla[x] * RCMinput@LenAge ^ Data@wlb[x]
   } else {
-    out$Wt_age <- StockPars$Wt_age[x, 1:n_age, 1:(nyears+1), drop = FALSE]
+    RCMinput@WtAge <- StockPars$Wt_age[x, seq_len(nage), seq_len(nyears)] %>% t()
   }
   
   if (is.null(StockPars$ageMarray)) {
-    out$ageMarray <- min(0.5 * Data@MaxAge, iVB(Data@vbt0[x], Data@vbK[x], Data@vbLinf[x], Data@L50[x])) %>% matrix(1, 1)
+    RCMinput@AgeMaturity <- min(0.5 * Data@MaxAge, iVB(Data@vbt0[x], Data@vbK[x], Data@vbLinf[x], Data@L50[x]))
   } else {
-    out$ageMarray <- StockPars$ageMarray[x]
+    RCMinput@AgeMaturity <- StockPars$ageMarray[x, 1]
   }
-  if (!is.matrix(out$ageMarray)) out$ageMarray <- matrix(out$ageMarray, 1, 1)
   
   if (is.null(StockPars$Mat_age)) {
-    out$Mat_age <- local({
+    RCMinput@MatAge <- local({
       A50 <- min(0.5 * Data@MaxAge, iVB(Data@vbt0[x], Data@vbK[x], Data@vbLinf[x], Data@L50[x]))
-      A95 <- max(A50+0.5, iVB(Data@vbt0[x], Data@vbK[x], Data@vbLinf[x], Data@L95[x]))
+      A95 <- max(A50+0.1, iVB(Data@vbt0[x], Data@vbK[x], Data@vbLinf[x], Data@L95[x]))
       m <- c(0, 1/(1 + exp(-log(19) * (c(1:Data@MaxAge) - A50)/(A95 - A50)))) # Age-0 is immature
-      array(m, dim = c(1, n_age, nyears+1))
+      matrix(m, nyears, nage, byrow = TRUE)
     })
   } else {
-    out$Mat_age <- StockPars$Mat_age[x, 1:n_age, 1:(nyears+1), drop = FALSE]
-  }
-  
-  if (is.null(StockPars$SRrel)) {
-    out$SRrel <- ifelse(SR == "BH", 1, 2)
-  } else {
-    out$SRrel <- StockPars$SRrel[x]
+    RCMinput@MatAge <- StockPars$Mat_age[x, seq_len(nage), seq_len(nyears)] %>% t()
   }
   
   if (is.null(StockPars$procsd)) {
-    out$procsd <- Data@sigmaR[x]
+    RCMinput@sigmaR <- Data@sigmaR[x]
   } else {
-    out$procsd <- StockPars$procsd
+    RCMinput@sigmaR <- StockPars$procsd[x]
   }
   
   if (is.null(StockPars$R0)) {
-    out$R0 <- 2 * mean(Data@Cat[x, ])
+    RCMinput@R0 <- 2 * mean(Data@Cat[x, ], na.rm = TRUE)
   } else {
-    out$R0 <- StockPars$R0[x]
+    RCMinput@R0 <- StockPars$R0[x]
   }
   
   if (is.null(StockPars$hs)) {
-    out$hs <- Data@steep[x]
+    RCMinput@h <- Data@steep[x]
   } else {
-    out$hs <- StockPars$hs[x]
+    RCMinput@h <- StockPars$hs[x]
   }
   
   if (is.null(StockPars$M_ageArray)) {
-    out$M_ageArray <- array(Data@Mort[x], dim = c(1, n_age, nyears+1))
+    RCMinput@M <- matrix(Data@Mort[x], nyears, nage)
   } else {
-    out$M_ageArray <- StockPars$M_ageArray[x, 1:n_age, 1:(nyears+1), drop = FALSE]
+    RCMinput@M <- StockPars$M_ageArray[x, seq_len(nage), seq_len(nyears)] %>% t()
   }
   
-  # Fec_age
+  if (is.null(StockPars$Fec_age)) {
+    RCMinput@FecAge <- RCMinput@MatAge * RCMinput@WtAge
+  } else {
+    RCMinput@FecAge <- StockPars$Fec_age[x, seq_len(nage), seq_len(nyears)] %>% t()
+  }
   
-  check <- vapply(out, function(y) any(is.na(y)), logical(1))
-  if (any(check)) cli::cli_abort("Input parameters not found for RCM_assess: {.val {names(check)[check]}}")
-  return(out)
+  if (is.null(StockPars$spawn_time_frac)) {
+    RCMinput@SpawnTimeFrac <- 0
+  } else {
+    RCMinput@SpawnTimeFrac <- StockPars$spawn_time_frac[x]
+  }
+  
+  RCMinput@LFS <- colSums(Data@CAA[x, , ], na.rm = TRUE) %>% which.max() %>% pmax(1) %>% pmin(0.75 * nage)
+  RCMinput@L5 <- RCMinput@LFS - 1
+  RCMinput@Vmaxlen <- ifelse(is.null(Data@Vmaxlen[x]), 0.5, Data@Vmaxlen[x])
+  
+  RCMinput <- .CheckRCMinput(RCMinput, nage = RCMcontrol@nage, nyears = RCMcontrol@nyears)
+  
+  return(RCMinput)
 }
 
 

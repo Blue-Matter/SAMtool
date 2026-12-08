@@ -4,7 +4,7 @@
 \alias{FitRCM}
 \title{Individual fit with Rapid Conditioning Model}
 \usage{
-FitRCM(RCMdata, RCMinput, RCMcontrol)
+FitRCM(RCMdata, RCMinput, RCMcontrol, silent = TRUE)
 }
 \arguments{
 \item{RCMdata}{\link[=RCMdata-class]{RCMdata} object containing data for fitting}
@@ -13,6 +13,8 @@ FitRCM(RCMdata, RCMinput, RCMcontrol)
 stock-recruit parameters) and the selectivity starting values}
 
 \item{RCMcontrol}{An \link[=RCMcontrol-class]{RCMcontrol} object with the model structure and fitting options}
+
+\item{silent}{Logical, whether to silence TMB messages to console}
 }
 \value{
 A class \link[=RCMfit-class]{RCMfit} object containing the following slots:
