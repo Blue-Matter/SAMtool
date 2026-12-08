@@ -3,7 +3,9 @@
 \name{check_RCMdata}
 \alias{check_RCMdata}
 \alias{CheckRCMdata}
-\title{Check RCM data inputs}
+\alias{CheckRCMcontrol}
+\alias{CheckRCMinput}
+\title{Check RCM inputs}
 \usage{
 check_RCMdata(RCMdata, OM, condition = "catch", silent = FALSE)
 
@@ -17,6 +19,10 @@ CheckRCMdata(
   nlbin = 0,
   silent = FALSE
 )
+
+CheckRCMcontrol(RCMcontrol, silent = FALSE)
+
+CheckRCMinput(RCMinput, nage, nyears, nlbin = 0)
 }
 \arguments{
 \item{RCMdata}{An \link[=RCMdata-class]{RCMdata} object.}
@@ -36,14 +42,35 @@ See slot \code{condition} in \link[=RCMcontrol-class]{RCMcontrol}.}
 
 \item{nsurvey}{Integer, the number of indices of abundance.}
 
-\item{nlbin}{Integer, the number of length bins for the length compositions.}
+\item{nlbin}{Integer, the number of size bins in the model.}
+
+\item{RCMcontrol}{An \link[=RCMcontrol-class]{RCMcontrol} object}
+
+\item{CheckRCMinput}{An \link[=RCMinput-class]{RCMinput} object}
 }
 \value{
 An updated \link[=RCMdata-class]{RCMdata} object
+
+\itemize{
+\item \code{CheckRCMdata} returns an updated \link[=RCMdata-class]{RCMdata} object
+}
+
+\itemize{
+\item \code{CheckRCMcontrol} returns an updated \link[=RCMcontrol-class]{RCMcontrol} object
+}
+
+\itemize{
+\item \code{CheckRCMinput} returns an updated \link[=RCMinput-class]{RCMinput} object
+}
 }
 \description{
-Checks the dimensions and values of an \link[=RCMdata-class]{RCMdata} object against model dimensions, prior to fitting in \link{FitRCM}.
+Checks the dimensions and values of inputs prior to fitting in \link{FitRCM}.
+\itemize{
+\item \code{CheckRCMcontrol} checks whether model structure arguments in \link[=RCMcontrol-class]{RCMcontrol} are valid.
+\item \code{CheckRCMdata} checks an \link[=RCMdata-class]{RCMdata} object against model dimensions specified in \link[=RCMcontrol-class]{RCMcontrol}.
 The previous function \code{check_RCMdata()} is defunct.
+\item \code{CheckRCMinput} checks dimensions of biological parameters.
+}
 }
 \seealso{
 \link[=RCMdata-class]{RCMdata} \link{FitRCM} \link{RCM}

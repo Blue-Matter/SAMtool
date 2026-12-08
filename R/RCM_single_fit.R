@@ -106,9 +106,10 @@ RCMSingleFitLegacy <- function(StockPars, RCMdata, condition = "catch", selectiv
     } else {
       1
     },
-    n_itF = if (!is.null(dots$n_itF)) dots$n_itF else 3L
+    n_itF = if (!is.null(dots$n_itF)) dots$n_itF else 3L,
+    check = TRUE,
+    silent = silent
   )
-  RCMcontrol <- .CheckRCMcontrol(RCMcontrol, silent = silent)
   
   RCMdata <- CheckRCMdata(
     RCMdata, nyears = nyears, nage = nage, nfleet = nfleet, 
@@ -179,7 +180,8 @@ RCMSingleFitLegacy <- function(StockPars, RCMdata, condition = "catch", selectiv
     FecAge = t(StockPars$Fec_Age[, seq_len(nyears)]),
     LFS = 0.5 * StockPars$Linf,
     L5 = 0.25 * StockPars$Linf,
-    Vmaxlen = 0.5
+    Vmaxlen = 0.5,
+    check = TRUE
   )
   return(RCMinput)
 }

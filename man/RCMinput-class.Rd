@@ -11,8 +11,11 @@ Matrices are by \code{nyears} (rows) and \code{nage} (columns), found in the
 corresponding slots in \link[=RCMcontrol-class]{RCMcontrol}. Ages run from \code{minage} to \code{maxage}.
 }
 \details{
-Typically, these slots will be obtained from the operating model, unless the user fits the estimation
-model independently.
+\code{RCMinput} slots are updated in two different ways:
+\itemize{
+\item User-specified if calling \code{\link[=FitRCM]{FitRCM()}} directly
+\item Internally specified through function arguments when called by \code{\link[=RCM]{RCM()}} or \code{\link[=Condition]{Condition()}}
+}
 }
 \section{Slots}{
 
@@ -24,14 +27,8 @@ in which case this is the starting value. Not used for the Mesnil-Rochet SRR.}
 
 \item{\code{sigmaR}}{Numeric. Standard deviation of the log-recruitment deviations (fixed).}
 
-\item{\code{Linf}}{Numeric. Asymptotic length. Used as the upper bound for the length of full selectivity in the length-based
-selectivity functions.}
-
-\item{\code{AgeMaturity}}{Integer. Age of 50 percent maturity. Unfished spawning output per recruit for converting steepness and R0
-of the stock recruit relationship to alpha and beta, is averaged over the first \code{AgeMaturity + 1} years of the model.}
-
 \item{\code{SpawnTimeFrac}}{Numeric. Fraction of the year (0-1) when spawning occurs, used to calculate spawning output.
-Use 0 for spawning at the start of the year.}
+Use 0 for spawning at the start of the year. Default is \code{0}.}
 
 \item{\code{M}}{Numeric matrix, \code{nyears} rows and \code{nage} columns. Natural mortality at age. If \code{RCMcontrol@prior$M} is provided,
 a constant M is estimated instead and the last row is used for its starting value.}
@@ -50,12 +47,18 @@ e.g., \code{WtAge * MatAge}.}
 \item{\code{LatASD}}{Numeric matrix \verb{[nyears, nage]}. Standard deviation of length at age.
 Used with \code{LenAge} to convert between age and length.}
 
-\item{\code{LFS}}{Numeric. Starting value for the length of full selectivity, used for the length-based selectivity
-functions when \code{RCMcontrol@start$vul_par} or \code{RCMcontrol@start$ivul_par} is not provided.}
+\item{\code{AgeMaturity}}{Integer. Age of 50 percent maturity. Unfished spawning output per recruit for converting steepness and R0
+of the stock recruit relationship to alpha and beta, is averaged over the first \code{AgeMaturity + 1} years of the model. Default is \code{1}.}
 
-\item{\code{L5}}{Numeric. Starting value for the length of 5\% selectivity. Same use as \code{LFS}. Must be less than \code{LFS}.}
+\item{\code{Linf}}{Numeric. Asymptotic length. Used as the upper bound for the length of full selectivity in the length-based
+selectivity functions. Default is \code{max(RCMinput@LenAge)} if length bins are specified otherwise \code{1} (un-used).}
 
-\item{\code{Vmaxlen}}{Numeric. Starting value for selectivity at \code{Linf} (or \code{maxage}) for the dome selectivity functions (0-1).}
+\item{\code{LFS}}{\strong{Intended for legacy applications} Numeric. Starting value for the length of full selectivity, used for the length-based selectivity
+functions when \code{RCMcontrol@start$vul_par} or \code{RCMcontrol@start$ivul_par} is not provided. Default is \code{0.5 * RCMinput@Linf}.}
+
+\item{\code{L5}}{\strong{Intended for legacy applications} Numeric. Starting value for the length of 5\% selectivity. Same use as \code{LFS}. Must be less than \code{LFS}. Default is \code{0.5 * RCMinput@LFS}.}
+
+\item{\code{Vmaxlen}}{\strong{Intended for legacy applications} Numeric. Starting value for selectivity at \code{Linf} (or \code{maxage}) for the dome selectivity functions (0-1). Default is \code{0.5}.}
 }}
 
 \seealso{

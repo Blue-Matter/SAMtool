@@ -24,13 +24,15 @@ A class \link[=RCMfit-class]{RCMfit} object containing the following slots:
 \item \code{SD} Output of \code{\link[TMB:sdreport]{TMB::sdreport()}}
 \item \code{report} A list of model output from \code{obj$report()} evaluated at the best parameter values
 }
+
+\link[=RCMfit-class]{RCMfit} object
 }
 \description{
 Fits the Rapid Conditioning Model (RCM) once, for a single set of biological parameters.
 Use directly to fit one model without an operating model.
 }
 \seealso{
-\link{RCM} \link[=RCMdata-class]{RCMdata} \link[=RCMinput-class]{RCMinput} \link[=RCMcontrol-class]{RCMcontrol}
+\link{CheckRCMdata} \link{RCM} \link[=RCMdata-class]{RCMdata} \link[=RCMinput-class]{RCMinput} \link[=RCMcontrol-class]{RCMcontrol}
 }
 \author{
 Q. Huynh

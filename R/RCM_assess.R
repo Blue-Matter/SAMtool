@@ -80,9 +80,10 @@ RCM_assess <- function(x = 1, Data, AddInd = "B", SR = c("BH", "Ricker"),
     SR_type = switch(SR, "BH" = 1L, "Ricker" = 2L),
     sel_block = matrix(1L, nyears, nfleet),
     LWT = LWT,
-    prior = prior
+    prior = prior,
+    check = TRUE,
+    silent = TRUE
   )
-  RCMcontrol <- .CheckRCMcontrol(RCMcontrol, silent = TRUE)
   
   RCMdata@Chist <- matrix(Data@Cat[x, yind], nyears, nfleet)
   RCMdata@C_sd <- sdconv(1, Data@CV_Cat[x, yind]) %>% matrix(nyears, nfleet)
@@ -302,7 +303,7 @@ RCM_assess_input <- function(x = 1, Data, StockPars = list(), RCMcontrol) {
   RCMinput@L5 <- RCMinput@LFS - 1
   RCMinput@Vmaxlen <- ifelse(is.null(Data@Vmaxlen[x]), 0.5, Data@Vmaxlen[x])
   
-  RCMinput <- .CheckRCMinput(RCMinput, nage = RCMcontrol@nage, nyears = RCMcontrol@nyears)
+  RCMinput <- CheckRCMinput(RCMinput, RCMcontrol@nage, RCMcontrol@nyears, RCMcontrol@nlbin)
   
   return(RCMinput)
 }

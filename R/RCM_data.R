@@ -289,10 +289,13 @@ check_RCMdata <- function(RCMdata, OM, condition = "catch", silent = FALSE) {
   invisible()
 }
 
-#' Check RCM data inputs
+#' Check RCM inputs
 #'
-#' Checks the dimensions and values of an [RCMdata-class] object against model dimensions, prior to fitting in [FitRCM].
+#' Checks the dimensions and values of inputs prior to fitting in [FitRCM].
+#' - `CheckRCMcontrol` checks whether model structure arguments in [RCMcontrol-class] are valid.
+#' - `CheckRCMdata` checks an [RCMdata-class] object against model dimensions specified in [RCMcontrol-class].
 #' The previous function `check_RCMdata()` is defunct.
+#' - `CheckRCMinput` checks dimensions of biological parameters.
 #' 
 #' @param RCMdata An [RCMdata-class] object.
 #' @param nyears Integer, the number of years in the model.
@@ -306,6 +309,7 @@ check_RCMdata <- function(RCMdata, OM, condition = "catch", silent = FALSE) {
 #' @return An updated [RCMdata-class] object
 #'
 #' @seealso [RCMdata-class] [FitRCM] [RCM]
+#' @returns - `CheckRCMdata` returns an updated [RCMdata-class] object
 #' @author Q. Huynh
 #' @export
 CheckRCMdata <- function(RCMdata, nyears, nage, nfleet = 1, condition = rep("catch", nfleet),
@@ -716,7 +720,11 @@ CheckRCMdata <- function(RCMdata, nyears, nage, nfleet = 1, condition = rep("cat
   return(RCMdata)
 }
 
-.CheckRCMcontrol <- function(RCMcontrol, silent = FALSE) {
+#' @rdname CheckRCMdata
+#' @param RCMcontrol An [RCMcontrol-class] object
+#' @returns - `CheckRCMcontrol` returns an updated [RCMcontrol-class] object
+#' @export
+CheckRCMcontrol <- function(RCMcontrol, silent = FALSE) {
   
   if (!length(RCMcontrol@nyears)) cli::cli_abort("Need RCMcontrol@nyears")
   .MsgAlert("Model length is {RCMcontrol@nyears} years.", type = "info", silent = silent)
@@ -990,22 +998,38 @@ RCMSelectivity <- data.frame(
     },
     LFS = mean(FleetPars$LFS_y[x, nyears]),
     L5 = mean(FleetPars$L5_y[x, nyears]),
-    Vmaxlen = mean(FleetPars$Vmaxlen_y[x, nyears])
+    Vmaxlen = mean(FleetPars$Vmaxlen_y[x, nyears]),
+    check = TRUE
   )
   return(RCMinput)
 }
 
-.CheckRCMinput <- function(RCMinput, nage, nyears) {
+#' @rdname CheckRCMdata
+#' @param CheckRCMinput An [RCMinput-class] object
+#' @param nlbin Integer, the number of size bins in the model.
+#' @returns - `CheckRCMinput` returns an updated [RCMinput-class] object
+#' @export
+CheckRCMinput <- function(RCMinput, nage, nyears, nlbin = 0) {
   
-  numerics <- c("LFS", "L5", "Vmaxlen", "Linf", "h", "R0", "sigmaR", "AgeMaturity", "SpawnTimeFrac")
+  numerics <- c("h", "R0", "sigmaR")
   sapply(numerics, function(i) {
     if (!length(slot(RCMinput, i))) cli::cli_abort("Need a value for RCMinput@{i}")
   })
-  matrices <- c("WtAge", "MatAge", "LenAge", "LatASD", "FecAge", "M")
+  
+  matrices <- c("WtAge", "MatAge", "LatASD", "FecAge", "M")
+  if (nlbin > 0) matrices <- c(matrices, "LenAge") 
   sapply(matrices, function(i) {
     if (nrow(slot(RCMinput, i)) != nyears) cli::cli_abort("Need {nyears} rows for RCMinput@{i}")
     if (ncol(slot(RCMinput, i)) != nage) cli::cli_abort("Need {nage} columns for RCMinput@{i}")
   })
+  
+  if (!length(RCMinput@Linf)) RCMinput@Linf <- if (nlbin > 0) max(RCMinput@LenAge) else 1
+  
+  if (!length(RCMinput@LFS)) RCMinput@LFS <- 0.5 * RCMinput@Linf 
+  if (!length(RCMinput@L5)) RCMinput@L5 <- 0.5 * RCMinput@LFS
+  if (!length(RCMinput@Vmaxlen)) RCMinput@Vmaxlen <- 0.5 
+  if (!length(RCMinput@AgeMaturity)) RCMinput@AgeMaturity <- 1
+  if (!length(RCMinput@SpawnTimeFrac)) RCMinput@SpawnTimeFrac <- 0
   
   attr(RCMinput, "checked") <- TRUE
   

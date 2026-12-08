@@ -296,21 +296,25 @@ setMethod("initialize", "RCMdata", function(.Object, ...) default_initialize(.Ob
 #' are obtained from the operating model (unless RCM is fitted independently). Slots pertaining to model estimation,
 #' e.g., selectivity function, likelihood weights, are to be specified by the user.
 #'
+#' `RCMcontrol` slots are updated in three different ways:
+#' - User-specified if calling [FitRCM()] directly
+#' - Internally specified through function arguments (operating model and user) when called by [RCM()]
+#' - Partially specified through function arguments, e.g., [MSEtool::data-class] object, or user specification when called by [Condition()], all of which have defaults.
 #' @name RCMcontrol-class
 #' @docType class
 #'
-#' @slot nyears Numeric. Number of years in the model.
-#' @slot CurrentYr Numeric. Calendar year of the last year in the model, used for label. Default is `nyears`.
-#' @slot nfleet Integer. Number of fishing fleets.
-#' @slot nsurvey Integer. Number of indices of abundance. Use `0` if there are no indices.
-#' @slot minage Integer. Minimum age in the model (>= 0).
-#' @slot maxage Integer. Maximum age in the model.
-#' @slot nage Integer. Number of age classes, i.e., `maxage - minage + 1`.
-#' @slot plusgroup Logical. Whether the maximum age is a plus group. Default is `TRUE`.
-#' @slot nlbin Integer. Number of length bins for the length compositions and the length-based selectivity.
+#' @slot nyears **Automatically updated by [Condition()]** Numeric. Number of years in the model.
+#' @slot CurrentYr **Automatically updated by [Condition()]** Numeric. Calendar year of the last year in the model, used for label. Default is `nyears`.
+#' @slot nfleet **Automatically updated by [Condition()]** Integer. Number of fishing fleets.
+#' @slot nsurvey **Automatically updated by [Condition()]** Integer. Number of indices of abundance. Use `0` if there are no indices.
+#' @slot minage **Automatically updated by [Condition()]** Integer. Minimum age in the model (>= 0).
+#' @slot maxage **Automatically updated by [Condition()]** Integer. Maximum age in the model.
+#' @slot nage **Automatically updated by [Condition()]** Integer. Number of age classes, i.e., `maxage - minage + 1`.
+#' @slot plusgroup **Automatically updated by [Condition()]** Logical. Whether the maximum age is a plus group. Default is `TRUE`.
+#' @slot nlbin **Automatically updated by [Condition()]** Integer. Number of length bins for the length compositions and the length-based selectivity.
 #' Use `0` for an age-only model.
-#' @slot lbin Numeric vector, length `nlbin + 1`. Boundaries of the length bins. Length 0 when `nlbin = 0`.
-#' @slot lbinmid Numeric vector, length `nlbin`. Midpoints of the length bins. Length 0 when `nlbin = 0`.
+#' @slot lbin **Automatically updated by [Condition()]** Numeric vector, length `nlbin + 1`. Boundaries of the length bins. Length 0 when `nlbin = 0`.
+#' @slot lbinmid **Automatically updated by [Condition()]** Numeric vector, length `nlbin`. Midpoints of the length bins. Length 0 when `nlbin = 0`.
 #' @slot condition Character vector, length `nfleet`. What the model is conditioned on for each fleet:
 #' `"catch"` (F estimated as parameters, with a likelihood for the catch), `"catch2"` (F solved internally to match the observed catch),
 #' or `"effort"` (F proportional to effort). Default is `rep("catch", nfleet)`.
@@ -319,18 +323,18 @@ setMethod("initialize", "RCMdata", function(.Object, ...) default_initialize(.Ob
 #' Default: one constant block per fleet: `matrix(1:nfleet, nyears, nfleet, byrow = TRUE)`.
 #' @slot selectivity Character vector, length `nsel_block`. Selectivity function for each block in `sel_block`:
 #' `"logistic_age"`, `"dome_age"`, `"logistic_length"`, `"dome_length"`, or `"free"` (individual parameters at age).
-#' Default: `"logistic_age"`.
+#' Default: `rep("logistic_age", RCMcontrol@nfleet)`.
 #' @slot s_selectivity Character vector, length `nsurvey`. Selectivity for each index: one of the options in slot `selectivity`,
 #' `"B"` (total biomass), `"SB"` (spawning biomass), or a fleet number (e.g., `"2"`) to mirror that fleet's selectivity.
-#' Default: `"B"`.
-#' @slot SR_type Numeric. Stock-recruit relationship: `1` = Beverton-Holt, `2` = Ricker, `3` = Mesnil-Rochet.
+#' Default: `rep("B", RCMcontrol@nsurvey)`.
+#' @slot SR_type **Automatically updated by [Condition()]** Numeric. Stock-recruit relationship: `1` = Beverton-Holt, `2` = Ricker, `3` = Mesnil-Rochet.
 #' The character names `"BH"`, `"Ricker"`, and `"Mesnil-Rochet"` are also accepted. Default is `"BH"`.
 #' @slot comp_like Character. Likelihood for the age and length compositions: `"multinomial"`, `"lognormal"`,
 #' `"mvlogistic"`, `"dirmult1"`, or `"dirmult2"`. Default: `"multinomial"`.
 #' @slot LWT List of likelihood weights, each a numeric vector. Names `Chist`, `C_eq`, `CAA`, `CAL`, and `MS` are vectors of length `nfleet`.
 #' Names `Index`, `IAA`, and `IAL` are vectors of length `nsurvey`. A single value is used for all fleets (or indices).
-#' Missing entries are set to 1.
-#' @slot start List of starting values for parameters. Possible entries:
+#' Default: Missing entries are set to 1.
+#' @slot start Optional list of starting values for parameters. Possible entries:
 #' - `vul_par` Numeric matrix of fleet selectivity parameters, `nsel_block` columns, with 3 rows for parametric selectivity
 #' (length or age of full selectivity, length or age of 5% selectivity, and selectivity at `Linf` or `maxage` for dome functions)
 #' or `nage` rows for `"free"` selectivity (values between 0 and 1). Required if any `selectivity` is `"free"`.
@@ -343,20 +347,20 @@ setMethod("initialize", "RCMdata", function(.Object, ...) default_initialize(.Ob
 #' Missing entries are set to default values; the selectivity defaults come from slots `LFS`, `L5`, and `Vmaxlen` of [RCMinput-class].
 #' @slot vul_transform Logical, length 1. If `TRUE`, the starting values in `start$vul_par` and `start$ivul_par` are in the natural scale
 #' and are transformed to the estimation scale (logit or log space). If `FALSE`, the parameters are already in the estimation scale. Default is `TRUE`.
-#' @slot map List of TMB map entries to fix or share parameters, with the same names and dimensions as slot `start`.
+#' @slot map Optional list of TMB map entries to fix or share parameters, with the same names and dimensions as slot `start`.
 #' Use `NA` to fix a parameter and a shared integer to estimate parameters as a single value.
 #' `map$vul_par` and `map$ivul_par` are required if any selectivity is `"free"`. By default, `log_early_rec_dev` is fixed,
 #' `log_rec_dev` is estimated, and `q` is solved analytically.
-#' @slot prior List of priors. Possible entries:
+#' @slot prior Optional list of priors. Possible entries:
 #' - `R0` Numeric vector, length 3: distribution (1 = lognormal, 2 = uniform on log(R0), 3 = uniform on R0) followed by its two parameters
 #' (mean and SD for lognormal, or the lower and upper bounds for uniform).
 #' - `h` Numeric vector, length 2. Mean and SD of steepness. Steepness is estimated only if this prior is provided.
 #' - `M` Numeric vector, length 2. Mean and SD (lognormal) of constant natural mortality. M is estimated only if this prior is provided.
 #' - `q` Numeric matrix, `nsurvey` rows and 2 columns. Mean and SD (lognormal) of index catchability. Use `NA` for indices without a prior.
 #' @slot max_F Numeric. Maximum fishing mortality. Default: `3`. Can also be a matrix, `nyears` rows and `nfleet` columns.
-#' @slot nlminb_control List of control options passed to [stats::nlminb()].
+#' @slot nlminb_control Optional list of control options passed to [stats::nlminb()].
 #' @slot random Character vector of parameter names to treat as random effects (integrated out with the Laplace approximation),
-#' e.g., `c("log_early_rec_dev", "log_rec_dev")`, or `NULL` for none.
+#' e.g., `c("log_early_rec_dev", "log_rec_dev")`, or `NULL` (default) for none.
 #' @slot scale Numeric. Multiplier for R0 to improve numerical stability, the model estimates `log(R0 * scale)`.
 #' Uses uses `1/mean(RCMdata@@Chist)` when catches are available. Default: 1.
 #' @slot n_itF Numeric. Number of Newton-Raphson iterations to solve for F for fleets with `condition = "catch2"`. Default is 3.
@@ -365,7 +369,7 @@ setMethod("initialize", "RCMdata", function(.Object, ...) default_initialize(.Ob
 #' @slot pbc_early_rec_dev Numeric vector, length `nage - 1`. Proportion of the lognormal bias correction to apply to each deviation in the
 #' abundance at age in the first year. Between 0-1. Only used if the deviation is estimated. Default: 1.
 #'
-#' @seealso [FitRCM] [RCMinput-class] [RCMdata-class]
+#' @seealso [FitRCM] [RCMinput-class] [RCMdata-class] [Condition]
 #' @author Q. Huynh
 #' @export RCMcontrol
 #' @exportClass RCMcontrol
@@ -403,7 +407,12 @@ RCMcontrol <- setClass(
     pbc_early_rec_dev = "numeric"
   )
 )
-setMethod("initialize", "RCMcontrol", function(.Object, ...) default_initialize(.Object, ...))
+
+setMethod("initialize", "RCMcontrol", function(.Object, check = FALSE, silent = FALSE, ...) {
+  .Object <- default_initialize(.Object, ...)
+  if (check) .Object <- CheckRCMcontrol(.Object, silent)
+  return(.Object)
+})
 
 #' Class-`RCMinput`
 #'
@@ -411,8 +420,9 @@ setMethod("initialize", "RCMcontrol", function(.Object, ...) default_initialize(
 #' Matrices are by `nyears` (rows) and `nage` (columns), found in the
 #' corresponding slots in [RCMcontrol-class]. Ages run from `minage` to `maxage`.
 #' 
-#' Typically, these slots will be obtained from the operating model, unless the user fits the estimation
-#' model independently.
+#' `RCMinput` slots are updated in two different ways:
+#' - User-specified if calling [FitRCM()] directly
+#' - Internally specified through function arguments when called by [RCM()] or [Condition()]
 #'
 #' @name RCMinput-class
 #' @docType class
@@ -421,12 +431,8 @@ setMethod("initialize", "RCMcontrol", function(.Object, ...) default_initialize(
 #' in which case this is the starting value. Not used for the Mesnil-Rochet SRR.
 #' @slot R0 Numeric. Starting value for unfished recruitment. Use 1 for a model without absolute scale.
 #' @slot sigmaR Numeric. Standard deviation of the log-recruitment deviations (fixed).
-#' @slot Linf Numeric. Asymptotic length. Used as the upper bound for the length of full selectivity in the length-based
-#' selectivity functions.
-#' @slot AgeMaturity Integer. Age of 50 percent maturity. Unfished spawning output per recruit for converting steepness and R0
-#' of the stock recruit relationship to alpha and beta, is averaged over the first `AgeMaturity + 1` years of the model.
 #' @slot SpawnTimeFrac Numeric. Fraction of the year (0-1) when spawning occurs, used to calculate spawning output.
-#' Use 0 for spawning at the start of the year.
+#' Use 0 for spawning at the start of the year. Default is `0`.
 #' @slot M Numeric matrix, `nyears` rows and `nage` columns. Natural mortality at age. If `RCMcontrol@@prior$M` is provided,
 #' a constant M is estimated instead and the last row is used for its starting value.
 #' @slot WtAge Numeric matrix `[nyears, nage]`. Stock weight at age. Also the default weight at age for
@@ -438,10 +444,14 @@ setMethod("initialize", "RCMcontrol", function(.Object, ...) default_initialize(
 #' @slot LenAge Numeric matrix `[nyears, nage]`. Mean length at age.
 #' @slot LatASD Numeric matrix `[nyears, nage]`. Standard deviation of length at age.
 #' Used with `LenAge` to convert between age and length.
-#' @slot LFS Numeric. Starting value for the length of full selectivity, used for the length-based selectivity
-#' functions when `RCMcontrol@@start$vul_par` or `RCMcontrol@@start$ivul_par` is not provided.
-#' @slot L5 Numeric. Starting value for the length of 5% selectivity. Same use as `LFS`. Must be less than `LFS`.
-#' @slot Vmaxlen Numeric. Starting value for selectivity at `Linf` (or `maxage`) for the dome selectivity functions (0-1).
+#' @slot AgeMaturity Integer. Age of 50 percent maturity. Unfished spawning output per recruit for converting steepness and R0
+#' of the stock recruit relationship to alpha and beta, is averaged over the first `AgeMaturity + 1` years of the model. Default is `1`.
+#' @slot Linf Numeric. Asymptotic length. Used as the upper bound for the length of full selectivity in the length-based
+#' selectivity functions. Default is `max(RCMinput@LenAge)` if length bins are specified otherwise `1` (un-used).
+#' @slot LFS **Intended for legacy applications** Numeric. Starting value for the length of full selectivity, used for the length-based selectivity
+#' functions when `RCMcontrol@@start$vul_par` or `RCMcontrol@@start$ivul_par` is not provided. Default is `0.5 * RCMinput@Linf`.
+#' @slot L5 **Intended for legacy applications** Numeric. Starting value for the length of 5% selectivity. Same use as `LFS`. Must be less than `LFS`. Default is `0.5 * RCMinput@LFS`.
+#' @slot Vmaxlen **Intended for legacy applications** Numeric. Starting value for selectivity at `Linf` (or `maxage`) for the dome selectivity functions (0-1). Default is `0.5`.
 #'
 #' @seealso [FitRCM] [RCMcontrol-class] [RCMdata-class]
 #' @author Q. Huynh
@@ -451,10 +461,8 @@ RCMinput <- setClass(
   "RCMinput",
   slots = c(
     h = "numeric",
-    R0 = "numeric",  # Default is 1 (scale-less population)
+    R0 = "numeric",
     sigmaR = "numeric",
-    Linf = "numeric",
-    AgeMaturity = "numeric",
     SpawnTimeFrac = "numeric",
     M = "matrix",
     WtAge = "matrix",
@@ -462,13 +470,27 @@ RCMinput <- setClass(
     FecAge = "matrix",
     LenAge = "matrix",
     LatASD = "matrix",
+    AgeMaturity = "numeric",
+    Linf = "numeric",
     LFS = "numeric",
     L5 = "numeric",
     Vmaxlen = "numeric"
   )
 )
 
-setMethod("initialize", "RCMinput", function(.Object, ...) default_initialize(.Object, ...))
+setMethod("initialize", "RCMinput", function(.Object, check = FALSE, ...) {
+  .Object <- default_initialize(.Object, ...)
+  if (check) {
+    dots <- list(...)
+    check_args <- names(formals(CheckRCMinput))[-1]
+    if (all(check_args %in% names(dots))) {
+      args <- list(RCMinput = .Object)
+      args <- c(args, dots[names(dots) %in% check_args])
+      .Object <- do.call(CheckRCMinput, args)
+    }
+  }
+  return(.Object)
+})
 
 #' Class-`RCMfit`
 #'

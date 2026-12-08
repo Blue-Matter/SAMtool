@@ -10,31 +10,39 @@ S4 class for the model structure and fitting options of \link{FitRCM}. Many slot
 are obtained from the operating model (unless RCM is fitted independently). Slots pertaining to model estimation,
 e.g., selectivity function, likelihood weights, are to be specified by the user.
 }
+\details{
+\code{RCMcontrol} slots are updated in three different ways:
+\itemize{
+\item User-specified if calling \code{\link[=FitRCM]{FitRCM()}} directly
+\item Internally specified through function arguments (operating model and user) when called by \code{\link[=RCM]{RCM()}}
+\item Partially specified through function arguments, e.g., \link[MSEtool:data-class]{MSEtool::data} object, or user specification when called by \code{\link[=Condition]{Condition()}}, all of which have defaults.
+}
+}
 \section{Slots}{
 
 \describe{
-\item{\code{nyears}}{Numeric. Number of years in the model.}
+\item{\code{nyears}}{\strong{Automatically updated by \code{\link[=Condition]{Condition()}}} Numeric. Number of years in the model.}
 
-\item{\code{CurrentYr}}{Numeric. Calendar year of the last year in the model, used for label. Default is \code{nyears}.}
+\item{\code{CurrentYr}}{\strong{Automatically updated by \code{\link[=Condition]{Condition()}}} Numeric. Calendar year of the last year in the model, used for label. Default is \code{nyears}.}
 
-\item{\code{nfleet}}{Integer. Number of fishing fleets.}
+\item{\code{nfleet}}{\strong{Automatically updated by \code{\link[=Condition]{Condition()}}} Integer. Number of fishing fleets.}
 
-\item{\code{nsurvey}}{Integer. Number of indices of abundance. Use \code{0} if there are no indices.}
+\item{\code{nsurvey}}{\strong{Automatically updated by \code{\link[=Condition]{Condition()}}} Integer. Number of indices of abundance. Use \code{0} if there are no indices.}
 
-\item{\code{minage}}{Integer. Minimum age in the model (>= 0).}
+\item{\code{minage}}{\strong{Automatically updated by \code{\link[=Condition]{Condition()}}} Integer. Minimum age in the model (>= 0).}
 
-\item{\code{maxage}}{Integer. Maximum age in the model.}
+\item{\code{maxage}}{\strong{Automatically updated by \code{\link[=Condition]{Condition()}}} Integer. Maximum age in the model.}
 
-\item{\code{nage}}{Integer. Number of age classes, i.e., \code{maxage - minage + 1}.}
+\item{\code{nage}}{\strong{Automatically updated by \code{\link[=Condition]{Condition()}}} Integer. Number of age classes, i.e., \code{maxage - minage + 1}.}
 
-\item{\code{plusgroup}}{Logical. Whether the maximum age is a plus group. Default is \code{TRUE}.}
+\item{\code{plusgroup}}{\strong{Automatically updated by \code{\link[=Condition]{Condition()}}} Logical. Whether the maximum age is a plus group. Default is \code{TRUE}.}
 
-\item{\code{nlbin}}{Integer. Number of length bins for the length compositions and the length-based selectivity.
+\item{\code{nlbin}}{\strong{Automatically updated by \code{\link[=Condition]{Condition()}}} Integer. Number of length bins for the length compositions and the length-based selectivity.
 Use \code{0} for an age-only model.}
 
-\item{\code{lbin}}{Numeric vector, length \code{nlbin + 1}. Boundaries of the length bins. Length 0 when \code{nlbin = 0}.}
+\item{\code{lbin}}{\strong{Automatically updated by \code{\link[=Condition]{Condition()}}} Numeric vector, length \code{nlbin + 1}. Boundaries of the length bins. Length 0 when \code{nlbin = 0}.}
 
-\item{\code{lbinmid}}{Numeric vector, length \code{nlbin}. Midpoints of the length bins. Length 0 when \code{nlbin = 0}.}
+\item{\code{lbinmid}}{\strong{Automatically updated by \code{\link[=Condition]{Condition()}}} Numeric vector, length \code{nlbin}. Midpoints of the length bins. Length 0 when \code{nlbin = 0}.}
 
 \item{\code{condition}}{Character vector, length \code{nfleet}. What the model is conditioned on for each fleet:
 \code{"catch"} (F estimated as parameters, with a likelihood for the catch), \code{"catch2"} (F solved internally to match the observed catch),
@@ -46,13 +54,13 @@ Default: one constant block per fleet: \code{matrix(1:nfleet, nyears, nfleet, by
 
 \item{\code{selectivity}}{Character vector, length \code{nsel_block}. Selectivity function for each block in \code{sel_block}:
 \code{"logistic_age"}, \code{"dome_age"}, \code{"logistic_length"}, \code{"dome_length"}, or \code{"free"} (individual parameters at age).
-Default: \code{"logistic_age"}.}
+Default: \code{rep("logistic_age", RCMcontrol@nfleet)}.}
 
 \item{\code{s_selectivity}}{Character vector, length \code{nsurvey}. Selectivity for each index: one of the options in slot \code{selectivity},
 \code{"B"} (total biomass), \code{"SB"} (spawning biomass), or a fleet number (e.g., \code{"2"}) to mirror that fleet's selectivity.
-Default: \code{"B"}.}
+Default: \code{rep("B", RCMcontrol@nsurvey)}.}
 
-\item{\code{SR_type}}{Numeric. Stock-recruit relationship: \code{1} = Beverton-Holt, \code{2} = Ricker, \code{3} = Mesnil-Rochet.
+\item{\code{SR_type}}{\strong{Automatically updated by \code{\link[=Condition]{Condition()}}} Numeric. Stock-recruit relationship: \code{1} = Beverton-Holt, \code{2} = Ricker, \code{3} = Mesnil-Rochet.
 The character names \code{"BH"}, \code{"Ricker"}, and \code{"Mesnil-Rochet"} are also accepted. Default is \code{"BH"}.}
 
 \item{\code{comp_like}}{Character. Likelihood for the age and length compositions: \code{"multinomial"}, \code{"lognormal"},
@@ -60,9 +68,9 @@ The character names \code{"BH"}, \code{"Ricker"}, and \code{"Mesnil-Rochet"} are
 
 \item{\code{LWT}}{List of likelihood weights, each a numeric vector. Names \code{Chist}, \code{C_eq}, \code{CAA}, \code{CAL}, and \code{MS} are vectors of length \code{nfleet}.
 Names \code{Index}, \code{IAA}, and \code{IAL} are vectors of length \code{nsurvey}. A single value is used for all fleets (or indices).
-Missing entries are set to 1.}
+Default: Missing entries are set to 1.}
 
-\item{\code{start}}{List of starting values for parameters. Possible entries:
+\item{\code{start}}{Optional list of starting values for parameters. Possible entries:
 \itemize{
 \item \code{vul_par} Numeric matrix of fleet selectivity parameters, \code{nsel_block} columns, with 3 rows for parametric selectivity
 (length or age of full selectivity, length or age of 5\% selectivity, and selectivity at \code{Linf} or \code{maxage} for dome functions)
@@ -79,12 +87,12 @@ Missing entries are set to default values; the selectivity defaults come from sl
 \item{\code{vul_transform}}{Logical, length 1. If \code{TRUE}, the starting values in \code{start$vul_par} and \code{start$ivul_par} are in the natural scale
 and are transformed to the estimation scale (logit or log space). If \code{FALSE}, the parameters are already in the estimation scale. Default is \code{TRUE}.}
 
-\item{\code{map}}{List of TMB map entries to fix or share parameters, with the same names and dimensions as slot \code{start}.
+\item{\code{map}}{Optional list of TMB map entries to fix or share parameters, with the same names and dimensions as slot \code{start}.
 Use \code{NA} to fix a parameter and a shared integer to estimate parameters as a single value.
 \code{map$vul_par} and \code{map$ivul_par} are required if any selectivity is \code{"free"}. By default, \code{log_early_rec_dev} is fixed,
 \code{log_rec_dev} is estimated, and \code{q} is solved analytically.}
 
-\item{\code{prior}}{List of priors. Possible entries:
+\item{\code{prior}}{Optional list of priors. Possible entries:
 \itemize{
 \item \code{R0} Numeric vector, length 3: distribution (1 = lognormal, 2 = uniform on log(R0), 3 = uniform on R0) followed by its two parameters
 (mean and SD for lognormal, or the lower and upper bounds for uniform).
@@ -95,10 +103,10 @@ Use \code{NA} to fix a parameter and a shared integer to estimate parameters as 
 
 \item{\code{max_F}}{Numeric. Maximum fishing mortality. Default: \code{3}. Can also be a matrix, \code{nyears} rows and \code{nfleet} columns.}
 
-\item{\code{nlminb_control}}{List of control options passed to \code{\link[stats:nlminb]{stats::nlminb()}}.}
+\item{\code{nlminb_control}}{Optional list of control options passed to \code{\link[stats:nlminb]{stats::nlminb()}}.}
 
 \item{\code{random}}{Character vector of parameter names to treat as random effects (integrated out with the Laplace approximation),
-e.g., \code{c("log_early_rec_dev", "log_rec_dev")}, or \code{NULL} for none.}
+e.g., \code{c("log_early_rec_dev", "log_rec_dev")}, or \code{NULL} (default) for none.}
 
 \item{\code{scale}}{Numeric. Multiplier for R0 to improve numerical stability, the model estimates \code{log(R0 * scale)}.
 Uses uses \code{1/mean(RCMdata@Chist)} when catches are available. Default: 1.}
@@ -113,7 +121,7 @@ abundance at age in the first year. Between 0-1. Only used if the deviation is e
 }}
 
 \seealso{
-\link{FitRCM} \link[=RCMinput-class]{RCMinput} \link[=RCMdata-class]{RCMdata}
+\link{FitRCM} \link[=RCMinput-class]{RCMinput} \link[=RCMdata-class]{RCMdata} \link{Condition}
 }
 \author{
 Q. Huynh

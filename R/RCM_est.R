@@ -408,19 +408,20 @@
 #' - `SD` Output of [TMB::sdreport()]
 #' - `report` A list of model output from `obj$report()` evaluated at the best parameter values
 #' 
-#' @seealso [RCM] [RCMdata-class] [RCMinput-class] [RCMcontrol-class]
+#' @seealso [CheckRCMdata] [RCM] [RCMdata-class] [RCMinput-class] [RCMcontrol-class]
+#' @returns [RCMfit-class] object
 #' @author Q. Huynh
 #' @export
 FitRCM <- function(RCMdata, RCMinput, RCMcontrol, silent = TRUE) {
-  if (is.null(attr(RCMcontrol, "checked"))) RCMcontrol <- .CheckRCMcontrol(RCMcontrol, silent = TRUE)
+  if (is.null(attr(RCMcontrol, "checked"))) RCMcontrol <- CheckRCMcontrol(RCMcontrol, silent = silent)
   if (is.null(attr(RCMdata, "checked"))) {
     RCMdata <- CheckRCMdata(
       RCMdata, nyears = RCMcontrol@nyears, nage = RCMcontrol@nage, nfleet = RCMcontrol@nfleet,
-      condition = RCMcontrol@condition, nsurvey = RCMcontrol@nsurvey, nlbin = RCMcontrol@nlbin, silent = TRUE
+      condition = RCMcontrol@condition, nsurvey = RCMcontrol@nsurvey, nlbin = RCMcontrol@nlbin, silent = silent
     )
   }
   if (is.null(attr(RCMinput, "checked"))) {
-    RCMinput <- .CheckRCMinput(RCMinput, nage = RCMcontrol@nage, nyears = RCMcontrol@nyears)
+    RCMinput <- CheckRCMinput(RCMinput, RCMcontrol@nage, RCMcontrol@nyears, RCMcontrol@nlbin)
   }
   
   ParametersTMB <- .MakeRCMParametersMap(RCMcontrol, RCMinput, RCMdata)
@@ -431,7 +432,7 @@ FitRCM <- function(RCMdata, RCMinput, RCMcontrol, silent = TRUE) {
   
   obj <- MakeADFun(
     data = DataTMB, parameters = ParametersTMB$params, map = ParametersTMB$map, random = RCMcontrol@random,
-    DLL = "SAMtool", silent = silent
+    DLL = "SAMtool", silent = TRUE
   )
   
   if (any(RCMcontrol@condition == "catch2")) {
