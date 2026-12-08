@@ -74,7 +74,7 @@ RCM_assess <- function(x = 1, Data, AddInd = "B", SR = c("BH", "Ricker"),
     condition = "catch",
     selectivity = paste0(selectivity, "_age"),
     s_selectivity = ifelse(AddInd == "VB", 1, AddInd),
-    sel_block <- matrix(1, nyears, nfleet)
+    sel_block = matrix(1L, nyears, nfleet)
   )
   RCMinput <- new("RCMinput")
   
@@ -133,14 +133,17 @@ RCM_assess <- function(x = 1, Data, AddInd = "B", SR = c("BH", "Ricker"),
   FleetPars$Vmaxlen_y <- ifelse(is.null(Data@Vmaxlen[x]), 0.5, Data@Vmaxlen[x]) %>% array(c(1, nyears+1))
   
   RCMdata@Misc$maxage <- Data@MaxAge
-  RCM_check <- check_RCMdata(RCMdata, silent = TRUE)
+  RCMdata <- CheckRCMdata(
+    RCMdata, nyears = nyears, nage = RCMcontrol@nage, nfleet = nfleet,
+    condition = RCMcontrol@condition, nsurvey = nsurvey, nlbin = 0, silent = TRUE
+  )
   
   RCM_out <- FitRCM(RCMdata, RCMinput, RCMcontrol)
   
-  obj <- RCM_out$obj
-  opt <- RCM_out$opt
-  SD <- RCM_out$SD
-  report <- RCM_out$report
+  obj <- RCM_out@obj
+  opt <- RCM_out@opt
+  SD <- RCM_out@SD
+  report <- RCM_out@report
   conv <- SD$pdHess
   
   Year <- Data@Year[yind]

@@ -42,10 +42,10 @@ setMethod("posterior", signature(x = "RCModel"),
             if (!requireNamespace("tmbstan", quietly = TRUE)) cli::cli_abort("Install tmbstan to use this function.")
             
             xchar <- substitute(x) %>% as.character()
-            obj <- x@mean_fit$obj
+            obj <- x@mean_fit@obj
             
             if (is.null(obj)) {
-              cli::cli_abort("No TMB object was found in {xchar}@mean_fit$obj. Re-run RCM with mean_fit = TRUE.")
+              cli::cli_abort("No TMB object was found in {xchar}@mean_fit@obj. Re-run RCM with mean_fit = TRUE.")
             }
             
             if (priors_only) {
@@ -136,7 +136,7 @@ RCMstan <- function(RCModel, stanfit, sim, cores = 1, silent = FALSE) {
   }) %>% t()
   
   # Get model output
-  obj <- RCModel@mean_fit$obj
+  obj <- RCModel@mean_fit@obj
   if (is.null(obj)) cli::cli_abort("No TMB object found in RCModel@mean_fit.")
     
   .MsgAlert("Re-constructing population model from MCMC parameter samples...", type = "info", silent = silent)

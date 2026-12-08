@@ -60,10 +60,10 @@ jobs:
                 prior = pcod$prior)
           }
           out <- list()
-          out$BH <- fit_RCM(pcod$OM)@mean_fit$obj
+          out$BH <- fit_RCM(pcod$OM)@mean_fit@obj
           
           OM <- pcod$OM; OM@SRrel <- 3 # Test hockey-stick TMB calculations
-          out$MR <- fit_RCM(OM)@mean_fit$obj
+          out$MR <- fit_RCM(OM)@mean_fit@obj
           saveRDS(out, file = "RCM_obj.rds")
           
           writeLines(c("library(SAMtool)",

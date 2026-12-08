@@ -5,7 +5,7 @@
 #' for projections. This allows for testing management procedures that explicitly specify fleet allocation in the management advice.
 #' 
 #' @param RCModel Output from [RCM], a class [RCModel-class] object.
-#' @return A class [MSEtool::MOM-class] object.
+#' @return A legacy class [MSEtool::MOM-class] object.
 #' @author Q. Huynh
 #' @examples
 #' \donttest{
@@ -74,8 +74,8 @@ RCM2MOM <- function(RCModel) {
       }
       if (nf > 1 && sum(RCModel@data@CAL[, , f] > 0, na.rm = TRUE)) {
         cp$Data@CAL <- aperm(RCModel@data@CAL[, , f, drop = FALSE], c(3, 1, 2))
-        cp$Data@CAL_mids <- RCModel@data@Misc$lbinmid
-        cp$Data@CAL_bins <- RCModel@data@Misc$lbin
+        cp$Data@CAL_mids <- RCModel@config$RCMcontrol@lbinmid
+        cp$Data@CAL_bins <- RCModel@config$RCMcontrol@lbin
       }
     }
     return(cp)

@@ -290,6 +290,85 @@ RCMdata <- setClass(
 
 setMethod("initialize", "RCMdata", function(.Object, ...) default_initialize(.Object, ...))
 
+#' Class-`RCMcontrol`
+#'
+#' S4 class for the model structure and fitting options of [FitRCM]. Many slots pertaining to model structure
+#' are obtained from the operating model (unless RCM is fitted independently). Slots pertaining to model estimation,
+#' e.g., selectivity function, likelihood weights, are to be specified by the user.
+#'
+#' @name RCMcontrol-class
+#' @docType class
+#'
+#' @slot nyears Numeric. Number of years in the model.
+#' @slot CurrentYr Numeric. Calendar year of the last year in the model, used for label. Default is `nyears`.
+#' @slot nfleet Integer. Number of fishing fleets.
+#' @slot nsurvey Integer. Number of indices of abundance. Use `0` if there are no indices.
+#' @slot minage Integer. Minimum age in the model (>= 0).
+#' @slot maxage Integer. Maximum age in the model.
+#' @slot nage Integer. Number of age classes, i.e., `maxage - minage + 1`.
+#' @slot plusgroup Logical. Whether the maximum age is a plus group. Default is `TRUE`.
+#' @slot nlbin Integer. Number of length bins for the length compositions and the length-based selectivity.
+#' Use `0` for an age-only model.
+#' @slot lbin Numeric vector, length `nlbin + 1`. Boundaries of the length bins. Length 0 when `nlbin = 0`.
+#' @slot lbinmid Numeric vector, length `nlbin`. Midpoints of the length bins. Length 0 when `nlbin = 0`.
+#' @slot condition Character vector, length `nfleet`. What the model is conditioned on for each fleet:
+#' `"catch"` (F estimated as parameters, with a likelihood for the catch), `"catch2"` (F solved internally to match the observed catch),
+#' or `"effort"` (F proportional to effort). Default is `rep("catch", nfleet)`.
+#' @slot sel_block Integer matrix, `nyears` rows and `nfleet` columns. Assigns a selectivity block (an index within slot `selectivity`) to each
+#' fleet and year, for time-varying fleet selectivity. Values must be consecutive integers from 1 to `nsel_block`.
+#' Default: one constant block per fleet: `matrix(1:nfleet, nyears, nfleet, byrow = TRUE)`.
+#' @slot selectivity Character vector, length `nsel_block`. Selectivity function for each block in `sel_block`:
+#' `"logistic_age"`, `"dome_age"`, `"logistic_length"`, `"dome_length"`, or `"free"` (individual parameters at age).
+#' Default: `"logistic_age"`.
+#' @slot s_selectivity Character vector, length `nsurvey`. Selectivity for each index: one of the options in slot `selectivity`,
+#' `"B"` (total biomass), `"SB"` (spawning biomass), or a fleet number (e.g., `"2"`) to mirror that fleet's selectivity.
+#' Default: `"B"`.
+#' @slot SR_type Numeric. Stock-recruit relationship: `1` = Beverton-Holt, `2` = Ricker, `3` = Mesnil-Rochet.
+#' The character names `"BH"`, `"Ricker"`, and `"Mesnil-Rochet"` are also accepted. Default is `"BH"`.
+#' @slot comp_like Character. Likelihood for the age and length compositions: `"multinomial"`, `"lognormal"`,
+#' `"mvlogistic"`, `"dirmult1"`, or `"dirmult2"`. Default: `"multinomial"`.
+#' @slot LWT List of likelihood weights, each a numeric vector. Names `Chist`, `C_eq`, `CAA`, `CAL`, and `MS` are vectors of length `nfleet`.
+#' Names `Index`, `IAA`, and `IAL` are vectors of length `nsurvey`. A single value is used for all fleets (or indices).
+#' Missing entries are set to 1.
+#' @slot start List of starting values for parameters. Possible entries:
+#' - `vul_par` Numeric matrix of fleet selectivity parameters, `nsel_block` columns, with 3 rows for parametric selectivity
+#' (length or age of full selectivity, length or age of 5% selectivity, and selectivity at `Linf` or `maxage` for dome functions)
+#' or `nage` rows for `"free"` selectivity (values between 0 and 1). Required if any `selectivity` is `"free"`.
+#' - `ivul_par` Numeric matrix of index selectivity parameters, `nsurvey` columns, same row structure as `vul_par`.
+#' - `log_early_rec_dev` Numeric vector, length `nage - 1`. Deviations for the abundance at age in the first year.
+#' - `log_rec_dev` Numeric vector, length `nyears`. Recruitment deviations.
+#' - `MR_SRR` Numeric vector, length 2. Mesnil-Rochet parameters (hinge spawning output as a fraction of unfished, and smoothing parameter gamma).
+#' - `q` Numeric vector, length `nsurvey`. Index catchability.
+#'
+#' Missing entries are set to default values; the selectivity defaults come from slots `LFS`, `L5`, and `Vmaxlen` of [RCMinput-class].
+#' @slot vul_transform Logical, length 1. If `TRUE`, the starting values in `start$vul_par` and `start$ivul_par` are in the natural scale
+#' and are transformed to the estimation scale (logit or log space). If `FALSE`, the parameters are already in the estimation scale. Default is `TRUE`.
+#' @slot map List of TMB map entries to fix or share parameters, with the same names and dimensions as slot `start`.
+#' Use `NA` to fix a parameter and a shared integer to estimate parameters as a single value.
+#' `map$vul_par` and `map$ivul_par` are required if any selectivity is `"free"`. By default, `log_early_rec_dev` is fixed,
+#' `log_rec_dev` is estimated, and `q` is solved analytically.
+#' @slot prior List of priors. Possible entries:
+#' - `R0` Numeric vector, length 3: distribution (1 = lognormal, 2 = uniform on log(R0), 3 = uniform on R0) followed by its two parameters
+#' (mean and SD for lognormal, or the lower and upper bounds for uniform).
+#' - `h` Numeric vector, length 2. Mean and SD of steepness. Steepness is estimated only if this prior is provided.
+#' - `M` Numeric vector, length 2. Mean and SD (lognormal) of constant natural mortality. M is estimated only if this prior is provided.
+#' - `q` Numeric matrix, `nsurvey` rows and 2 columns. Mean and SD (lognormal) of index catchability. Use `NA` for indices without a prior.
+#' @slot max_F Numeric. Maximum fishing mortality. Default: `3`. Can also be a matrix, `nyears` rows and `nfleet` columns.
+#' @slot nlminb_control List of control options passed to [stats::nlminb()].
+#' @slot random Character vector of parameter names to treat as random effects (integrated out with the Laplace approximation),
+#' e.g., `c("log_early_rec_dev", "log_rec_dev")`, or `NULL` for none.
+#' @slot scale Numeric. Multiplier for R0 to improve numerical stability, the model estimates `log(R0 * scale)`.
+#' Uses uses `1/mean(RCMdata@@Chist)` when catches are available. Default: 1.
+#' @slot n_itF Numeric. Number of Newton-Raphson iterations to solve for F for fleets with `condition = "catch2"`. Default is 3.
+#' @slot pbc_rec_dev Numeric vector, length `nyears`. Proportion of the lognormal bias correction to apply to each recruitment deviation
+#' that is estimated. Between 0-1. Default is 1.
+#' @slot pbc_early_rec_dev Numeric vector, length `nage - 1`. Proportion of the lognormal bias correction to apply to each deviation in the
+#' abundance at age in the first year. Between 0-1. Only used if the deviation is estimated. Default: 1.
+#'
+#' @seealso [FitRCM] [RCMinput-class] [RCMdata-class]
+#' @author Q. Huynh
+#' @export RCMcontrol
+#' @exportClass RCMcontrol
 RCMcontrol <- setClass(
   "RCMcontrol", 
   slots = c(
@@ -320,24 +399,54 @@ RCMcontrol <- setClass(
     random = "ANY",
     scale = "numeric",
     n_itF = "numeric",
-    resample = "logical",
     pbc_rec_dev = "numeric",
     pbc_early_rec_dev = "numeric"
   )
 )
 setMethod("initialize", "RCMcontrol", function(.Object, ...) default_initialize(.Object, ...))
 
-#RCMoutput <- setClass(
-#  "RCMoutput", 
-#  slots = c(
-#    max_F = "numeric",
-#    nsim = "numeric",
-#    proyears = "numeric",
-#    drop_highF = "logical",
-#    drop_nonconv = "logical"
-#  )
-#)
-
+#' Class-`RCMinput`
+#'
+#' S4 class for the biological parameters and starting values of [FitRCM].
+#' Matrices are by `nyears` (rows) and `nage` (columns), found in the
+#' corresponding slots in [RCMcontrol-class]. Ages run from `minage` to `maxage`.
+#' 
+#' Typically, these slots will be obtained from the operating model, unless the user fits the estimation
+#' model independently.
+#'
+#' @name RCMinput-class
+#' @docType class
+#'
+#' @slot h Numeric. Steepness of the stock-recruit relationship (SRR). Fixed unless `RCMcontrol@@prior$h` is provided,
+#' in which case this is the starting value. Not used for the Mesnil-Rochet SRR.
+#' @slot R0 Numeric. Starting value for unfished recruitment. Use 1 for a model without absolute scale.
+#' @slot sigmaR Numeric. Standard deviation of the log-recruitment deviations (fixed).
+#' @slot Linf Numeric. Asymptotic length. Used as the upper bound for the length of full selectivity in the length-based
+#' selectivity functions.
+#' @slot AgeMaturity Integer. Age of 50 percent maturity. Unfished spawning output per recruit for converting steepness and R0
+#' of the stock recruit relationship to alpha and beta, is averaged over the first `AgeMaturity + 1` years of the model.
+#' @slot SpawnTimeFrac Numeric. Fraction of the year (0-1) when spawning occurs, used to calculate spawning output.
+#' Use 0 for spawning at the start of the year.
+#' @slot M Numeric matrix, `nyears` rows and `nage` columns. Natural mortality at age. If `RCMcontrol@@prior$M` is provided,
+#' a constant M is estimated instead and the last row is used for its starting value.
+#' @slot WtAge Numeric matrix `[nyears, nage]`. Stock weight at age. Also the default weight at age for
+#' the catch and the indices if `RCMdata@@C_wt` or `RCMdata@@I_wt` are not provided.
+#' @slot MatAge Numeric matrix `[nyears, nage]`. Proportion mature at age (0-1). Used for index selectivity that
+#' mirrors spawning biomass (`s_selectivity = "SB"`).
+#' @slot FecAge Numeric matrix `[nyears, nage]`. Spawning output (fecundity) at age, as the product of maturity and egg production, 
+#' e.g., `WtAge * MatAge`.
+#' @slot LenAge Numeric matrix `[nyears, nage]`. Mean length at age.
+#' @slot LatASD Numeric matrix `[nyears, nage]`. Standard deviation of length at age.
+#' Used with `LenAge` to convert between age and length.
+#' @slot LFS Numeric. Starting value for the length of full selectivity, used for the length-based selectivity
+#' functions when `RCMcontrol@@start$vul_par` or `RCMcontrol@@start$ivul_par` is not provided.
+#' @slot L5 Numeric. Starting value for the length of 5% selectivity. Same use as `LFS`. Must be less than `LFS`.
+#' @slot Vmaxlen Numeric. Starting value for selectivity at `Linf` (or `maxage`) for the dome selectivity functions (0-1).
+#'
+#' @seealso [FitRCM] [RCMcontrol-class] [RCMdata-class]
+#' @author Q. Huynh
+#' @export RCMinput
+#' @exportClass RCMinput
 RCMinput <- setClass(
   "RCMinput",
   slots = c(
@@ -360,3 +469,54 @@ RCMinput <- setClass(
 )
 
 setMethod("initialize", "RCMinput", function(.Object, ...) default_initialize(.Object, ...))
+
+#' Class-`RCMfit`
+#'
+#' An S4 class for the output from [FitRCM] containing TMB objects, optimization output, and estimated state variables.
+#'
+#' @name RCMfit-class
+#' @docType class
+#' 
+#' @slot obj TMB object returned by [TMB::MakeADFun()]
+#' @slot opt Output of [stats::nlminb()]
+#' @slot SD Output of [TMB::sdreport()] with parameter estimates and standard errors
+#' @slot report A list of model output from `obj$report()` evaluated at the best parameter values and post-hoc update.
+#' @seealso [FitRCM] [RCM]
+#' @author Q. Huynh
+#' @export RCMfit
+#' @exportClass RCMfit
+RCMfit <- setClass(
+  "RCMfit", 
+  slots = c(obj = "list", opt = "optAssess", SD = "sdreportAssess", report = "list")
+)
+
+setMethod("initialize", "RCMfit", function(.Object, ...) default_initialize(.Object, ...))
+
+#' Class-`RCMconvert`
+#'
+#' An S4 class for processing [RCM] output and conversion to a legacy operating model.
+#'
+#' @name RCMconvert-class
+#' @docType class
+#' 
+#' @slot max_F Numeric, maximum fishing mortality to pass to operating model
+#' @slot nsim Integer, number of simulations
+#' @slot proyears Integer, number of projection years
+#' @slot drop_nonconv Logical, whether to drop non-converged fits of the RCM, including fits where F = NA.
+#' @slot drop_highF Logical, whether to drop fits of the RCM where F = max_F.
+#' @slot resample Logical. If TRUE, RCM fits the model and samples parameters from the covariance matrix to create the operating model simulations.
+#' @seealso [RCM]
+#' @author Q. Huynh
+#' @export RCMconvert
+#' @exportClass RCMconvert
+RCMconvert <- setClass(
+  "RCMconvert", 
+  slots = c(
+    max_F = "numeric",
+    nsim = "numeric",
+    proyears = "numeric",
+    drop_nonconv = "logical",
+    drop_highF = "logical",
+    resample = "logical"
+  )
+)

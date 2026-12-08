@@ -118,10 +118,10 @@ out <- RCM(OM, RCM_data,
 saveRDS(out, file = "tests/pcod/pcod-RCM.rds")
 
 out <- readRDS("tests/pcod/pcod-RCM2.rds")
-summary(out@mean_fit$SD) # Parameter estimates
-plot(1956:2021, out@mean_fit$report$E, typ = 'o', xlab = "Year", ylab = "SSB")
-abline(h = out@mean_fit$report$E0_SR) # SSB0
-out@mean_fit$report$CR
+summary(out@mean_fit@SD) # Parameter estimates
+plot(1956:2021, out@mean_fit@report$E, typ = 'o', xlab = "Year", ylab = "SSB")
+abline(h = out@mean_fit@report$E0_SR) # SSB0
+out@mean_fit@report$CR
 
 
 out <- RCM(OM, RCM_data, 
@@ -182,10 +182,10 @@ compare_RCM(out, out_age3, scenario = list(names = c("Age-2 maturity", "Age-3 ma
 saveRDS(out, file = "tests/pcod/pcod-RCM2.rds")
 
 out <- readRDS("tests/pcod/pcod-RCM2.rds")
-summary(out@mean_fit$SD) # Parameter estimates
-plot(1956:2021, out@mean_fit$report$E, typ = 'o', xlab = "Year", ylab = "SSB")
-abline(h = out@mean_fit$report$E0_SR) # SSB0
-out@mean_fit$report$CR
+summary(out@mean_fit@SD) # Parameter estimates
+plot(1956:2021, out@mean_fit@report$E, typ = 'o', xlab = "Year", ylab = "SSB")
+abline(h = out@mean_fit@report$E0_SR) # SSB0
+out@mean_fit@report$CR
 
 plot(out, compare = FALSE, s_name = survey_name)
 

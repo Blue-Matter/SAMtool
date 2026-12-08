@@ -78,6 +78,11 @@
   lbin <- LengthBins$lbin
   lbinmid <- LengthBins$lbinmid
   nlbin <- LengthBins$nlbin
+  if (!nlbin && length(StockPars$CAL_binsmid)) { # No length data: use OM length bins (needed for length-based selectivity)
+    lbin <- StockPars$CAL_bins
+    lbinmid <- StockPars$CAL_binsmid
+    nlbin <- length(lbinmid)
+  }
   RCMcontrol <- new(
     "RCMcontrol",
     nyears = OM@nyears,
@@ -112,8 +117,7 @@
     } else {
       1
     },
-    n_itF = if (!is.null(dots$n_itF)) dots$n_itF else 3L,
-    resample = if (!is.null(dots$resample)) dots$resample else FALSE
+    n_itF = if (!is.null(dots$n_itF)) dots$n_itF else 3L
   )
   RCMcontrol <- .CheckRCMcontrol(RCMcontrol, silent = silent)
   
@@ -121,6 +125,16 @@
   RCMdata <- CheckRCMdata(
     RCMdata, nyears = RCMcontrol@nyears, nage = RCMcontrol@nage, nfleet = RCMcontrol@nfleet, 
     condition = RCMcontrol@condition, nsurvey = RCMcontrol@nsurvey, nlbin = RCMcontrol@nlbin, silent = silent
+  )
+  
+  # Settings to convert RCM output to OM
+  RCMconvert <- new(
+    "RCMconvert",
+    nsim = OM@nsim,
+    proyears = OM@proyears,
+    drop_nonconv = drop_nonconv,
+    drop_highF = drop_highF,
+    resample = if (!is.null(dots$resample)) dots$resample else FALSE
   )
   
   # Fit model
@@ -147,25 +161,25 @@
     RCMinput <- .MakeRCMinputLegacyOM(x = 1, StockPars, FleetPars, RCMcontrol@nyears)
     MeanFitOutput <- FitRCM(RCMdata, RCMinput, RCMcontrol)
     
-    if (MeanFitOutput$report$conv) {
-      if (RCMcontrol@resample) { # Re-sample covariance matrix
+    if (MeanFitOutput@report$conv) {
+      if (RCMconvert@resample) { # Re-sample covariance matrix
         .MsgAlert("Sampling covariance matrix for nsim = {nsim} replicates...", type = "info", silent = silent)
-        MVNsamps <- mvtnorm::rmvnorm(nsim, MeanFitOutput$opt$par, MeanFitOutput$SD$cov.fixed, checkSymmetry = FALSE)
+        MVNsamps <- mvtnorm::rmvnorm(nsim, MeanFitOutput@opt$par, MeanFitOutput@SD$cov.fixed, checkSymmetry = FALSE)
         RCMReport <- .lapply(
-          seq_len(nsim), .GenerateRCMReportSamples, samps = MVNsamps, obj = MeanFitOutput$obj, conv = MeanFitOutput$report$conv
+          seq_len(nsim), .GenerateRCMReportSamples, samps = MVNsamps, obj = MeanFitOutput@obj, conv = MeanFitOutput@report$conv
         )
       } else {
         .MsgAlert("Model converged and will be replicated for all simulations.", type = "info", silent = silent)
-        RCMReport <- list(MeanFitOutput$report) 
+        RCMReport <- list(MeanFitOutput@report) 
       }
     } else {
       .MsgAlert("Model did not converge. Returning the mean-fit model for evaluation.", type = "warning")
-      if (RCMcontrol@resample) .MsgAlert("Could not sample covariance matrix.", type = "warning")
-      RCMReport <- list(MeanFitOutput$report)
+      if (RCMconvert@resample) .MsgAlert("Could not sample covariance matrix.", type = "warning")
+      RCMReport <- list(MeanFitOutput@report)
     }
     
     RCMFits <- list(MeanFitOutput) # Length 1
-    conv <- rep(MeanFitOutput$report$conv, nsim)
+    conv <- rep(MeanFitOutput@report$conv, nsim)
     
   } else {
     .MsgAlert("Fitting model ({nsim} simulations) ...", type = "info", silent = silent)
@@ -202,27 +216,27 @@
       RCMinputMean <- .MakeRCMinputLegacyOM(x = seq_len(nsim), StockPars, FleetPars, RCMcontrol@nyears)
       MeanFitOutput <- FitRCM(RCMdata, RCMinputMean, RCMcontrol)
       
-      if (!MeanFitOutput$report$conv) .MsgAlert("Mean fit model did not converge.", type = "warning")
+      if (!MeanFitOutput@report$conv) .MsgAlert("Mean fit model did not converge.", type = "warning")
     } else {
       MeanFitOutput <- list()
     }
     
-    conv <- vapply(RCMFits, function(x) x$report$conv, logical(1))
-    if (RCMcontrol@resample) {
+    conv <- vapply(RCMFits, function(x) x@report$conv, logical(1))
+    if (RCMconvert@resample) {
       .MsgAlert("Sampling covariance matrix once for each replicate...", type = "info", silent = silent)
       if (any(!conv)) .MsgAlert("(will not sample non-converged simulations)", type = "info", silent = silent)
       
       .ResampleRCMStochastic <- function(RCMFit) {
-        if (RCMFit$report$conv) {
-          samps <- mvtnorm::rmvnorm(1, RCMFit$opt$par, RCMFit$SD$cov.fixed, checkSymmetry = FALSE)
-          .GenerateRCMReportSamples(1, samps = samps, obj = RCMFit$obj, conv = RCMFit$report$conv)
+        if (RCMFit@report$conv) {
+          samps <- mvtnorm::rmvnorm(1, RCMFit@opt$par, RCMFit@SD$cov.fixed, checkSymmetry = FALSE)
+          .GenerateRCMReportSamples(1, samps = samps, obj = RCMFit@obj, conv = RCMFit@report$conv)
         } else {
-          RCMFit[["report"]]
+          RCMFit@report
         }
       }
       RCMReport <- .lapply(RCMFits, .ResampleRCMStochastic)
     } else {
-      RCMReport <- lapply(RCMFits, getElement, "report")
+      RCMReport <- lapply(RCMFits, slot, "report")
     }
   }
   
@@ -246,12 +260,12 @@
       .MsgAlert("Non-converged for all iterations. Returning all for evaluation.", type = "warning", silent = silent)
     } else if (sum(conv) < nsim) {
       .MsgAlert("Non-converged iteration(s): {.val {which(!conv)}}", type = "warning", silent = silent)
-      if (drop_nonconv) {
+      if (RCMconvert@drop_nonconv) {
         .MsgAlert("Non-converged iterations will be removed.", type = "info", silent = silent)
-        keep <- conv
+        keep <- conv & !NaF
       }
     }
-    if (any(highF) && drop_highF) {
+    if (any(highF) && RCMconvert@drop_highF) {
       if (sum(keep & !highF)) {
         keep <- keep & !highF
         .MsgAlert("High F iterations will be removed.", type = "info", silent = silent)
@@ -261,7 +275,7 @@
   
   ### Get parameters to update OM
   newOM <- RCMUpdateLegacyOM(
-    OM, RCMReport, StockPars, obj_data = RCMFits[[1]]$obj$env$data, proyears = OM@proyears, nsim = nsim, silent = silent
+    OM, RCMReport, StockPars, obj_data = RCMFits[[1]]@obj$env$data, proyears = RCMconvert@proyears, nsim = RCMconvert@nsim, silent = silent
   )
   
   ### Output S4 object
@@ -282,7 +296,7 @@
   } else {
     output@report <- RCMReport # Identical sims, a single report applies to all simulations
   }
-  output@config <- list(RCMcontrol = RCMcontrol, drop_sim = which(!keep))
+  output@config <- list(drop_sim = which(!keep), RCMcontrol = RCMcontrol, RCMconvert = RCMconvert)
   
   if (sum(RCMdata@Chist > 0, na.rm = TRUE) || RCMcontrol@nsurvey > 0) {
     output@OM@cpars$Data <- RCMdata2LegacyData(RCMdata, RCMcontrol, report = output@report, silent = silent)
@@ -702,7 +716,7 @@ process_AddIndV <- function(sur, report, s_sel, n_age, nfleet, nyears) { # Retur
 RCM_retro <- function(x, nyr = 5, y, cores = 1) {
   if (!length(x@mean_fit)) cli::cli_abort("Re-run RCM() with argument `mean_fit = TRUE`")
   
-  data <- x@mean_fit$obj$env$data
+  data <- x@mean_fit@obj$env$data
   n_y <- data$n_y
   
   if (missing(y)) y <- seq(0, nyr)
@@ -719,11 +733,11 @@ RCM_retro <- function(x, nyr = 5, y, cores = 1) {
   
   new_args <- lapply(n_y - y, RCM_retro_subset, 
                      data = data, 
-                     params = clean_tmb_parameters(x@mean_fit$obj), 
-                     map = x@mean_fit$obj$env$map)
+                     params = clean_tmb_parameters(x@mean_fit@obj), 
+                     map = x@mean_fit@obj$env$map)
   lapply_fn <- function(i, new_args, x, n_y) {
     obj2 <- MakeADFun(data = new_args[[i]]$data, parameters = new_args[[i]]$params, map = new_args[[i]]$map,
-                      random = x@mean_fit$obj$env$random, DLL = "SAMtool", silent = TRUE)
+                      random = x@mean_fit@obj$env$random, DLL = "SAMtool", silent = TRUE)
     if (any(new_args[[i]]$data$condition == 1L)) {
       if (any(is.na(obj2$report(obj2$par)$F)) || any(is.infinite(obj2$report(obj2$par)$F))) {
         for(ii in 1:10) {
@@ -850,10 +864,10 @@ profile_likelihood_RCM <- function(x, cores = 1, ...) {
     cli::cli_abort("Cannot find likelihood weights from model fit.")
   }
   
-  new_args <- list(data = x@mean_fit$obj$env$data,
-                   params = clean_tmb_parameters(x@mean_fit$obj),
-                   map = x@mean_fit$obj$env$map,
-                   random = x@mean_fit$obj$env$random)
+  new_args <- list(data = x@mean_fit@obj$env$data,
+                   params = clean_tmb_parameters(x@mean_fit@obj),
+                   map = x@mean_fit@obj$env$map,
+                   random = x@mean_fit@obj$env$random)
   
   if (!is.null(dots$D)) {
     if (length(dots) > 1) .MsgAlert("Only doing depletion profile...", type = "info")
@@ -913,7 +927,7 @@ profile_likelihood_RCM <- function(x, cores = 1, ...) {
       new_args$data$sigma_I <- cbind(new_args$data$sigma_I, SSB_Isd)
       
       obj2 <- MakeADFun(data = new_args$data, parameters = new_args$params, map = new_args$map,
-                        random = x@mean_fit$obj$env$random, DLL = "SAMtool", silent = TRUE)
+                        random = x@mean_fit@obj$env$random, DLL = "SAMtool", silent = TRUE)
       mod <- optimize_TMB_model(obj2, control = list(iter.max = 2e+05, eval.max = 4e+05), do_sd = FALSE)
       report <- obj2$report(obj2$env$last.par.best)
       RCM_get_likelihoods(report, LWT = LWT, f_name = paste0("Fleet_", 1:new_args$data$nfleet),
@@ -982,9 +996,9 @@ profile_likelihood_RCM <- function(x, cores = 1, ...) {
   profile_grid <- cbind(profile_grid, prof[, prof_out] %>% as.data.frame())
   
   if (!is.null(dots$D)) {
-    MLE <- x@mean_fit$report$E[n_y]/x@mean_fit$report$E0_SR
+    MLE <- x@mean_fit@report$E[n_y]/x@mean_fit@report$E0_SR
   } else {
-    MLE <- vapply(profile_par, function(xx) getElement(x@mean_fit$report, xx), numeric(1))
+    MLE <- vapply(profile_par, function(xx) getElement(x@mean_fit@report, xx), numeric(1))
   }
   
   output <- new("prof", Model = "RCM", Par = profile_par, MLE = MLE, grid = profile_grid)

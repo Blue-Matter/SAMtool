@@ -281,16 +281,35 @@ int_sel <- function(selectivity, RCMdata, silent = FALSE) {
 
 
 
-#' @rdname RCM-legacy
-#' @param RCMdata An [RCMdata-class] object.
+#' @rdname CheckRCMdata
+#' @param OM An legacy [MSEtool::OM-class] object
 #' @export
 check_RCMdata <- function(RCMdata, OM, condition = "catch", silent = FALSE) {
-  .Deprecated("CheckRCMdata")
+  .Defunct("CheckRCMdata()")
   invisible()
 }
 
-CheckRCMdata <- function(RCMdata, nyears, nage, nfleet = 1, condition = "catch", nsurvey = 0, nlbin = 0,
-                         silent = FALSE) {
+#' Check RCM data inputs
+#'
+#' Checks the dimensions and values of an [RCMdata-class] object against model dimensions, prior to fitting in [FitRCM].
+#' The previous function `check_RCMdata()` is defunct.
+#' 
+#' @param RCMdata An [RCMdata-class] object.
+#' @param nyears Integer, the number of years in the model.
+#' @param nage Integer, the number of age classes.
+#' @param nfleet Integer, the number of fishing fleets.
+#' @param condition Character vector, length `nfleet`. What the model is conditioned on for each fleet: `"catch"`, `"catch2"`, or `"effort"`.
+#' See slot `condition` in [RCMcontrol-class].
+#' @param nsurvey Integer, the number of indices of abundance.
+#' @param nlbin Integer, the number of length bins for the length compositions.
+#' @param silent Logical, whether to hide console messages.
+#' @return An updated [RCMdata-class] object
+#'
+#' @seealso [RCMdata-class] [FitRCM] [RCM]
+#' @author Q. Huynh
+#' @export
+CheckRCMdata <- function(RCMdata, nyears, nage, nfleet = 1, condition = rep("catch", nfleet),
+                         nsurvey = 0, nlbin = 0, silent = FALSE) {
   condition <- match.arg(condition, choices = c("catch", "catch2", "effort"), several.ok = TRUE)
   .MsgAlert("Checking data...", type = "info", silent = silent)
   
@@ -302,11 +321,11 @@ CheckRCMdata <- function(RCMdata, nyears, nage, nfleet = 1, condition = "catch",
     if (!is.matrix(RCMdata@Chist)) RCMdata@Chist <- matrix(RCMdata@Chist, ncol = 1)
     
     if (nrow(RCMdata@Chist) != nyears) {
-      cli::cli_abort("nrow(RCMdata@Chist) is not equal to nyears {.val nyears}.")
+      cli::cli_abort("nrow(RCMdata@Chist) is not equal to nyears {.val {nyears}}.")
     }
     
     if (ncol(RCMdata@Chist) != nfleet) {
-      cli::cli_abort("nrow(RCMdata@Chist) is not equal to nfleet {.val nfleet}.")
+      cli::cli_abort("ncol(RCMdata@Chist) is not equal to nfleet {.val {nfleet}}.")
     }
     
     if (all(grepl("catch", condition))) RCMdata@Ehist <- matrix(0, nyears, nfleet)
@@ -330,8 +349,8 @@ CheckRCMdata <- function(RCMdata, nyears, nage, nfleet = 1, condition = "catch",
     # Convert single fleet inputs to multiple fleet, e.g. matrices to arrays
     if (!is.matrix(RCMdata@Ehist)) RCMdata@Ehist <- matrix(RCMdata@Ehist, ncol = 1)
     
-    if (nrow(RCMdata@Ehist) != nyears) cli::cli_abort("nrow(RCMdata@Ehist) is not equal to nyears {.val nyears}.")
-    if (ncol(RCMdata@Ehist) != nfleet) cli::cli_abort("nrow(RCMdata@Ehist) is not equal to nfleet {.val nfleet}.")
+    if (nrow(RCMdata@Ehist) != nyears) cli::cli_abort("nrow(RCMdata@Ehist) is not equal to nyears {.val {nyears}}.")
+    if (ncol(RCMdata@Ehist) != nfleet) cli::cli_abort("ncol(RCMdata@Ehist) is not equal to nfleet {.val {nfleet}}.")
     
     #if (length(condition) == 1) {
     #  RCMdata@Misc$condition <- condition <- rep(condition, nfleet)
@@ -412,7 +431,7 @@ CheckRCMdata <- function(RCMdata, nyears, nage, nfleet = 1, condition = "catch",
     }
     
     if (is.matrix(RCMdata@Index)) {
-      if (nrow(RCMdata@Index) != nyears) cli::cli_abort("Number of rows of Index matrix does not equal nyears ({RCMdata@Misc$nyears}). NAs are acceptable.")
+      if (nrow(RCMdata@Index) != nyears) cli::cli_abort("Number of rows of Index matrix does not equal nyears ({nyears}). NAs are acceptable.")
       if (ncol(RCMdata@Index) != nsurvey) cli::cli_abort("Number of columns of Index matrix does not equal nsurvey ({nsurvey}).")
     } else {
       cli::cli_abort("Index is neither a vector nor a matrix.")
@@ -490,7 +509,7 @@ CheckRCMdata <- function(RCMdata, nyears, nage, nfleet = 1, condition = "catch",
     
     if (dim(RCMdata@CAL)[1] != nyears) cli::cli_abort("Number of CAL rows ({dim(RCMdata@CAL)[1]}) does not equal nyears ({nyears}).")
     if (dim(RCMdata@CAL)[2] != nlbin) cli::cli_abort("Number of CAL columns ({dim(RCMdata@CAL)[2]}) does not equal number of length bins {nlbin}.")
-    if (dim(RCMdata@CAL)[3] != nfleet) cli::cli_abort("Number of CAL slices ({dim(RCMdata@CAA)[3]}) does not equal nfleet ({nfleet}).")
+    if (dim(RCMdata@CAL)[3] != nfleet) cli::cli_abort("Number of CAL slices ({dim(RCMdata@CAL)[3]}) does not equal nfleet ({nfleet}).")
     RCMdata@CAL <- apply(RCMdata@CAL, c(1, 3), .RCMdata_find_na_comp) %>% aperm(c(2, 1, 3))
     
     if (!length(RCMdata@CAL_ESS)) {
@@ -562,7 +581,7 @@ CheckRCMdata <- function(RCMdata, nyears, nage, nfleet = 1, condition = "catch",
   if (!length(RCMdata@E_eq)) RCMdata@E_eq <- rep(0, nfleet)
   if (any(condition == "effort")) {
     if (length(RCMdata@E_eq) == 1) RCMdata@E_eq <- rep(RCMdata@E_eq, nfleet)
-    if (length(RCMdata@E_eq) < nfleet) cli::cli_abort("E_eq needs to be of length nfleet ({nfleet}).")
+    if (length(RCMdata@E_eq) != nfleet) cli::cli_abort("E_eq needs to be of length nfleet ({nfleet}).")
     if (any(RCMdata@E_eq > 0)) {
       .MsgAlert("Equilibrium effort was detected. The corresponding equilibrium F will be estimated for fleets: {grep(\"effort\", condition)}", 
                 type = "info", silent = silent)
@@ -612,7 +631,7 @@ CheckRCMdata <- function(RCMdata, nyears, nage, nfleet = 1, condition = "catch",
       RCMdata@IAL_ESS <- matrix(RCMdata@IAL_ESS, ncol = 1)
     } else if (is.matrix(RCMdata@IAL_ESS)) {
       if (nrow(RCMdata@IAL_ESS) != nyears) cli::cli_abort("Number of rows of IAL_ESS matrix does not equal nyears ({nyears}).")
-      if (ncol(RCMdata@IAL_ESS) != nsurvey) cli::cli_abort("Number of columns of IAL_ESS matrix does not equal nfleet ({nsurvey}).")
+      if (ncol(RCMdata@IAL_ESS) != nsurvey) cli::cli_abort("Number of columns of IAL_ESS matrix does not equal nsurvey ({nsurvey}).")
     } else cli::cli_abort("IAL_ESS is neither a vector nor a matrix.")
     
     # Check if IAL_ESS > 0 if there are no data

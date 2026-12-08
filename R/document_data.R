@@ -15,7 +15,7 @@
 #' A list containing an operating model, data set, and priors for updating the operating model
 #' using the conditioning model [RCM].
 #'
-#' @format A list containing an object of class [MSEtool::OM-class], [RCMdata-class], and a list of priors
+#' @format A list containing an object of class legacy [MSEtool::OM-class], [RCMdata-class], and a list of priors
 #' for index catchability.
 #' 
 #' @references

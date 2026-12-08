@@ -6,12 +6,12 @@
 \alias{RCModel}
 \title{Class-\code{RCModel}}
 \description{
-An S4 class for the output from \link{RCM}.
+An S4 class for the output from \link{RCM} containing an updated legacy operating model and estimated state variables, potentially from many model fits.
 }
 \section{Slots}{
 
 \describe{
-\item{\code{OM}}{An updated operating model, class \link[MSEtool:OM-class]{MSEtool::OM}.}
+\item{\code{OM}}{An updated legacy operating model, class \link[MSEtool:OM-class]{MSEtool::OM}.}
 
 \item{\code{SSB}}{A matrix of estimated spawning biomass with \code{OM@nsim} rows and \code{OM@nyears+1} columns.}
 
@@ -81,7 +81,7 @@ An S4 class for the output from \link{RCM}.
 \item opt - a list with components from calling \code{\link[stats:nlminb]{stats::nlminb()}} to \code{obj}.
 \item SD - a list (class sdreport) with parameter estimates and their standard errors, obtained from
 \code{\link[TMB:sdreport]{TMB::sdreport()}}.
-\item report - a list of model output reported from the TMB executable, i.e. \code{obj$report()}. See Misc.
+\item report - a list of model output reported from the TMB executable, i.e. \code{obj$report()}. See \code{report} slot.
 }}
 
 \item{\code{data}}{A \link[=RCMdata-class]{RCMdata} object containing data inputs for the RCM.}
@@ -89,6 +89,8 @@ An S4 class for the output from \link{RCM}.
 \item{\code{config}}{A list describing configuration of the RCM:
 \itemize{
 \item drop_sim - a vector of simulations that were dropped for the output
+\item RCMcontrol - \link[=RCMcontrol-class]{RCMcontrol} object
+\item RCMconvert - \link[=RCMconvert-class]{RCMconvert} object
 }}
 
 \item{\code{Misc}}{Slot for miscellaneous information for the user. Currently unused.}

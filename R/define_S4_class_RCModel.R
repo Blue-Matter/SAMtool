@@ -1,12 +1,12 @@
 
 #' Class-`RCModel`
 #'
-#' An S4 class for the output from [RCM].
+#' An S4 class for the output from [RCM] containing an updated legacy operating model and estimated state variables, potentially from many model fits.
 #'
 #' @name RCModel-class
 #' @docType class
 #'
-#' @slot OM An updated operating model, class [MSEtool::OM-class].
+#' @slot OM An updated legacy operating model, class [MSEtool::OM-class].
 #' @slot SSB A matrix of estimated spawning biomass with `OM@@nsim` rows and `OM@@nyears+1` columns.
 #' @slot NAA An array for the predicted numbers at age with dimension `OM@@nsim`, `OM@@nyears+1`, and `OM@@maxage+1`.
 #' @slot CAA An array for the predicted catch at age with dimension `OM@@nsim`, `OM@@nyears`, `OM@@maxage`, and nfleet.
@@ -70,12 +70,14 @@
 #' \item opt - a list with components from calling [stats::nlminb()] to `obj`.
 #' \item SD - a list (class sdreport) with parameter estimates and their standard errors, obtained from
 #' [TMB::sdreport()].
-#' \item report - a list of model output reported from the TMB executable, i.e. `obj$report()`. See Misc.
+#' \item report - a list of model output reported from the TMB executable, i.e. `obj$report()`. See `report` slot.
 #' }
 #' @slot data A [RCMdata-class] object containing data inputs for the RCM.
 #' @slot config A list describing configuration of the RCM:
 #' \itemize{
 #' \item drop_sim - a vector of simulations that were dropped for the output
+#' \item RCMcontrol - [RCMcontrol-class] object
+#' \item RCMconvert - [RCMconvert-class] object
 #' }
 #' @slot Misc Slot for miscellaneous information for the user. Currently unused.
 #'
@@ -86,7 +88,7 @@
 RCModel <- setClass(
   "RCModel", 
   slots = c(OM = "ANY", SSB = "matrix", NAA = "array",
-            CAA = "array", CAL = "array", conv = "logical", report = "list", mean_fit = "list",
+            CAA = "array", CAL = "array", conv = "logical", report = "list", mean_fit = "ANY",
             data = "ANY", config = "ANY", Misc = "ANY")
 )
 
@@ -160,6 +162,7 @@ setMethod("plot", signature(x = "RCModel", y = "missing"),
             OM_exists <- inherits(x@OM, "OM") && length(x@OM@cpars) > 0
             
             if (OM_exists) {
+              if (length(x@report) == 1 && x@OM@nsim > 1) x@report <- rep(x@report, x@OM@nsim) # Identical sims
               x@OM <- MSEtool::SubCpars(x@OM, sims)
               x@report <- x@report[sims]
               
@@ -175,12 +178,8 @@ setMethod("plot", signature(x = "RCModel", y = "missing"),
               } else {
                 scenario$col_legend <- scenario$col
               }
-              
-              if (is.null(Year)) Year <- seq(x@OM@CurrentYr - x@OM@nyears + 1, x@OM@CurrentYr)
-            } else {
-              if (is.null(Year)) Year <- seq_len(x@data@Misc$nyears)
             }
-            
+            if (is.null(Year)) Year <- seq(x@config$RCMcontrol@CurrentYr - x@config$RCMcontrol@nyears + 1, x@config$RCMcontrol@CurrentYr)
             if (is.null(Age)) Age <- seq(x@config$RCMcontrol@minage, x@config$RCMcontrol@maxage)
             Yearplusone <- c(Year, max(Year) + 1)
             
@@ -336,14 +335,15 @@ compare_RCM <- function(..., compare = FALSE, filename = "compare_RCM", dir = te
   x <- new(
     "RCModel",
     OM = dots[[1]]@OM,
-    SSB = sapply(dots, function(i) i@mean_fit$report$E) %>% t(),
-    NAA = sapply(dots, function(i) i@mean_fit$report$N, simplify = "array") %>% aperm(c(3, 1, 2)),
-    CAA = sapply(dots, function(i) i@mean_fit$report$CAApred, simplify = "array") %>% aperm(c(4, 1, 2, 3)),
-    CAL = sapply(dots, function(i) i@mean_fit$report$CALpred, simplify = "array") %>% aperm(c(4, 1, 2, 3)),
-    conv = sapply(dots, function(i) i@mean_fit$report$conv),
-    report = lapply(dots, function(i) i@mean_fit$report),
+    SSB = sapply(dots, function(i) i@mean_fit@report$E) %>% t(),
+    NAA = sapply(dots, function(i) i@mean_fit@report$N, simplify = "array") %>% aperm(c(3, 1, 2)),
+    CAA = sapply(dots, function(i) i@mean_fit@report$CAApred, simplify = "array") %>% aperm(c(4, 1, 2, 3)),
+    CAL = sapply(dots, function(i) i@mean_fit@report$CALpred, simplify = "array") %>% aperm(c(4, 1, 2, 3)),
+    conv = sapply(dots, function(i) i@mean_fit@report$conv),
+    report = lapply(dots, function(i) i@mean_fit@report),
     mean_fit = list(),
     data = dots[[1]]@data, # Assumes data are identical among scenarios
+    config = dots[[1]]@config,
     Misc = NULL
   )
   x@OM@nsim <- length(x@report)
@@ -352,14 +352,14 @@ compare_RCM <- function(..., compare = FALSE, filename = "compare_RCM", dir = te
     if (inherits(x@OM, "OM") && length(x@OM@cpars) > 0) {
       Year <- seq(x@OM@CurrentYr - x@OM@nyears + 1, x@OM@CurrentYr)
     } else {
-      Year <- seq_len(x@data@Misc$nyears)
+      Year <- seq_len(x@config$RCMcontrol@nyears)
     }
   }
-  if (is.null(Age)) Age <- seq(0, x@data@Misc$maxage)
+  if (is.null(Age)) Age <- seq(x@config$RCMcontrol@minage, x@config$RCMcontrol@maxage)
   Yearplusone <- c(Year, max(Year) + 1)
   
-  nfleet <- vapply(dots, function(x) x@data@Misc$nfleet, numeric(1)) %>% unique()
-  nsurvey <- vapply(dots, function(x) x@data@Misc$nsurvey, numeric(1)) %>% unique()
+  nfleet <- vapply(dots, function(x) x@config$RCMcontrol@nfleet, numeric(1)) %>% unique()
+  nsurvey <- vapply(dots, function(x) x@config$RCMcontrol@nsurvey, numeric(1)) %>% unique()
   
   if (length(nfleet) > 1) cli::cli_abort("Number of fleets {.val {nfleet}} differ among models")
   if (length(nsurvey) > 1) cli::cli_abort("Number of surveys {.val {nsurvey}} differ among models")

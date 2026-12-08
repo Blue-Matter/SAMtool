@@ -50,8 +50,8 @@
 
     report <- fit@report
     if (length(report) == 1 && nrow(fit@SSB) > 1) report <- rep(report, nrow(fit@SSB))
-    nyears <- fit@data@Misc$nyears
-    nfleet <- fit@data@Misc$nfleet
+    nyears <- fit@config$RCMcontrol@nyears
+    nfleet <- fit@config$RCMcontrol@nfleet
     nAge <- ncol(report[[1]]$N)
     members <- units[[u]]$stocks
     devs <- .FitRecDevs(fit, nAge, Years)
@@ -122,12 +122,12 @@
   type <- unlist(lapply(idx, function(sl) rep(sl, length(methods::slot(data, sl)@Name))))
   if (!length(nms)) return(OM)
 
-  s_sel <- fit@data@Misc$s_selectivity %||% "B"
+  s_sel <- fit@config$RCMcontrol@s_selectivity %||% "B"
   if (length(s_sel) == 1) s_sel <- rep(s_sel, length(nms))
   Complex <- unit$complex
   si <- match(unit$stocks[1], MSEtool::StockNames(OM))
   Ages <- as.character(OM@Stock[[si]]@Ages@Classes)
-  nyears <- fit@data@Misc$nyears
+  nyears <- fit@config$RCMcontrol@nyears
   fleet_names <- names(OM@Fleet[[si]])
 
   for (i in seq_along(nms)) {

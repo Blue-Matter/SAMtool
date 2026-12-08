@@ -161,7 +161,7 @@ plot_RCM_SPR(x, type = "dyn", Year = Year, scenario = scenario)
 
 ```{r, results="asis"}
 if (length(x@mean_fit)) {
-  sdreport_int(x@mean_fit$SD) %>% signif(3) %>% as.data.frame()
+  sdreport_int(x@mean_fit@SD) %>% signif(3) %>% as.data.frame()
 } else {
   "No model found. Re-run RCM() with argument mean_fit = TRUE"
 }
@@ -171,7 +171,7 @@ if (length(x@mean_fit)) {
 
 ```{r, fig.cap = "Length-at-age in last historical year."}
 if (length(x@mean_fit)) {
-  d <- x@mean_fit$obj$env$data
+  d <- x@mean_fit@obj$env$data
   nyears <- d$n_y
   plot_generic_at_age(Age, d$len_age[nyears, ], label = "Length-at-age")
 }
@@ -206,7 +206,7 @@ if (length(x@mean_fit)) plot_generic_at_age(Age, d$fec[nyears, ], label = "Fecun
 ```
 
 ```{r, fig.cap="Natural mortality in last historical year."}
-if (length(x@mean_fit)) plot_generic_at_age(Age, x@mean_fit$report$M[nyears, ], label = "Natural mortality")
+if (length(x@mean_fit)) plot_generic_at_age(Age, x@mean_fit@report$M[nyears, ], label = "Natural mortality")
 ```
 
 ```{r, fig.cap = "Annual natural mortality at age."}
@@ -223,7 +223,7 @@ if (length(x@mean_fit)) plot_RCM_Catchsummary(x, Year, f_name)
 
 ```{r, fig.cap = "Terminal year selectivity by fleet."}
 if (length(x@mean_fit)) {
-  report1 <- x@mean_fit$report
+  report1 <- x@mean_fit@report
   plot_assess_fsel(report1, f_name, Age)
 }
 ```
@@ -287,7 +287,7 @@ if (length(x@mean_fit)) plot_assess_timeseries(report1, "R", label = "Recruitmen
 
 ```{r, fig.cap="Time series of recruitment deviations with 95% confidence intervals."}
 if (length(x@mean_fit)) {
-  SE <- as.list(x@mean_fit$SD, "Std. Error")$log_rec_dev
+  SE <- as.list(x@mean_fit@SD, "Std. Error")$log_rec_dev
   plot_assess_recdev(report1$log_rec_dev, SE, Year)
 }
 ```
@@ -343,7 +343,7 @@ if (length(x@mean_fit)) nll$lwt_index
 
 ```{r, results="asis"}
 if (length(x@mean_fit)) {
-  corr.fixed <- x@mean_fit$SD$env$corr.fixed
+  corr.fixed <- x@mean_fit@SD$env$corr.fixed
   namescor <- SAMtool:::make_unique_names(rownames(corr.fixed))
   corr.with.names <- structure(
     round(corr.fixed, 2), 

@@ -392,6 +392,23 @@
 }
 
 #' Individual fit with Rapid Conditioning Model
+#'
+#' Fits the Rapid Conditioning Model (RCM) once, for a single set of biological parameters. 
+#' Use directly to fit one model without an operating model.
+#'
+#' @param RCMdata [RCMdata-class] object containing data for fitting
+#' @param RCMinput [RCMinput-class] object with the biological parameters (natural mortality, growth, maturity, fecundity, and
+#' stock-recruit parameters) and the selectivity starting values
+#' @param RCMcontrol An [RCMcontrol-class] object with the model structure and fitting options
+#'
+#' @return A class [RCMfit-class] object containing the following slots:
+#' - `obj` TMB object returned by [TMB::MakeADFun()]
+#' - `opt` Output of [stats::nlminb()]
+#' - `SD` Output of [TMB::sdreport()]
+#' - `report` A list of model output from `obj$report()` evaluated at the best parameter values
+#' 
+#' @seealso [RCM] [RCMdata-class] [RCMinput-class] [RCMcontrol-class]
+#' @author Q. Huynh
 #' @export
 FitRCM <- function(RCMdata, RCMinput, RCMcontrol) {
   
@@ -422,7 +439,14 @@ FitRCM <- function(RCMdata, RCMinput, RCMcontrol) {
   report <- obj$report(obj$env$last.par.best) %>% .RCMPosthocUpdate(obj)
   report$conv <- !is.character(opt) && !is.character(SD) && isTRUE(SD$pdHess)
   
-  return(list(obj = obj, opt = opt, SD = SD, report = report))
+  RCMfit <- new(
+    "RCMfit",
+    obj = obj,
+    opt = opt,
+    SD = SD,
+    report = report
+  )
+  return(RCMfit)
 }
 
 CheckRCMIdenticalSimsLegacy <- function(StockPars, FleetPars, RCMdata, RCMcontrol, dots) {
@@ -549,7 +573,7 @@ RCM_dynamic_SSB0 <- function(obj, par = obj$env$last.par.best) {
   
   spawn_time_frac <- data$spawn_time_frac
   if (spawn_time_frac > 0) {
-    report$E[length(report$E)] <- report$R[length(report$R)] <- NA
+    report$E[length(report$E)] <- report$R[length(report$R)] <- report$B[length(report$B)] <- NA
   }
   if (dynamic_SSB0) {
     report$dynamic_SSB0 <- RCM_dynamic_SSB0(obj, par)

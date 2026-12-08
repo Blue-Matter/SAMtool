@@ -18,7 +18,7 @@ test_that(".stock2OM() produces an OM that passes check_OM_for_sampling()", {
   expect_error(SAMtool:::check_OM_for_sampling(convOM, dummyRCMdata), NA)
 })
 
-test_that(".data2RCMdata() produces an RCMdata object that passes check_RCMdata()", {
+test_that(".data2RCMdata() produces an RCMdata object that passes CheckRCMdata()", {
   new_fixture <- make_new_fixture()
   convOM <- .stock2OM(new_fixture$Stock, new_fixture$Fleet, seed = 1)
   convRCMdata <- .data2RCMdata(new_fixture$data, condition = "catch")
@@ -27,21 +27,22 @@ test_that(".data2RCMdata() produces an RCMdata object that passes check_RCMdata(
   expect_equal(as.numeric(convRCMdata@Chist), Chist_true)
   expect_equal(as.numeric(convRCMdata@Index), Ind_true)
 
-  expect_error(SAMtool:::check_RCMdata(convRCMdata, convOM, condition = "catch", silent = TRUE), NA)
+  expect_error(CheckRCMdata(convRCMdata, nyears = nyears, nage = maxage + 1, nfleet = 1, condition = "catch",
+                            nsurvey = 1, silent = TRUE), NA)
 })
 
 test_that("new stock/fleet/data pathway reproduces legacy OM/RCMdata RCM_int() fit", {
   legacy_fixture <- make_legacy_fixture()
   new_fixture <- make_new_fixture()
 
-  out_legacy <- SAMtool:::RCM_int(OM = legacy_fixture$OM, RCMdata = legacy_fixture$RCMdata,
+  out_legacy <- SAMtool:::.RCMInternalLegacy(OM = legacy_fixture$OM, RCMdata = legacy_fixture$RCMdata,
                                   condition = "catch", selectivity = "logistic", s_selectivity = "B",
                                   silent = TRUE)
 
   convOM <- .stock2OM(new_fixture$Stock, new_fixture$Fleet, seed = 1)
   convRCMdata <- .data2RCMdata(new_fixture$data, condition = "catch")
 
-  out_new <- SAMtool:::RCM_int(OM = convOM, RCMdata = convRCMdata,
+  out_new <- SAMtool:::.RCMInternalLegacy(OM = convOM, RCMdata = convRCMdata,
                                condition = "catch", selectivity = "logistic", s_selectivity = "B",
                                silent = TRUE)
 
@@ -58,8 +59,8 @@ test_that("new stock/fleet/data pathway reproduces legacy OM/RCMdata RCM_int() f
   F_new <- vapply(out_new@report, function(x) x$F, matrix(0, nyears, 1))
   expect_equal(F_new, F_legacy, tolerance = 5e-3)
 
-  vul_legacy <- vapply(out_legacy@report, function(x) x$vul[nyears + 1, , 1], numeric(maxage + 1))
-  vul_new <- vapply(out_new@report, function(x) x$vul[nyears + 1, , 1], numeric(maxage + 1))
+  vul_legacy <- vapply(out_legacy@report, function(x) x$vul[nyears, , 1], numeric(maxage + 1))
+  vul_new <- vapply(out_new@report, function(x) x$vul[nyears, , 1], numeric(maxage + 1))
   expect_equal(vul_new, vul_legacy, tolerance = 5e-3)
 })
 
@@ -69,7 +70,7 @@ test_that(".fit2om() writes the fit back into a valid, non-default om/rcmodel", 
   convOM <- .stock2OM(new_fixture$Stock, new_fixture$Fleet, seed = 1)
   convRCMdata <- .data2RCMdata(new_fixture$data, condition = "catch")
 
-  fit <- SAMtool:::RCM_int(OM = convOM, RCMdata = convRCMdata,
+  fit <- SAMtool:::.RCMInternalLegacy(OM = convOM, RCMdata = convRCMdata,
                            condition = "catch", selectivity = "logistic", s_selectivity = "B",
                            silent = TRUE)
   expect_true(all(fit@conv))
@@ -121,7 +122,7 @@ test_that("RCM2(stock, data = data) reproduces the RCM_int() fit", {
 
   convOM <- .stock2OM(new_fixture$Stock, new_fixture$Fleet, seed = 1)
   convRCMdata <- .data2RCMdata(new_fixture$data, condition = "catch")
-  ref_fit <- SAMtool:::RCM_int(OM = convOM, RCMdata = convRCMdata,
+  ref_fit <- SAMtool:::.RCMInternalLegacy(OM = convOM, RCMdata = convRCMdata,
                                condition = "catch", selectivity = "logistic", s_selectivity = "B",
                                silent = TRUE)
   R0_ref <- vapply(ref_fit@report, getElement, numeric(1), "R0")

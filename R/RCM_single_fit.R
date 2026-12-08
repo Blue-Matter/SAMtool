@@ -106,8 +106,7 @@ RCMSingleFitLegacy <- function(StockPars, RCMdata, condition = "catch", selectiv
     } else {
       1
     },
-    n_itF = if (!is.null(dots$n_itF)) dots$n_itF else 3L,
-    resample = FALSE
+    n_itF = if (!is.null(dots$n_itF)) dots$n_itF else 3L
   )
   RCMcontrol <- .CheckRCMcontrol(RCMcontrol, silent = silent)
   
@@ -120,29 +119,30 @@ RCMSingleFitLegacy <- function(StockPars, RCMdata, condition = "catch", selectiv
   
   .MsgAlert("Fittig model..", silent = silent)
   Fit <- FitRCM(RCMdata, RCMinput, RCMcontrol)
-  conv <- Fit$report$conv
+  conv <- Fit@report$conv
   
-  highF <- any(Fit$report$F >= RCMcontrol@max_F, na.rm = TRUE)
+  highF <- any(Fit@report$F >= RCMcontrol@max_F, na.rm = TRUE)
   if (highF) .MsgAlert("Model had F on the upper boundary.", type = "warning")
   
-  NaF <- any(is.na(Fit$report$F) | is.infinite(Fit$report$F))
+  NaF <- any(is.na(Fit@report$F) | is.infinite(Fit@report$F))
   if (NaF) .MsgAlert("Model had F with NA's", type = "warning")
   
   ### Output S4 object
   output <- new(
     "RCModel", 
     OM = new("OM"), 
-    SSB = matrix(Fit$report$E, 1, nyears+1), 
-    NAA = array(Fit$report$N, c(1, nyears+1, nage)),
-    CAA = array(Fit$report$CAApred, c(1, nyears, nage, nfleet)), 
+    SSB = matrix(Fit@report$E, 1, nyears+1), 
+    NAA = array(Fit@report$N, c(1, nyears+1, nage)),
+    CAA = array(Fit@report$CAApred, c(1, nyears, nage, nfleet)), 
     mean_fit = Fit, 
-    conv = conv, 
-    data = RCMdata
+    conv = conv,
+    data = RCMdata,
+    config = list(drop_sim = integer(0), RCMcontrol = RCMcontrol)
   )
-  if (!is.null(Fit$report$CALpred)) output@CAL <- array(Fit$report$CALpred, c(1, dim(Fit$report$CALpred)))
+  if (!is.null(Fit@report$CALpred)) output@CAL <- array(Fit@report$CALpred, c(1, dim(Fit@report$CALpred)))
   
   # Check whether observed catches match predicted
-  if (!silent && any(RCMcontrol@condition == "catch2")) .CheckRCMPredictedCatch(list(Fit$report), RCMdata, RCMcontrol)
+  if (!silent && any(RCMcontrol@condition == "catch2")) .CheckRCMPredictedCatch(list(Fit@report), RCMdata, RCMcontrol)
   
   .MsgAlert("Complete.", type = "success", silent = silent)
   

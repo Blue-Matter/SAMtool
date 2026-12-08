@@ -133,7 +133,7 @@ plot_RCM_fsel_terminal <- function(x, f = 1, name = paste("Fleet", f), type = c(
   
   RCMdata <- x@data
   if (type == "length") {
-    bl <- x@config@RCMdata@sel_block[, f]
+    bl <- x@config$RCMcontrol@sel_block[, f]
     b <- bl[length(bl)]
     vul <- sapply(x@report, function(i) if (!is.null(i$vul_len)) i$vul_len[, b] else NA)
   } else {
@@ -161,10 +161,6 @@ plot_RCM_fsel_terminal <- function(x, f = 1, name = paste("Fleet", f), type = c(
       legend("topright", legend = scenario$names, col = scenario$col_legend, lty = scenario$lty, lwd = 1, bty = "n")
     }
   }
-  if (length(scenario$names) > 1) {
-    legend("topleft", legend = scenario$names, col = scenario$col_legend, lty = scenario$lty, lwd = 1, bty = "n")
-  }
-  
   invisible()
 }
 
@@ -404,7 +400,7 @@ plot_RCM_index <- function(x, s = 1, name = paste("Index", s), type = c("fit", "
   RCMdata <- x@data
   Iobs <- RCMdata@Index[, s]
   if (mean_fit) {
-    Ipred <- x@mean_fit$report$Ipred[, s]
+    Ipred <- x@mean_fit@report$Ipred[, s]
   } else {
     Ipred <- sapply(x@report, function(i) i$Ipred[, s])
   }
@@ -457,7 +453,7 @@ plot_RCM_index <- function(x, s = 1, name = paste("Index", s), type = c("fit", "
     }
     
     if (mean_fit) {
-      log_like <- sum(x@mean_fit$report$nll_index[, s, 1])
+      log_like <- sum(x@mean_fit@report$nll_index[, s, 1])
     } else {
       log_like <- sapply(x@report, function(i) sum(i$nll_index[, s, 1]))
     }
@@ -592,8 +588,8 @@ plot_RCM_individual_fsel_block <- function(x, f = 1, type = c("length", "age"),
       if (type == "length") {
         Length <- x@config$RCMcontrol@lbinmid
         vul <- lapply(unique(b), function(bb) {
-          if (!is.null(x@mean_fit$report$vul_len)) {
-            x@mean_fit$report$vul_len[, bb]
+          if (!is.null(x@mean_fit@report$vul_len)) {
+            x@mean_fit@report$vul_len[, bb]
           } else {
             NA
           }
@@ -608,7 +604,7 @@ plot_RCM_individual_fsel_block <- function(x, f = 1, type = c("length", "age"),
         if (missing(Age)) Age <- seq_len(nrow(vul)) - 1
         vul <- lapply(unique(b), function(bb) {
           y <- which(b == bb)[1]
-          x@mean_fit$report$vul[y, , f]
+          x@mean_fit@report$vul[y, , f]
         })
         matplot(Age, vul, type = "l", lty = 1, col = cols, ylab = paste(name, "Selectivity"), zero_line = TRUE)
         legend("topleft", legend = Year_legend, col = cols, lty = 1, bty = "n")
@@ -621,7 +617,7 @@ plot_RCM_individual_fsel_block <- function(x, f = 1, type = c("length", "age"),
 
 plot_RCM_individual_index <- function(x, s = 1, s_name = paste("Index", s), resid = FALSE, Year, zoom = FALSE) {
   if (length(x@mean_fit)) {
-    report1 <- x@mean_fit$report
+    report1 <- x@mean_fit@report
     RCMdata <- x@data
     ind <- !is.na(RCMdata@Index[, s])
     
@@ -648,7 +644,7 @@ plot_RCM_individual_agecomp <- function(x, f = 1, s, Year, Age,
                                         plot_type = c("annual", "bubble_data", "bubble_residuals", "mean", "heat_residuals",
                                                       "hist_residuals")) {
   if (length(x@mean_fit)) {
-    report1 <- x@mean_fit$report
+    report1 <- x@mean_fit@report
     RCMdata <- x@data
     
     if (missing(s)) {
@@ -678,7 +674,7 @@ plot_RCM_individual_lencomp <- function(x, f = 1, s, Year,
                                         plot_type = c("annual", "bubble_data", "bubble_residuals", "mean", "heat_residuals",
                                                       "hist_residuals")) {
   if (length(x@mean_fit)) {
-    report1 <- x@mean_fit$report
+    report1 <- x@mean_fit@report
     RCMdata <- x@data
     
     if (missing(s)) {
@@ -711,10 +707,10 @@ plot_RCM_individual_MS <- function(x, f = 1, name = paste("Fleet", f), Year) {
     if (any(!is.na(obs))) {
       type <- x@data@MS_type
       if (type == "length") {
-        pred <- x@mean_fit$report$MLpred[, f]
+        pred <- x@mean_fit@report$MLpred[, f]
         label <- paste("Mean Weight from", name)
       } else {
-        pred <- x@mean_fit$report$MWpred[, f]
+        pred <- x@mean_fit@report$MWpred[, f]
         label <- paste("Mean Length from", name)
       }
       plot_timeseries(Year, obs, pred, NULL, label = label)

@@ -401,7 +401,7 @@ rmd_RCM_Hist_compare <- function() {
 
 rmd_RCM_likelihood_gradients <- function(f_name, s_name, do_index) {
   header <- c("```{r}",
-              "obj <- x@mean_fit$obj",
+              "obj <- x@mean_fit@obj",
               "new_dat <- structure(obj$env$data, check.passed = NULL)",
               "new_dat$nll_gr <- 1L",
               "new_par <- as.list(SD, \"Estimate\") %>% structure(what = NULL)",

@@ -151,7 +151,7 @@ setMethod("simulate", signature(object = "RCModel"),
             comp_vars <- c("CAA", "CAL", "IAA", "IAL")
             Rvars <- paste0(comp_vars, "_hist")
             
-            val <- lapply(1:nsim, RCM_sim, obj = object@mean_fit$obj, process_error = process_error) %>% 
+            val <- lapply(1:nsim, RCM_sim, obj = object@mean_fit@obj, process_error = process_error) %>% 
               structure(names = paste0("sim_", 1:nsim))
             
             # Refit model from simulated model
@@ -163,14 +163,14 @@ setMethod("simulate", signature(object = "RCModel"),
               }
               
               fit <- pbapply::pblapply(1:nsim, function(x) {
-                newdata <- object@mean_fit$obj$env$data
+                newdata <- object@mean_fit@obj$env$data
                 newdata[c(tmbvars, Rvars)] <- val[[x]][c(tmbvars, Rvars)]
-                newparams <- as.list(object@mean_fit$SD, what = "Estimate")
+                newparams <- as.list(object@mean_fit@SD, what = "Estimate")
                 
                 obj2 <- MakeADFun(data = newdata, parameters = newparams, 
-                                  random = object@mean_fit$obj$env$random, map = object@mean_fit$obj$env$map,
+                                  random = object@mean_fit@obj$env$random, map = object@mean_fit@obj$env$map,
                                   DLL = "SAMtool", silent = TRUE)
-                obj2$par[] <- object@mean_fit$obj$par
+                obj2$par[] <- object@mean_fit@obj$par
                 mod <- optimize_TMB_model(obj2, control = list(iter.max = 2e+05, eval.max = 4e+05), restart = 0)
                 mod$report <- obj2$report(obj2$env$last.par.best) %>% .RCMPosthocUpdate(obj2)
                 mod$obj <- obj2
@@ -418,7 +418,7 @@ create_sim_object <- function(object, fit = NULL, val, vars, process_vars) {
   if (inherits(object, "Assessment")) {
     obj <- object@obj
   } else if (inherits(object, "RCModel")) {
-    obj <- object@mean_fit$obj
+    obj <- object@mean_fit@obj
   }
   sim_out <- new("sim",
                  data = obj$env$data[vars],
@@ -437,7 +437,7 @@ create_sim_object <- function(object, fit = NULL, val, vars, process_vars) {
       TMB_report <- object@TMB_report
     } else if (inherits(object, "RCModel")) {
       model <- "RCM"
-      TMB_report <- object@mean_fit$report
+      TMB_report <- object@mean_fit@report
     }
     
     est_vars <- switch(model,
