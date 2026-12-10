@@ -521,7 +521,11 @@ setMethod("initialize", "RCMfit", function(.Object, ...) default_initialize(.Obj
 #' @name plot.RCMfit
 #' @aliases plot,RCMfit,missing-method
 #' @title Plot output from [FitRCM()]
-#' @returns Returns output from [rmarkdown::render] after generating an HTML report
+#' @description `plot` generates an HTML report of the model fit. The `plot_RCMfit_*` functions generate the individual
+#' figures of the report.
+#' @param x An object of class [RCMfit-class] (output from [FitRCM()]).
+#' @returns `plot` returns invisibly the output from [rmarkdown::render] after generating an HTML report.
+#' The `plot_RCMfit_*` functions return `NULL` invisibly after plotting to the current graphics device.
 #' @inheritParams plot.RCModel
 #' @export
 setMethod("plot", signature(x = "RCMfit", y = "missing"),
@@ -530,9 +534,11 @@ setMethod("plot", signature(x = "RCMfit", y = "missing"),
                    open_file = TRUE, quiet = TRUE, render_args = list()) {
             
             RCModel <- new("RCModel", OM = new("OM"), mean_fit = x, data = x@RCMdata, config = list(RCMcontrol = x@RCMcontrol))
-            plot(RCModel, filename = filename, dir = dir, Year = Year, Age = Age,
-                 f_name = f_name, s_name = s_name, bubble_adj = bubble_adj, title = title,
-                 open_file = open_file, quiet = quiet, render_args = render_args)
+            plot(
+              RCModel, filename = filename, dir = dir, Year = Year, Age = Age,
+              f_name = f_name, s_name = s_name, bubble_adj = bubble_adj, title = title,
+              open_file = open_file, quiet = quiet, render_args = render_args
+            )
           }
 )
             
