@@ -116,10 +116,10 @@ RCMSingleFitLegacy <- function(StockPars, RCMdata, condition = "catch", selectiv
     condition = RCMcontrol@condition, nsurvey = nsurvey, nlbin = nlbin, silent = silent
   )
   
-  RCMinput <- .MakeRCMinputLegacySingleFit(StockPars, nage, nyears)
+  RCMbio <- .MakeRCMbioLegacySingleFit(StockPars, nage, nyears)
   
   .MsgAlert("Fittig model..", silent = silent)
-  Fit <- FitRCM(RCMdata, RCMinput, RCMcontrol)
+  Fit <- FitRCM(RCMdata, RCMbio, RCMcontrol)
   conv <- Fit@report$conv
   
   highF <- any(Fit@report$F >= RCMcontrol@max_F, na.rm = TRUE)
@@ -150,7 +150,7 @@ RCMSingleFitLegacy <- function(StockPars, RCMdata, condition = "catch", selectiv
   return(output)
 }
 
-.MakeRCMinputLegacySingleFit <- function(StockPars, nage, nyears) {
+.MakeRCMbioLegacySingleFit <- function(StockPars, nage, nyears) {
   
   numerics <- c("SRrel", "R0", "Linf", "spawn_time_frac", "hs", "procsd", "ageMarray")
   sapply(numerics, function(i) if (!length(StockPars[[i]])) cli::cli_abort("Need StockPars${i} (numeric)"))
@@ -164,8 +164,8 @@ RCMSingleFitLegacy <- function(StockPars, RCMdata, condition = "catch", selectiv
     if (nrow(j) != nage) cli::cli_abort("Need {nage} rows for StockPars[[{i}]]")
   })
   
-  RCMinput <- new(
-    "RCMinput",
+  RCMbio <- new(
+    "RCMbio",
     h = StockPars$hs,
     R0 = StockPars$R0,
     sigmaR = StockPars$procsd,
@@ -183,5 +183,5 @@ RCMSingleFitLegacy <- function(StockPars, RCMdata, condition = "catch", selectiv
     Vmaxlen = 0.5,
     check = TRUE
   )
-  return(RCMinput)
+  return(RCMbio)
 }

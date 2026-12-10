@@ -4,7 +4,7 @@
 \alias{check_RCMdata}
 \alias{CheckRCMdata}
 \alias{CheckRCMcontrol}
-\alias{CheckRCMinput}
+\alias{CheckRCMbio}
 \title{Check RCM inputs}
 \usage{
 check_RCMdata(RCMdata, OM, condition = "catch", silent = FALSE)
@@ -22,7 +22,7 @@ CheckRCMdata(
 
 CheckRCMcontrol(RCMcontrol, silent = FALSE)
 
-CheckRCMinput(RCMinput, nage, nyears, nlbin = 0)
+CheckRCMbio(RCMbio, nage, nyears, nlbin = 0)
 }
 \arguments{
 \item{RCMdata}{An \link[=RCMdata-class]{RCMdata} object.}
@@ -46,7 +46,7 @@ See slot \code{condition} in \link[=RCMcontrol-class]{RCMcontrol}.}
 
 \item{RCMcontrol}{An \link[=RCMcontrol-class]{RCMcontrol} object}
 
-\item{CheckRCMinput}{An \link[=RCMinput-class]{RCMinput} object}
+\item{CheckRCMbio}{An \link[=RCMbio-class]{RCMbio} object}
 }
 \value{
 An updated \link[=RCMdata-class]{RCMdata} object
@@ -60,7 +60,7 @@ An updated \link[=RCMdata-class]{RCMdata} object
 }
 
 \itemize{
-\item \code{CheckRCMinput} returns an updated \link[=RCMinput-class]{RCMinput} object
+\item \code{CheckRCMbio} returns an updated \link[=RCMbio-class]{RCMbio} object
 }
 }
 \description{
@@ -69,7 +69,7 @@ Checks the dimensions and values of inputs prior to fitting in \link{FitRCM}.
 \item \code{CheckRCMcontrol} checks whether model structure arguments in \link[=RCMcontrol-class]{RCMcontrol} are valid.
 \item \code{CheckRCMdata} checks an \link[=RCMdata-class]{RCMdata} object against model dimensions specified in \link[=RCMcontrol-class]{RCMcontrol}.
 The previous function \code{check_RCMdata()} is defunct.
-\item \code{CheckRCMinput} checks dimensions of biological parameters.
+\item \code{CheckRCMbio} checks dimensions of biological parameters.
 }
 }
 \seealso{

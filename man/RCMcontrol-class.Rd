@@ -82,7 +82,7 @@ or \code{nage} rows for \code{"free"} selectivity (values between 0 and 1). Requ
 \item \code{q} Numeric vector, length \code{nsurvey}. Index catchability.
 }
 
-Missing entries are set to default values; the selectivity defaults come from slots \code{LFS}, \code{L5}, and \code{Vmaxlen} of \link[=RCMinput-class]{RCMinput}.}
+Missing entries are set to default values; the selectivity defaults come from slots \code{LFS}, \code{L5}, and \code{Vmaxlen} of \link[=RCMbio-class]{RCMbio}.}
 
 \item{\code{vul_transform}}{Logical, length 1. If \code{TRUE}, the starting values in \code{start$vul_par} and \code{start$ivul_par} are in the natural scale
 and are transformed to the estimation scale (logit or log space). If \code{FALSE}, the parameters are already in the estimation scale. Default is \code{TRUE}.}
@@ -121,7 +121,7 @@ abundance at age in the first year. Between 0-1. Only used if the deviation is e
 }}
 
 \seealso{
-\link{FitRCM} \link[=RCMinput-class]{RCMinput} \link[=RCMdata-class]{RCMdata} \link{Condition}
+\link{FitRCM} \link[=RCMbio-class]{RCMbio} \link[=RCMdata-class]{RCMdata} \link{Condition}
 }
 \author{
 Q. Huynh

@@ -4,12 +4,12 @@
 \alias{FitRCM}
 \title{Individual fit with Rapid Conditioning Model}
 \usage{
-FitRCM(RCMdata, RCMinput, RCMcontrol, silent = TRUE)
+FitRCM(RCMdata, RCMbio, RCMcontrol, silent = TRUE)
 }
 \arguments{
 \item{RCMdata}{\link[=RCMdata-class]{RCMdata} object containing data for fitting}
 
-\item{RCMinput}{\link[=RCMinput-class]{RCMinput} object with the biological parameters (natural mortality, growth, maturity, fecundity, and
+\item{RCMbio}{\link[=RCMbio-class]{RCMbio} object with the biological parameters (natural mortality, growth, maturity, fecundity, and
 stock-recruit parameters) and the selectivity starting values}
 
 \item{RCMcontrol}{An \link[=RCMcontrol-class]{RCMcontrol} object with the model structure and fitting options}
@@ -32,7 +32,7 @@ Fits the Rapid Conditioning Model (RCM) once, for a single set of biological par
 Use directly to fit one model without an operating model.
 }
 \seealso{
-\link{CheckRCMdata} \link{RCM} \link[=RCMdata-class]{RCMdata} \link[=RCMinput-class]{RCMinput} \link[=RCMcontrol-class]{RCMcontrol}
+\link{CheckRCMdata} \link{RCM} \link[=RCMdata-class]{RCMdata} \link[=RCMbio-class]{RCMbio} \link[=RCMcontrol-class]{RCMcontrol}
 }
 \author{
 Q. Huynh

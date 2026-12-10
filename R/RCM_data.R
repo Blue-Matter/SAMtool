@@ -295,7 +295,7 @@ check_RCMdata <- function(RCMdata, OM, condition = "catch", silent = FALSE) {
 #' - `CheckRCMcontrol` checks whether model structure arguments in [RCMcontrol-class] are valid.
 #' - `CheckRCMdata` checks an [RCMdata-class] object against model dimensions specified in [RCMcontrol-class].
 #' The previous function `check_RCMdata()` is defunct.
-#' - `CheckRCMinput` checks dimensions of biological parameters.
+#' - `CheckRCMbio` checks dimensions of biological parameters.
 #' 
 #' @param RCMdata An [RCMdata-class] object.
 #' @param nyears Integer, the number of years in the model.
@@ -339,11 +339,11 @@ CheckRCMdata <- function(RCMdata, nyears, nage, nfleet = 1, condition = rep("cat
     #noEffort <- !length(RCMdata@Ehist)
     #if (noIndex && noFleetComp && noEffort) {
     #  .MsgAlert("No data other than catch are provided. Model will switch to conditioning on equilibrium effort.", type = "warning")
-    #  RCMinput@condition <- condition <- rep("effort", nfleet)
+    #  RCMbio@condition <- condition <- rep("effort", nfleet)
     #  RCMdata@Ehist <- matrix(1, nyears, nfleet)
     #  RCMdata@E_eq <- rep(1, nfleet)
     #} else {
-    #  RCMinput@condition <- condition
+    #  RCMbio@condition <- condition
     #}
   }
   
@@ -369,11 +369,11 @@ CheckRCMdata <- function(RCMdata, nyears, nage, nfleet = 1, condition = rep("cat
     if (!is.matrix(RCMdata@Chist)) {
       RCMdata@Chist <- matrix(RCMdata@Chist, nrow = nyears, ncol = nfleet)
     }
-    #RCMinput@condition <- condition
+    #RCMbio@condition <- condition
   }
   
   # Another round of checks for dimension
-  #stopifnot(length(RCMinput@condition) == nfleet)
+  #stopifnot(length(RCMbio@condition) == nfleet)
   if (nyears != nrow(RCMdata@Chist)) cli::cli_abort("There should be {nyears} rows in RCMdata@Chist")
   if (nyears != nrow(RCMdata@Ehist)) cli::cli_abort("There should be {nyears} rows in RCMdata@Ehist")
   if (nfleet != ncol(RCMdata@Chist)) cli::cli_abort("There should be {nfleet} columns in RCMdata@Chist")
@@ -673,7 +673,7 @@ CheckRCMdata <- function(RCMdata, nyears, nage, nfleet = 1, condition = rep("cat
   #  
   #  if (!length(RCMdata@length_bin)) { # No length bins
   #    cli::cli_abort("You must specify length_bin for your length composition.")
-  #    # Move to RCMinput check!
+  #    # Move to RCMbio check!
   #  } else if (length(RCMdata@length_bin) == RCMdata@Misc$nlbin) { # Even length bins
   #    binWidth <- unique(diff(RCMdata@length_bin))
   #    if (length(binWidth) == 1) {
@@ -973,13 +973,13 @@ RCMSelectivity <- data.frame(
   return(list(use_prior = use_prior, pr_matrix = pr_matrix))
 }
 
-.MakeRCMinputLegacyOM <- function(x, StockPars, FleetPars, nyears) {
+.MakeRCMbioLegacyOM <- function(x, StockPars, FleetPars, nyears) {
   
   # Take mean across simulations (subset with drop = FALSE), return year x age matrix
   agg <- function(i) apply(i, c(3, 2), mean)
   
-  RCMinput <- new(
-    "RCMinput",
+  RCMbio <- new(
+    "RCMbio",
     h = mean(StockPars$hs[x]),
     R0 = mean(StockPars$R0[x]),
     sigmaR = mean(StockPars$procsd[x]),
@@ -1001,39 +1001,39 @@ RCMSelectivity <- data.frame(
     Vmaxlen = mean(FleetPars$Vmaxlen_y[x, nyears]),
     check = TRUE
   )
-  return(RCMinput)
+  return(RCMbio)
 }
 
 #' @rdname CheckRCMdata
-#' @param CheckRCMinput An [RCMinput-class] object
+#' @param RCMbio An [RCMbio-class] object
 #' @param nlbin Integer, the number of size bins in the model.
-#' @returns - `CheckRCMinput` returns an updated [RCMinput-class] object
+#' @returns - `CheckRCMbio` returns an updated [RCMbio-class] object
 #' @export
-CheckRCMinput <- function(RCMinput, nage, nyears, nlbin = 0) {
+CheckRCMbio <- function(RCMbio, nage, nyears, nlbin = 0) {
   
   numerics <- c("h", "R0", "sigmaR")
   sapply(numerics, function(i) {
-    if (!length(slot(RCMinput, i))) cli::cli_abort("Need a value for RCMinput@{i}")
+    if (!length(slot(RCMbio, i))) cli::cli_abort("Need a value for RCMbio@{i}")
   })
   
   matrices <- c("WtAge", "MatAge", "LatASD", "FecAge", "M")
   if (nlbin > 0) matrices <- c(matrices, "LenAge") 
   sapply(matrices, function(i) {
-    if (nrow(slot(RCMinput, i)) != nyears) cli::cli_abort("Need {nyears} rows for RCMinput@{i}")
-    if (ncol(slot(RCMinput, i)) != nage) cli::cli_abort("Need {nage} columns for RCMinput@{i}")
+    if (nrow(slot(RCMbio, i)) != nyears) cli::cli_abort("Need {nyears} rows for RCMbio@{i}")
+    if (ncol(slot(RCMbio, i)) != nage) cli::cli_abort("Need {nage} columns for RCMbio@{i}")
   })
   
-  if (!length(RCMinput@Linf)) RCMinput@Linf <- if (nlbin > 0) max(RCMinput@LenAge) else 1
+  if (!length(RCMbio@Linf)) RCMbio@Linf <- if (nlbin > 0) max(RCMbio@LenAge) else 1
   
-  if (!length(RCMinput@LFS)) RCMinput@LFS <- 0.5 * RCMinput@Linf 
-  if (!length(RCMinput@L5)) RCMinput@L5 <- 0.5 * RCMinput@LFS
-  if (!length(RCMinput@Vmaxlen)) RCMinput@Vmaxlen <- 0.5 
-  if (!length(RCMinput@AgeMaturity)) RCMinput@AgeMaturity <- 1
-  if (!length(RCMinput@SpawnTimeFrac)) RCMinput@SpawnTimeFrac <- 0
+  if (!length(RCMbio@LFS)) RCMbio@LFS <- 0.5 * RCMbio@Linf 
+  if (!length(RCMbio@L5)) RCMbio@L5 <- 0.5 * RCMbio@LFS
+  if (!length(RCMbio@Vmaxlen)) RCMbio@Vmaxlen <- 0.5 
+  if (!length(RCMbio@AgeMaturity)) RCMbio@AgeMaturity <- 1
+  if (!length(RCMbio@SpawnTimeFrac)) RCMbio@SpawnTimeFrac <- 0
   
-  attr(RCMinput, "checked") <- TRUE
+  attr(RCMbio, "checked") <- TRUE
   
-  return(RCMinput)
+  return(RCMbio)
 }
 
 check_OM_for_sampling <- function(OM, RCMdata) {

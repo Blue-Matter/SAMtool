@@ -218,7 +218,7 @@ if (length(x@mean_fit) && !d$use_prior[3]) {
 ### Fishery catch & selectivity
 
 ```{r, fig.cap = "Catch time series."}
-if (length(x@mean_fit)) plot_RCM_Catchsummary(x, Year, f_name)
+if (length(x@mean_fit)) plot_RCMfit_Catchsummary(x@mean_fit, Year, f_name)
 ```
 
 ```{r, fig.cap = "Terminal year selectivity by fleet."}

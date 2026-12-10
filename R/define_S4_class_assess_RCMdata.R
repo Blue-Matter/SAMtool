@@ -344,7 +344,7 @@ setMethod("initialize", "RCMdata", function(.Object, ...) default_initialize(.Ob
 #' - `MR_SRR` Numeric vector, length 2. Mesnil-Rochet parameters (hinge spawning output as a fraction of unfished, and smoothing parameter gamma).
 #' - `q` Numeric vector, length `nsurvey`. Index catchability.
 #'
-#' Missing entries are set to default values; the selectivity defaults come from slots `LFS`, `L5`, and `Vmaxlen` of [RCMinput-class].
+#' Missing entries are set to default values; the selectivity defaults come from slots `LFS`, `L5`, and `Vmaxlen` of [RCMbio-class].
 #' @slot vul_transform Logical, length 1. If `TRUE`, the starting values in `start$vul_par` and `start$ivul_par` are in the natural scale
 #' and are transformed to the estimation scale (logit or log space). If `FALSE`, the parameters are already in the estimation scale. Default is `TRUE`.
 #' @slot map Optional list of TMB map entries to fix or share parameters, with the same names and dimensions as slot `start`.
@@ -369,7 +369,7 @@ setMethod("initialize", "RCMdata", function(.Object, ...) default_initialize(.Ob
 #' @slot pbc_early_rec_dev Numeric vector, length `nage - 1`. Proportion of the lognormal bias correction to apply to each deviation in the
 #' abundance at age in the first year. Between 0-1. Only used if the deviation is estimated. Default: 1.
 #'
-#' @seealso [FitRCM] [RCMinput-class] [RCMdata-class] [Condition]
+#' @seealso [FitRCM] [RCMbio-class] [RCMdata-class] [Condition]
 #' @author Q. Huynh
 #' @export RCMcontrol
 #' @exportClass RCMcontrol
@@ -414,17 +414,17 @@ setMethod("initialize", "RCMcontrol", function(.Object, check = FALSE, silent = 
   return(.Object)
 })
 
-#' Class-`RCMinput`
+#' Class-`RCMbio`
 #'
 #' S4 class for the biological parameters and starting values of [FitRCM].
 #' Matrices are by `nyears` (rows) and `nage` (columns), found in the
 #' corresponding slots in [RCMcontrol-class]. Ages run from `minage` to `maxage`.
 #' 
-#' `RCMinput` slots are updated in two different ways:
+#' `RCMbio` slots are updated in two different ways:
 #' - User-specified if calling [FitRCM()] directly
 #' - Internally specified through function arguments when called by [RCM()] or [Condition()]
 #'
-#' @name RCMinput-class
+#' @name RCMbio-class
 #' @docType class
 #'
 #' @slot h Numeric. Steepness of the stock-recruit relationship (SRR). Fixed unless `RCMcontrol@@prior$h` is provided,
@@ -447,18 +447,18 @@ setMethod("initialize", "RCMcontrol", function(.Object, check = FALSE, silent = 
 #' @slot AgeMaturity Integer. Age of 50 percent maturity. Unfished spawning output per recruit for converting steepness and R0
 #' of the stock recruit relationship to alpha and beta, is averaged over the first `AgeMaturity + 1` years of the model. Default is `1`.
 #' @slot Linf Numeric. Asymptotic length. Used as the upper bound for the length of full selectivity in the length-based
-#' selectivity functions. Default is `max(RCMinput@LenAge)` if length bins are specified otherwise `1` (un-used).
+#' selectivity functions. Default is `max(RCMbio@LenAge)` if length bins are specified otherwise `1` (un-used).
 #' @slot LFS **Intended for legacy applications** Numeric. Starting value for the length of full selectivity, used for the length-based selectivity
-#' functions when `RCMcontrol@@start$vul_par` or `RCMcontrol@@start$ivul_par` is not provided. Default is `0.5 * RCMinput@Linf`.
-#' @slot L5 **Intended for legacy applications** Numeric. Starting value for the length of 5% selectivity. Same use as `LFS`. Must be less than `LFS`. Default is `0.5 * RCMinput@LFS`.
+#' functions when `RCMcontrol@@start$vul_par` or `RCMcontrol@@start$ivul_par` is not provided. Default is `0.5 * RCMbio@Linf`.
+#' @slot L5 **Intended for legacy applications** Numeric. Starting value for the length of 5% selectivity. Same use as `LFS`. Must be less than `LFS`. Default is `0.5 * RCMbio@LFS`.
 #' @slot Vmaxlen **Intended for legacy applications** Numeric. Starting value for selectivity at `Linf` (or `maxage`) for the dome selectivity functions (0-1). Default is `0.5`.
 #'
 #' @seealso [FitRCM] [RCMcontrol-class] [RCMdata-class]
 #' @author Q. Huynh
-#' @export RCMinput
-#' @exportClass RCMinput
-RCMinput <- setClass(
-  "RCMinput",
+#' @export RCMbio
+#' @exportClass RCMbio
+RCMbio <- setClass(
+  "RCMbio",
   slots = c(
     h = "numeric",
     R0 = "numeric",
@@ -478,15 +478,15 @@ RCMinput <- setClass(
   )
 )
 
-setMethod("initialize", "RCMinput", function(.Object, check = FALSE, ...) {
+setMethod("initialize", "RCMbio", function(.Object, check = FALSE, ...) {
   .Object <- default_initialize(.Object, ...)
   if (check) {
     dots <- list(...)
-    check_args <- names(formals(CheckRCMinput))[-1]
+    check_args <- names(formals(CheckRCMbio))[-1]
     if (all(check_args %in% names(dots))) {
-      args <- list(RCMinput = .Object)
+      args <- list(RCMbio = .Object)
       args <- c(args, dots[names(dots) %in% check_args])
-      .Object <- do.call(CheckRCMinput, args)
+      .Object <- do.call(CheckRCMbio, args)
     }
   }
   return(.Object)
@@ -509,7 +509,8 @@ setMethod("initialize", "RCMinput", function(.Object, check = FALSE, ...) {
 #' @exportClass RCMfit
 RCMfit <- setClass(
   "RCMfit", 
-  slots = c(obj = "list", opt = "optAssess", SD = "sdreportAssess", report = "list")
+  slots = c(obj = "list", opt = "optAssess", SD = "sdreportAssess", report = "list", RCMdata = "RCMdata",
+            RCMcontrol = "RCMcontrol", RCMbio = "RCMbio")
 )
 
 setMethod("initialize", "RCMfit", function(.Object, ...) default_initialize(.Object, ...))

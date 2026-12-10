@@ -12,6 +12,8 @@ Condition(x, ...)
 \arguments{
 \item{x}{An S4 \link[MSEtool:data-class]{MSEtool::data} object}
 
+\item{...}{Other arguments}
+
 \item{RCMcontrol}{An S4 \link[=RCMcontrol-class]{RCMcontrol} object}
 
 \item{silent}{Logical, whether to silence messages to console}

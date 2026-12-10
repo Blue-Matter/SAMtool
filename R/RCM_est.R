@@ -1,5 +1,5 @@
 
-.MakeRCMParametersMap <- function(RCMcontrol, RCMinput, RCMdata) {
+.MakeRCMParametersMap <- function(RCMcontrol, RCMbio, RCMdata) {
   
   nyears <- RCMcontrol@nyears
   nfleet <- RCMcontrol@nfleet
@@ -10,7 +10,7 @@
   start <- RCMcontrol@start
   map <- RCMcontrol@map
   vul_transform <- RCMcontrol@vul_transform
-  Linf <- RCMinput@Linf
+  Linf <- RCMbio@Linf
   SR_type <- .RCMSRtype(RCMcontrol@SR_type)
   
   ## Fishery selectivity from operating model ----
@@ -26,7 +26,7 @@
     if (any(sel_free)) {
       cli::cli_abort("Some fleet selectivity specified to be free parameters. Provide start$vul_par matrix to RCM.")
     }
-    start$vul_par <- matrix(c(RCMinput@LFS, RCMinput@L5, RCMinput@Vmaxlen), 3, nsel_block)
+    start$vul_par <- matrix(c(RCMbio@LFS, RCMbio@L5, RCMbio@Vmaxlen), 3, nsel_block)
     start$vul_par[1, sel_check_age] <- 0.5 * maxage
     start$vul_par[2, sel_check_age] <- 0.25 * maxage
   }
@@ -87,7 +87,7 @@
     
     if (is.null(start$ivul_par)) {
       if (any(sel_free)) cli::cli_abort("Some survey selectivity (s_selectivity) specified to be free parameters. Provide start$ivul_par matrix to RCM.")
-      start$ivul_par <- matrix(c(RCMinput@LFS, RCMinput@L5, RCMinput@Vmaxlen), 3, RCMcontrol@nsurvey)
+      start$ivul_par <- matrix(c(RCMbio@LFS, RCMbio@L5, RCMbio@Vmaxlen), 3, RCMcontrol@nsurvey)
       
       start$ivul_par[1, sel_check_age] <- 0.5 * maxage
       start$ivul_par[2, sel_check_age] <- 0.25 * maxage
@@ -155,22 +155,22 @@
   
   ## Full parameter list ----
   TMB_params <- list(
-    R0x = log(RCMinput@R0 * RCMcontrol@scale),
+    R0x = log(RCMbio@R0 * RCMcontrol@scale),
     transformed_h = switch(
       SR_type,
-      "BH" = logit((RCMinput@h - 0.2)/0.8),
-      "Ricker" = log(RCMinput@h - 0.2),
+      "BH" = logit((RCMbio@h - 0.2)/0.8),
+      "Ricker" = log(RCMbio@h - 0.2),
       "Mesnil-Rochet" = 0
     ),
     MR_SRR = c(logit(start$MR_SRR[1]), log(start$MR_SRR[2])), # Shinge/S0, gamma 
-    log_M = log(mean(RCMinput@M[nyears, ])),
+    log_M = log(mean(RCMbio@M[nyears, ])),
     vul_par = start$vul_par,
     ivul_par = start$ivul_par,
     log_q_effort = rep(log(0.1), nfleet), 
     log_F_dev = matrix(0, nyears, nfleet),
     log_F_equilibrium = rep(log(0.05), nfleet),
     log_CV_msize = log(RCMdata@MS_cv),
-    log_tau = log(RCMinput@sigmaR),
+    log_tau = log(RCMbio@sigmaR),
     log_early_rec_dev = start$log_early_rec_dev, 
     log_rec_dev = start$log_rec_dev,
     log_compf = matrix(0, nfleet, 2),
@@ -261,7 +261,7 @@
   invisible(list(params = TMB_params, map = map_out))
 }
 
-.MakeRCMDataTMB <- function(RCMdata, RCMcontrol, RCMinput, parameters, map) {
+.MakeRCMDataTMB <- function(RCMdata, RCMcontrol, RCMbio, parameters, map) {
   
   nyears <- RCMcontrol@nyears
   nfleet <- RCMcontrol@nfleet
@@ -291,13 +291,13 @@
   if (.hasSlot(RCMdata, "C_wt") && length(RCMdata@C_wt)) {
     C_wt <- RCMdata@C_wt
   } else {
-    C_wt <- array(RCMinput@WtAge, c(nyears, nage, nfleet))
+    C_wt <- array(RCMbio@WtAge, c(nyears, nage, nfleet))
   }
   
   if (.hasSlot(RCMdata, "I_wt") && length(RCMdata@I_wt)) {
     I_wt <- RCMdata@I_wt
   } else {
-    I_wt <- array(RCMinput@WtAge, c(nyears, nage, nsurvey))
+    I_wt <- array(RCMbio@WtAge, c(nyears, nage, nsurvey))
   }
   
   prior <- .UpdateRCMPrior4TMB(RCMcontrol@prior, RCMcontrol@nsurvey, RCMcontrol@SR_type, silent = TRUE)
@@ -343,13 +343,13 @@
     nsel_block = nsel_block,
     n_y = as.integer(nyears), min_age = as.integer(RCMcontrol@minage), max_age = as.integer(RCMcontrol@maxage), 
     nfleet = as.integer(nfleet), nsurvey = as.integer(nsurvey),
-    M_data = RCMinput@M, 
-    len_age = RCMinput@LenAge,
-    Linf = RCMinput@Linf,
-    SD_LAA = RCMinput@LatASD, 
-    wt = RCMinput@WtAge,
-    mat = RCMinput@MatAge,
-    fec = RCMinput@FecAge,
+    M_data = RCMbio@M, 
+    len_age = RCMbio@LenAge,
+    Linf = RCMbio@Linf,
+    SD_LAA = RCMbio@LatASD, 
+    wt = RCMbio@WtAge,
+    mat = RCMbio@MatAge,
+    fec = RCMbio@FecAge,
     vul_type = .AssignRCMSelectivityInteger(RCMcontrol@selectivity, silent = TRUE),
     ivul_type = .AssignRCMSelectivityInteger(RCMcontrol@s_selectivity, RCMcontrol@nfleet, silent = TRUE), 
     abs_I = RCMdata@abs_I, 
@@ -360,7 +360,7 @@
     comp_like = RCMcontrol@comp_like,
     max_F = RCMcontrol@max_F, 
     rescale = RCMcontrol@scale, 
-    ageM = as.integer(RCMinput@AgeMaturity),
+    ageM = as.integer(RCMbio@AgeMaturity),
     yind_F = rep(as.integer(0.5 * nyears), nfleet), 
     n_itF = as.integer(RCMcontrol@n_itF),
     plusgroup = as.integer(RCMcontrol@plusgroup),
@@ -371,7 +371,7 @@
     est_early_rec_dev = .est_dev(map$log_early_rec_dev, length(parameters$log_early_rec_dev)),
     est_rec_dev = .est_dev(map$log_rec_dev, length(parameters$log_rec_dev)),
     sim_process_error = 0L,
-    spawn_time_frac = RCMinput@SpawnTimeFrac,
+    spawn_time_frac = RCMbio@SpawnTimeFrac,
     est_q = ifelse(is.na(map$log_q), 0L, 1L),
     pbc_recdev = pbc_rec_dev,
     pbc_early_recdev = pbc_early_rec_dev
@@ -397,7 +397,7 @@
 #' Use directly to fit one model without an operating model.
 #'
 #' @param RCMdata [RCMdata-class] object containing data for fitting
-#' @param RCMinput [RCMinput-class] object with the biological parameters (natural mortality, growth, maturity, fecundity, and
+#' @param RCMbio [RCMbio-class] object with the biological parameters (natural mortality, growth, maturity, fecundity, and
 #' stock-recruit parameters) and the selectivity starting values
 #' @param RCMcontrol An [RCMcontrol-class] object with the model structure and fitting options
 #' @param silent Logical, whether to silence TMB messages to console
@@ -408,11 +408,11 @@
 #' - `SD` Output of [TMB::sdreport()]
 #' - `report` A list of model output from `obj$report()` evaluated at the best parameter values
 #' 
-#' @seealso [CheckRCMdata] [RCM] [RCMdata-class] [RCMinput-class] [RCMcontrol-class]
+#' @seealso [CheckRCMdata] [RCM] [RCMdata-class] [RCMbio-class] [RCMcontrol-class]
 #' @returns [RCMfit-class] object
 #' @author Q. Huynh
 #' @export
-FitRCM <- function(RCMdata, RCMinput, RCMcontrol, silent = TRUE) {
+FitRCM <- function(RCMdata, RCMbio, RCMcontrol, silent = TRUE) {
   if (is.null(attr(RCMcontrol, "checked"))) RCMcontrol <- CheckRCMcontrol(RCMcontrol, silent = silent)
   if (is.null(attr(RCMdata, "checked"))) {
     RCMdata <- CheckRCMdata(
@@ -420,13 +420,13 @@ FitRCM <- function(RCMdata, RCMinput, RCMcontrol, silent = TRUE) {
       condition = RCMcontrol@condition, nsurvey = RCMcontrol@nsurvey, nlbin = RCMcontrol@nlbin, silent = silent
     )
   }
-  if (is.null(attr(RCMinput, "checked"))) {
-    RCMinput <- CheckRCMinput(RCMinput, RCMcontrol@nage, RCMcontrol@nyears, RCMcontrol@nlbin)
+  if (is.null(attr(RCMbio, "checked"))) {
+    RCMbio <- CheckRCMbio(RCMbio, RCMcontrol@nage, RCMcontrol@nyears, RCMcontrol@nlbin)
   }
   
-  ParametersTMB <- .MakeRCMParametersMap(RCMcontrol, RCMinput, RCMdata)
+  ParametersTMB <- .MakeRCMParametersMap(RCMcontrol, RCMbio, RCMdata)
   DataTMB <- .MakeRCMDataTMB(
-    RCMdata, RCMcontrol, RCMinput,
+    RCMdata, RCMcontrol, RCMbio,
     parameters = ParametersTMB$params, map = ParametersTMB$map
   )
   
@@ -455,7 +455,10 @@ FitRCM <- function(RCMdata, RCMinput, RCMcontrol, silent = TRUE) {
     obj = obj,
     opt = opt,
     SD = SD,
-    report = report
+    report = report,
+    RCMdata = RCMdata,
+    RCMcontrol = RCMcontrol,
+    RCMbio = RCMbio
   )
   return(RCMfit)
 }

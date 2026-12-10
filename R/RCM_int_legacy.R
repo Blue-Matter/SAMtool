@@ -158,8 +158,8 @@
   if (IdenticalSims) {
     .MsgAlert("All {nsim} replicates in operating model are identical. Fitting RCM once.", type = "info", silent = silent)
     
-    RCMinput <- .MakeRCMinputLegacyOM(x = 1, StockPars, FleetPars, RCMcontrol@nyears)
-    MeanFitOutput <- FitRCM(RCMdata, RCMinput, RCMcontrol)
+    RCMbio <- .MakeRCMbioLegacyOM(x = 1, StockPars, FleetPars, RCMcontrol@nyears)
+    MeanFitOutput <- FitRCM(RCMdata, RCMbio, RCMcontrol)
     
     if (MeanFitOutput@report$conv) {
       if (RCMconvert@resample) { # Re-sample covariance matrix
@@ -184,12 +184,12 @@
   } else {
     .MsgAlert("Fitting model ({nsim} simulations) ...", type = "info", silent = silent)
     
-    RCMinputList <- lapply(seq_len(nsim), .MakeRCMinputLegacyOM, StockPars = StockPars, FleetPars = FleetPars, nyears = RCMcontrol@nyears)
-    .FitRCMStochastic <- function(RCMinput, RCMdata, RCMcontrol) FitRCM(RCMdata, RCMinput, RCMcontrol)
+    RCMbioList <- lapply(seq_len(nsim), .MakeRCMbioLegacyOM, StockPars = StockPars, FleetPars = FleetPars, nyears = RCMcontrol@nyears)
+    .FitRCMStochastic <- function(RCMbio, RCMdata, RCMcontrol) FitRCM(RCMdata, RCMbio, RCMcontrol)
     
     if (is.null(dots$OMeff) || !dots$OMeff) {
       
-      RCMFits <- .lapply(X = RCMinputList, .FitRCMStochastic, RCMdata = RCMdata, RCMcontrol = RCMcontrol)
+      RCMFits <- .lapply(X = RCMbioList, .FitRCMStochastic, RCMdata = RCMdata, RCMcontrol = RCMcontrol)
       
     } else if (dots$OMeff) { # Legacy feature
       
@@ -207,14 +207,14 @@
           pbapply::pbMap(f, ...)
         }
       }
-      RCMFits <- .map(.FitRCMStochastic, RCMinput = RCMinputList, RCMdata = RCMdataList, MoreArgs = list(RCMcontrol = RCMcontrol))
+      RCMFits <- .map(.FitRCMStochastic, RCMbio = RCMbioList, RCMdata = RCMdataList, MoreArgs = list(RCMcontrol = RCMcontrol))
     }
     
     if (mean_fit) { ### Fit to life history means if mean_fit = TRUE
       .MsgAlert("Generating additional model fit from mean values of parameters in the operating model...", type = "info", silent = silent)
       
-      RCMinputMean <- .MakeRCMinputLegacyOM(x = seq_len(nsim), StockPars, FleetPars, RCMcontrol@nyears)
-      MeanFitOutput <- FitRCM(RCMdata, RCMinputMean, RCMcontrol)
+      RCMbioMean <- .MakeRCMbioLegacyOM(x = seq_len(nsim), StockPars, FleetPars, RCMcontrol@nyears)
+      MeanFitOutput <- FitRCM(RCMdata, RCMbioMean, RCMcontrol)
       
       if (!MeanFitOutput@report$conv) .MsgAlert("Mean fit model did not converge.", type = "warning")
     } else {

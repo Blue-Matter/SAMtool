@@ -120,14 +120,14 @@ RCM_assess <- function(x = 1, Data, AddInd = "B", SR = c("BH", "Ricker"),
   # Create StockPars_out from Data, OM, or custom list
   if (is.character(StockPars)) {
     if (StockPars == "Data") {
-      RCMinput <- RCM_assess_input(x, Data, StockPars = list(), RCMcontrol)
+      RCMbio <- RCM_assess_bio(x, Data, StockPars = list(), RCMcontrol)
     } else if (StockPars == "OM") {
-      RCMinput <- RCM_assess_input(x, Data, StockPars = Data@Misc$StockPars, RCMcontrol)
+      RCMbio <- RCM_assess_bio(x, Data, StockPars = Data@Misc$StockPars, RCMcontrol)
     } else {
       cli::cli_abort("{.arg StockPars} should be either \"Data\", \"OM\", or a list of parameters")
     }
   } else if (is.list(StockPars)) {
-    StockPars_out <- RCM_assess_input(x, Data, StockPars = StockPars, RCMcontrol)
+    StockPars_out <- RCM_assess_bio(x, Data, StockPars = StockPars, RCMcontrol)
   } else {
     cli::cli_abort("{.arg StockPars} should be either \"Data\", \"OM\", or a list of parameters")
   }
@@ -138,7 +138,7 @@ RCM_assess <- function(x = 1, Data, AddInd = "B", SR = c("BH", "Ricker"),
     condition = RCMcontrol@condition, nsurvey = nsurvey, nlbin = 0, silent = TRUE
   )
   
-  RCM_out <- FitRCM(RCMdata, RCMinput, RCMcontrol)
+  RCM_out <- FitRCM(RCMdata, RCMbio, RCMcontrol)
   
   obj <- RCM_out@obj
   opt <- RCM_out@opt
@@ -212,100 +212,100 @@ RCM_assess <- function(x = 1, Data, AddInd = "B", SR = c("BH", "Ricker"),
 class(RCM_assess) <- "Assess"
 
 
-RCM_assess_input <- function(x = 1, Data, StockPars = list(), RCMcontrol) {
-  RCMinput <- new("RCMinput")
+RCM_assess_bio <- function(x = 1, Data, StockPars = list(), RCMcontrol) {
+  RCMbio <- new("RCMbio")
   Ages <- seq(RCMcontrol@minage, RCMcontrol@maxage)
   nage <- RCMcontrol@nage
   nyears <- RCMcontrol@nyears
   
   # Age-only model for now
   if (is.null(StockPars$Len_age)) {
-    RCMinput@LenAge <- matrix(
+    RCMbio@LenAge <- matrix(
       Data@vbLinf[x]*(1-exp(-Data@vbK[x]*(Ages-Data@vbt0[x]))),
       nyears, nage, byrow = TRUE
     )
   } else {
-    RCMinput@LenAge <- StockPars$Len_age[x, seq_len(nage), seq_len(nyears)] %>% t()
+    RCMbio@LenAge <- StockPars$Len_age[x, seq_len(nage), seq_len(nyears)] %>% t()
   }
   
   if (is.null(StockPars$Linf)) {
-    RCMinput@Linf <- Data@vbLinf[x]
+    RCMbio@Linf <- Data@vbLinf[x]
   } else {
-    RCMinput@Linf <- StockPars$Linf[x]
+    RCMbio@Linf <- StockPars$Linf[x]
   }
   
   if (is.null(StockPars$LatASD)) {
-    RCMinput@LatASD <- RCMinput@LenAge * Data@LenCV[x]
+    RCMbio@LatASD <- RCMbio@LenAge * Data@LenCV[x]
   } else {
-    RCMinput@LatASD <- StockPars$LatASD[x, seq_len(nage), seq_len(nyears)] %>% t()
+    RCMbio@LatASD <- StockPars$LatASD[x, seq_len(nage), seq_len(nyears)] %>% t()
   }
   
   if (is.null(StockPars$Wt_age)) {
-    RCMinput@WtAge <- Data@wla[x] * RCMinput@LenAge ^ Data@wlb[x]
+    RCMbio@WtAge <- Data@wla[x] * RCMbio@LenAge ^ Data@wlb[x]
   } else {
-    RCMinput@WtAge <- StockPars$Wt_age[x, seq_len(nage), seq_len(nyears)] %>% t()
+    RCMbio@WtAge <- StockPars$Wt_age[x, seq_len(nage), seq_len(nyears)] %>% t()
   }
   
   if (is.null(StockPars$ageMarray)) {
-    RCMinput@AgeMaturity <- min(0.5 * Data@MaxAge, iVB(Data@vbt0[x], Data@vbK[x], Data@vbLinf[x], Data@L50[x]))
+    RCMbio@AgeMaturity <- min(0.5 * Data@MaxAge, iVB(Data@vbt0[x], Data@vbK[x], Data@vbLinf[x], Data@L50[x]))
   } else {
-    RCMinput@AgeMaturity <- StockPars$ageMarray[x, 1]
+    RCMbio@AgeMaturity <- StockPars$ageMarray[x, 1]
   }
   
   if (is.null(StockPars$Mat_age)) {
-    RCMinput@MatAge <- local({
+    RCMbio@MatAge <- local({
       A50 <- min(0.5 * Data@MaxAge, iVB(Data@vbt0[x], Data@vbK[x], Data@vbLinf[x], Data@L50[x]))
       A95 <- max(A50+0.1, iVB(Data@vbt0[x], Data@vbK[x], Data@vbLinf[x], Data@L95[x]))
       m <- c(0, 1/(1 + exp(-log(19) * (c(1:Data@MaxAge) - A50)/(A95 - A50)))) # Age-0 is immature
       matrix(m, nyears, nage, byrow = TRUE)
     })
   } else {
-    RCMinput@MatAge <- StockPars$Mat_age[x, seq_len(nage), seq_len(nyears)] %>% t()
+    RCMbio@MatAge <- StockPars$Mat_age[x, seq_len(nage), seq_len(nyears)] %>% t()
   }
   
   if (is.null(StockPars$procsd)) {
-    RCMinput@sigmaR <- Data@sigmaR[x]
+    RCMbio@sigmaR <- Data@sigmaR[x]
   } else {
-    RCMinput@sigmaR <- StockPars$procsd[x]
+    RCMbio@sigmaR <- StockPars$procsd[x]
   }
   
   if (is.null(StockPars$R0)) {
-    RCMinput@R0 <- 2 * mean(Data@Cat[x, ], na.rm = TRUE)
+    RCMbio@R0 <- 2 * mean(Data@Cat[x, ], na.rm = TRUE)
   } else {
-    RCMinput@R0 <- StockPars$R0[x]
+    RCMbio@R0 <- StockPars$R0[x]
   }
   
   if (is.null(StockPars$hs)) {
-    RCMinput@h <- Data@steep[x]
+    RCMbio@h <- Data@steep[x]
   } else {
-    RCMinput@h <- StockPars$hs[x]
+    RCMbio@h <- StockPars$hs[x]
   }
   
   if (is.null(StockPars$M_ageArray)) {
-    RCMinput@M <- matrix(Data@Mort[x], nyears, nage)
+    RCMbio@M <- matrix(Data@Mort[x], nyears, nage)
   } else {
-    RCMinput@M <- StockPars$M_ageArray[x, seq_len(nage), seq_len(nyears)] %>% t()
+    RCMbio@M <- StockPars$M_ageArray[x, seq_len(nage), seq_len(nyears)] %>% t()
   }
   
   if (is.null(StockPars$Fec_age)) {
-    RCMinput@FecAge <- RCMinput@MatAge * RCMinput@WtAge
+    RCMbio@FecAge <- RCMbio@MatAge * RCMbio@WtAge
   } else {
-    RCMinput@FecAge <- StockPars$Fec_age[x, seq_len(nage), seq_len(nyears)] %>% t()
+    RCMbio@FecAge <- StockPars$Fec_age[x, seq_len(nage), seq_len(nyears)] %>% t()
   }
   
   if (is.null(StockPars$spawn_time_frac)) {
-    RCMinput@SpawnTimeFrac <- 0
+    RCMbio@SpawnTimeFrac <- 0
   } else {
-    RCMinput@SpawnTimeFrac <- StockPars$spawn_time_frac[x]
+    RCMbio@SpawnTimeFrac <- StockPars$spawn_time_frac[x]
   }
   
-  RCMinput@LFS <- colSums(Data@CAA[x, , ], na.rm = TRUE) %>% which.max() %>% pmax(1) %>% pmin(0.75 * nage)
-  RCMinput@L5 <- RCMinput@LFS - 1
-  RCMinput@Vmaxlen <- ifelse(is.null(Data@Vmaxlen[x]), 0.5, Data@Vmaxlen[x])
+  RCMbio@LFS <- colSums(Data@CAA[x, , ], na.rm = TRUE) %>% which.max() %>% pmax(1) %>% pmin(0.75 * nage)
+  RCMbio@L5 <- RCMbio@LFS - 1
+  RCMbio@Vmaxlen <- ifelse(is.null(Data@Vmaxlen[x]), 0.5, Data@Vmaxlen[x])
   
-  RCMinput <- CheckRCMinput(RCMinput, RCMcontrol@nage, RCMcontrol@nyears, RCMcontrol@nlbin)
+  RCMbio <- CheckRCMbio(RCMbio, RCMcontrol@nage, RCMcontrol@nyears, RCMcontrol@nlbin)
   
-  return(RCMinput)
+  return(RCMbio)
 }
 
 

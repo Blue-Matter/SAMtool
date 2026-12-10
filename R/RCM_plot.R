@@ -566,19 +566,37 @@ plot_RCM_Catchsummary <- function(x, Year, f_name) {
   invisible()
 }
 
-plot_RCM_individual_fsel_block <- function(x, f = 1, type = c("length", "age"),
-                                           name = paste("Fleet", f), Year, Age) {
+plot_RCMfit_Catchsummary <- function(RCMfit, Year, f_name) {
+  Chist <- RCMfit@RCMdata@Chist
+  nf <- ncol(Chist)
+  if (sum(Chist)) {
+    if (missing(Year)) {
+      RCMcontrol <- RCMfit@RCMcontrol
+      Year <- seq(RCMcontrol@CurrentYr - RCMcontrol@nyears + 1, RCMcontrol@CurrentYr)
+    }
+    if (missing(f_name)) f_name <- paste("Fleet", seq_len(nf))
+    matplot(
+      Year, Chist, type = "l", lty = 1, col = if (nf == 1) 1 else gplots::rich.colors(nf), 
+      ylim = c(0, 1.1) * range(Chist, na.rm = TRUE), 
+      xlab = "Year", ylab = "Catch", zero_line = TRUE
+    )
+    if (nf > 1) legend("topleft", f_name, text.col = gplots::rich.colors(nf), bty = "n")
+  }
+  invisible()
+}
+
+plot_RCMfit_fsel_block <- function(RCMfit, f = 1, type = c("length", "age"), name = paste("Fleet", f), Year, Age) {
   
-  if (length(x@mean_fit)) {
-    RCMdata <- x@data
-    b <- x@config$RCMcontrol@sel_block[, f]
+  if (length(RCMfit@report)) {
+    RCMdata <- RCMfit@RCMdata
+    b <- RCMfit@RCMcontrol@sel_block[, f]
     nb <- length(unique(b))
     
     if (nb > 1) {
       cols <- gplots::rich.colors(nb)
       
       if (missing(Year)) {
-        RCMcontrol <- x@config$RCMcontrol
+        RCMcontrol <- RCMfit@RCMcontrol
         Year <- seq(RCMcontrol@CurrentYr - RCMcontrol@nyears + 1, RCMcontrol@CurrentYr)
       }
       Year_legend <- sapply(unique(b), function(bb) {
@@ -586,10 +604,10 @@ plot_RCM_individual_fsel_block <- function(x, f = 1, type = c("length", "age"),
       })
       
       if (type == "length") {
-        Length <- x@config$RCMcontrol@lbinmid
+        Length <- RCMfit@RCMcontrol@lbinmid
         vul <- lapply(unique(b), function(bb) {
-          if (!is.null(x@mean_fit@report$vul_len)) {
-            x@mean_fit@report$vul_len[, bb]
+          if (!is.null(RCMfit@report$vul_len)) {
+            RCMfit@report$vul_len[, bb]
           } else {
             NA
           }
@@ -604,7 +622,7 @@ plot_RCM_individual_fsel_block <- function(x, f = 1, type = c("length", "age"),
         if (missing(Age)) Age <- seq_len(nrow(vul)) - 1
         vul <- lapply(unique(b), function(bb) {
           y <- which(b == bb)[1]
-          x@mean_fit@report$vul[y, , f]
+          RCMfit@report$vul[y, , f]
         })
         matplot(Age, vul, type = "l", lty = 1, col = cols, ylab = paste(name, "Selectivity"), zero_line = TRUE)
         legend("topleft", legend = Year_legend, col = cols, lty = 1, bty = "n")
@@ -615,24 +633,23 @@ plot_RCM_individual_fsel_block <- function(x, f = 1, type = c("length", "age"),
   invisible()
 }
 
-plot_RCM_individual_index <- function(x, s = 1, s_name = paste("Index", s), resid = FALSE, Year, zoom = FALSE) {
-  if (length(x@mean_fit)) {
-    report1 <- x@mean_fit@report
-    RCMdata <- x@data
+plot_RCMfit_index <- function(RCMfit, s = 1, s_name = paste("Index", s), resid = FALSE, Year, zoom = FALSE) {
+  if (length(RCMfit@report)) {
+    RCMdata <- RCMfit@RCMdata
     ind <- !is.na(RCMdata@Index[, s])
     
     if (any(ind)) {
       if (missing(Year)) {
-        RCMcontrol <- x@config$RCMcontrol
+        RCMcontrol <- RCMfit@RCMcontrol
         Year <- seq(RCMcontrol@CurrentYr - RCMcontrol@nyears + 1, RCMcontrol@CurrentYr)
       }
       if (resid) {
-        plot_residuals(Year[ind], log(RCMdata@Index[, s]/report1$Ipred[, s])[ind], label = paste(s_name, "residual"))
+        plot_residuals(Year[ind], log(RCMdata@Index[, s]/RCMfit@report$Ipred[, s])[ind], label = paste(s_name, "residual"))
       } else {
         if (zoom) {
-          plot_timeseries(Year[ind], RCMdata@Index[ind, s], report1$Ipred[ind, s], RCMdata@I_sd[ind, s], label = s_name)
+          plot_timeseries(Year[ind], RCMdata@Index[ind, s], RCMfit@report$Ipred[ind, s], RCMdata@I_sd[ind, s], label = s_name)
         } else {
-          plot_timeseries(Year, RCMdata@Index[, s], report1$Ipred[, s], RCMdata@I_sd[, s], label = s_name)
+          plot_timeseries(Year, RCMdata@Index[, s], RCMfit@report$Ipred[, s], RCMdata@I_sd[, s], label = s_name)
         }
       }
     }
@@ -640,27 +657,26 @@ plot_RCM_individual_index <- function(x, s = 1, s_name = paste("Index", s), resi
   invisible()
 }
 
-plot_RCM_individual_agecomp <- function(x, f = 1, s, Year, Age,
-                                        plot_type = c("annual", "bubble_data", "bubble_residuals", "mean", "heat_residuals",
-                                                      "hist_residuals")) {
-  if (length(x@mean_fit)) {
-    report1 <- x@mean_fit@report
-    RCMdata <- x@data
+plot_RCMfit_agecomp <- function(RCMfit, f = 1, s, Year, Age,
+                                plot_type = c("annual", "bubble_data", "bubble_residuals", "mean", "heat_residuals",
+                                              "hist_residuals")) {
+  if (length(RCMfit@report)) {
+    RCMdata <- RCMfit@RCMdata
     
     if (missing(s)) {
       obs <- array(RCMdata@CAA[, , f], dim(RCMdata@CAA)[1:2])
-      pred <- array(report1$CAApred[, , f], dim(obs))
+      pred <- array(RCMfit@report$CAApred[, , f], dim(obs))
       N <- RCMdata@CAA_ESS[, f]
     } else {
       obs <- array(RCMdata@IAA[, , s], dim(RCMdata@IAA)[1:2])
-      pred <- array(report1$IAApred[, , s], dim(obs))
+      pred <- array(RCMfit@report$IAApred[, , s], dim(obs))
       N <- RCMdata@IAA_ESS[, s]
     }
     if (sum(obs)) {
       plot_type <- match.arg(plot_type)
       
       if (missing(Year)) {
-        RCMcontrol <- x@config$RCMcontrol
+        RCMcontrol <- RCMfit@RCMcontrol
         Year <- seq(RCMcontrol@CurrentYr - RCMcontrol@nyears + 1, RCMcontrol@CurrentYr)
       }
       if (missing(Age)) Age <- seq_len(ncol(obs)) - 1
@@ -670,30 +686,29 @@ plot_RCM_individual_agecomp <- function(x, f = 1, s, Year, Age,
   invisible()
 }
 
-plot_RCM_individual_lencomp <- function(x, f = 1, s, Year,
-                                        plot_type = c("annual", "bubble_data", "bubble_residuals", "mean", "heat_residuals",
-                                                      "hist_residuals")) {
-  if (length(x@mean_fit)) {
-    report1 <- x@mean_fit@report
-    RCMdata <- x@data
+plot_RCMfit_lencomp <- function(RCMfit, f = 1, s, Year,
+                                plot_type = c("annual", "bubble_data", "bubble_residuals", "mean", "heat_residuals",
+                                              "hist_residuals")) {
+  if (length(RCMfit@report)) {
+    RCMdata <- RCMfit@RCMdata
     
     if (missing(s)) {
       obs <- array(RCMdata@CAL[, , f], dim(RCMdata@CAL)[1:2])
-      pred <- array(report1$CALpred[, , f], dim(obs))
+      pred <- array(RCMfit@report$CALpred[, , f], dim(obs))
       N <- RCMdata@CAL_ESS[, f]
     } else {
       obs <- array(RCMdata@IAL[, , s], dim(RCMdata@IAL)[1:2])
-      pred <- array(report1$IALpred[, , s], dim(obs))
+      pred <- array(RCMfit@report$IALpred[, , s], dim(obs))
       N <- RCMdata@IAL_ESS[, s]
     }
     if (sum(obs)) {
       plot_type <- match.arg(plot_type)
       
       if (missing(Year)) {
-        RCMcontrol <- x@config$RCMcontrol
+        RCMcontrol <- RCMfit@RCMcontrol
         Year <- seq(RCMcontrol@CurrentYr - RCMcontrol@nyears + 1, RCMcontrol@CurrentYr)
       }
-      len_bins <- x@config$RCMcontrol@lbinmid
+      len_bins <- RCMfit@RCMcontrol@lbinmid
       plot_composition(Year, obs, pred, plot_type = plot_type, CAL_bins = len_bins, ind = rowSums(obs) > 0)
     }
   }
@@ -701,17 +716,21 @@ plot_RCM_individual_lencomp <- function(x, f = 1, s, Year,
   invisible()
 }
 
-plot_RCM_individual_MS <- function(x, f = 1, name = paste("Fleet", f), Year) {
-  if (length(x@mean_fit)) {
-    obs <- x@data@MS[, f]
+plot_RCMfit_MS <- function(RCMfit, f = 1, name = paste("Fleet", f), Year) {
+  if (length(RCMfit@report)) {
+    obs <- RCMfit@RCMdata@MS[, f]
     if (any(!is.na(obs))) {
-      type <- x@data@MS_type
+      type <- RCMfit@RCMdata@MS_type
       if (type == "length") {
-        pred <- x@mean_fit@report$MLpred[, f]
-        label <- paste("Mean Weight from", name)
-      } else {
-        pred <- x@mean_fit@report$MWpred[, f]
+        pred <- RCMfit@report$MLpred[, f]
         label <- paste("Mean Length from", name)
+      } else {
+        pred <- RCMfit@report$MWpred[, f]
+        label <- paste("Mean Weight from", name)
+      }
+      if (missing(Year)) {
+        RCMcontrol <- RCMfit@RCMcontrol
+        Year <- seq(RCMcontrol@CurrentYr - RCMcontrol@nyears + 1, RCMcontrol@CurrentYr)
       }
       plot_timeseries(Year, obs, pred, NULL, label = label)
     }

@@ -8,10 +8,10 @@
       RCMdata, RCMcontrol@nyears, RCMcontrol@nage, RCMcontrol@nfleet, 
       RCMcontrol@condition, RCMcontrol@nsurvey, RCMcontrol@nlbin, silent
     )
-    RCMinput <- .data2RCMinput(x)
+    RCMbio <- .data2RCMbio(x)
   }
   
-  Fit <- FitRCM(RCMdata, RCMinput, RCMcontrol, silent)
+  Fit <- FitRCM(RCMdata, RCMbio, RCMcontrol, silent)
   return(Fit)
 }
 
@@ -73,16 +73,16 @@
   return(out)
 }
 
-.data2RCMinput <- function(data, Stock = 1) {
-  RCMinput <- new("RCMinput")
+.data2RCMbio <- function(data, Stock = 1) {
+  RCMbio <- new("RCMbio")
   
   LH <- LifeHistory(data)[[Stock]]
   SR <- SRR(LH)
   
-  RCMinput@h <- .SRRSteepness(SR)
-  RCMinput@R0 <- R0(SR) %>% as.numeric()
-  RCMinput@sigmaR <- SD(SR) %>% as.numeric()
-  RCMinput@SpawnTimeFrac <- SpawnTimeFrac(SR)
+  RCMbio@h <- .SRRSteepness(SR)
+  RCMbio@R0 <- R0(SR) %>% as.numeric()
+  RCMbio@sigmaR <- SD(SR) %>% as.numeric()
+  RCMbio@SpawnTimeFrac <- SpawnTimeFrac(SR)
   
   M <- NaturalMortality(LH)
   WtAge <- Weight(LH)
@@ -93,15 +93,15 @@
   Year <- Years(data)
   nage <- Ages(data)[[Stock]] %>% Classes() %>% length()
   
-  RCMinput@M <- .LifeHistoryMatrix(MeanAtAge(M)[1, , ], nage, Year)
-  RCMinput@WtAge <- .LifeHistoryMatrix(MeanAtAge(WtAge)[1, , ], nage, Year)
-  RCMinput@MatAge <- .LifeHistoryMatrix(MeanAtAge(MatAge)[1, , ], nage, Year)
-  RCMinput@FecAge <- .LifeHistoryMatrix(MeanAtAge(FecAge)[1, , ], nage, Year)
-  RCMinput@LenAge <- .LifeHistoryMatrix(MeanAtAge(LenAge)[1, , ], nage, Year)
-  RCMinput@LatASD <- RCMinput@LenAge * .LifeHistoryMatrix(CVatAge(LenAge)[1, , ], nage, Year) 
+  RCMbio@M <- .LifeHistoryMatrix(MeanAtAge(M)[1, , ], nage, Year)
+  RCMbio@WtAge <- .LifeHistoryMatrix(MeanAtAge(WtAge)[1, , ], nage, Year)
+  RCMbio@MatAge <- .LifeHistoryMatrix(MeanAtAge(MatAge)[1, , ], nage, Year)
+  RCMbio@FecAge <- .LifeHistoryMatrix(MeanAtAge(FecAge)[1, , ], nage, Year)
+  RCMbio@LenAge <- .LifeHistoryMatrix(MeanAtAge(LenAge)[1, , ], nage, Year)
+  RCMbio@LatASD <- RCMbio@LenAge * .LifeHistoryMatrix(CVatAge(LenAge)[1, , ], nage, Year) 
   if (LenAge@Dist != "normal") .MsgAlert("RCM assumes CV of length-at-age is normal", type = "warning")
   
-  return(RCMinput)
+  return(RCMbio)
 }
 
 # Length bins: RCMdata@length_bin can be either the midpoints (equal bin widths only) or the boundaries (length nlbin + 1)
