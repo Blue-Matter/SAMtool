@@ -121,7 +121,7 @@ plot(Brel, HCRlin(Brel, 0.1, 0.4),
     xlab = expression("Operational control point: Estimated"~SSB/SSB[0]),
     ylab = expression(F[target]~~": proportion of"~~F[MSY]), 
     main = "40-10 harvest control rule", type = "l")
-abline(v = c(0.1, 0.4), col = "red", lty = 2)
+abline(v = c(0.1, 0.4), col = 2, lty = 2)
 
 # create a 40-10 MP to run in closed-loop MSE
 DD_40_10 <- make_MP(DD_TMB, HCR40_10)
@@ -144,7 +144,7 @@ plot(Brel, Frel,
     xlab = expression("Operational control point: Estimated"~SSB/SSB[MSY]),
     ylab = expression(F[target]~":"~~F/F[MSY]), 
     ylim = c(0, 1), type = "l")
-abline(v = c(0.4, 0.8), col = "red", lty = 2)
+abline(v = c(0.4, 0.8), col = 2, lty = 2)
 
 # A harvest control rule as a function of BMSY, with F independent of model output, 
 # i.e., specify F in relF argument (here maximum F of 0.1)

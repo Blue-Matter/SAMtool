@@ -100,7 +100,7 @@ hist.numeric <- function(x, ...) {
   # Make legend
   legend_text <- c(legend_na, legend_skew1, legend_skew2)
   if (!is.null(legend_text)) {
-    legend("topright", legend = legend_text, bty = "n", text.col = "red")
+    legend("topright", legend = legend_text, bty = "n", text.col = 2)
   }
   invisible(r)
 }

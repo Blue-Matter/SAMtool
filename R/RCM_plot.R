@@ -30,7 +30,7 @@ plot_RCM2OM_Perr <- function(x, Year_hist, type = c("hist", "future"), nsim_futu
       xlim = range(Year_hist) + c(0, proyears), ylim = c(0, 1.1) * max(Perr, Perr_future), zero_line = TRUE
     )
     if (future_moments) {
-      lines(max(Year_hist) + seq_len(proyears), apply(Perr_future, 2, mean, na.rm = TRUE), col = "red")
+      lines(max(Year_hist) + seq_len(proyears), apply(Perr_future, 2, mean, na.rm = TRUE), col = 2)
       lines(max(Year_hist) + seq_len(proyears), apply(Perr_future, 2, median, na.rm = TRUE), lty = 2)
       
       legend("topleft", c("Mean", "Median"), col = c("red", "black"), lty = c(1, 2), bty = "n")

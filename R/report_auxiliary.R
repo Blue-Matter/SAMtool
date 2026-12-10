@@ -974,7 +974,7 @@ plot_SR <- function(Spawners, expectedR, R0 = NULL, S0 = NULL, rec_dev = NULL, t
       points(Spawners, rec_dev)
     }
   }
-  if (!is.null(R0) && !is.null(S0)) points(S0, R0, col = "red", pch = 16)
+  if (!is.null(R0) && !is.null(S0)) points(S0, R0, col = 2, pch = 16)
   abline(h = 0, col = "grey")
   abline(v = 0, col = "grey")
 }

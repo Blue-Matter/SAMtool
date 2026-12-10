@@ -939,7 +939,7 @@ get_SR <- function(pars, E, R, EPR0, opt = TRUE, figure = FALSE, type = c("BH", 
       if (type == "Ricker") Rpred2 <- Arec * E2 * exp(-Brec * E2)
       
       lines(E2, Rpred2, col = "blue")
-      abline(v = c(0.2 * E0, E0), h = c(h * R0, R0), lty = 2, col = "red")
+      abline(v = c(0.2 * E0, E0), h = c(h * R0, R0), lty = 2, col = 2)
       legend("topright", legend = c(paste0("h = ", round(h, 3)), paste0("log(R0) = ", round(log(R0), 3))), bty = "n")
     }
     

@@ -55,7 +55,7 @@ setMethod("plot", signature(x = "prof", y = "missing"),
               y.mat <- as.numeric(dimnames(z.mat)[[2]])
               contour(x = x.mat, y = y.mat, z = z.mat - min(z.mat, na.rm = TRUE), 
                       xlab = x@Par[1], ylab = x@Par[2], nlevels = contour_levels)
-              points(x@MLE[1], x@MLE[2], col = "red", cex = 1.5, pch = 16)
+              points(x@MLE[1], x@MLE[2], col = 2, cex = 1.5, pch = 16)
 
               if (x@MLE[1] >= min(x.mat) && x@MLE[1] <= max(x.mat) && x@MLE[2] >= min(y.mat) && x@MLE[2] <= max(y.mat)) {
                 sub <- "Red point indicates model estimate."
