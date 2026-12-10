@@ -46,7 +46,7 @@ See slot \code{condition} in \link[=RCMcontrol-class]{RCMcontrol}.}
 
 \item{RCMcontrol}{An \link[=RCMcontrol-class]{RCMcontrol} object}
 
-\item{CheckRCMbio}{An \link[=RCMbio-class]{RCMbio} object}
+\item{RCMbio}{An \link[=RCMbio-class]{RCMbio} object}
 }
 \value{
 An updated \link[=RCMdata-class]{RCMdata} object

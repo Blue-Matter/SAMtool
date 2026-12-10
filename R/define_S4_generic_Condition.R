@@ -9,7 +9,7 @@ setGeneric("Condition", function(x, ...) standardGeneric("Condition"))
 #' @param x An S4 [MSEtool::data-class] object
 #' @param RCMcontrol An S4 [RCMcontrol-class] object
 #' @param silent Logical, whether to silence messages to console
-#' @seealso [FitRCM] [CheckRCMdata]
+#' @seealso [FitRCM] [CheckRCMdata] [plot.RCMfit]
 #' @examples
 #' 
 #' myOM <- MSEtool::SingleStockOM
@@ -27,6 +27,7 @@ setGeneric("Condition", function(x, ...) standardGeneric("Condition"))
 #' data <- Hist@Data[[1]]$`Example Albacore Stock`
 #' 
 #' fit <- Condition(data, silent = TRUE)
+#' plot(fit)
 #' 
 #' @export
 setMethod(

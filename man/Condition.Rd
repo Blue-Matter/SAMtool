@@ -41,8 +41,9 @@ Hist <- MSEtool::Simulate(myOM, nSim = 1)
 data <- Hist@Data[[1]]$`Example Albacore Stock`
 
 fit <- Condition(data, silent = TRUE)
+plot(fit)
 
 }
 \seealso{
-\link{FitRCM} \link{CheckRCMdata}
+\link{FitRCM} \link{CheckRCMdata} \link{plot.RCMfit}
 }

@@ -157,16 +157,16 @@ rmd_RCM_individual_index <- function(s, s_name, resid = FALSE) {
 
 rmd_RCM_individual_CAA <- function(f, f_name) {
   ans <- c(
-    paste0("```{r, fig.cap=\"Observed (black) and predicted (red) age composition from ", f_name[f], ".\")}"),
-    paste0("plot_RCMfit_agecomp(x@mean_fit, f = ", f, ", Year, Age, plot_type = \"annual\")"),
+    paste0("```{r, fig.cap=\"Observed (black) and predicted (red) age composition from ", f_name[f], ".\"}"),
+    paste0("plot_RCMfit_agecomp(x@mean_fit, f = ", f, ", Year = Year, Age = Age, plot_type = \"annual\")"),
     "```",
     "",
-    paste0("```{r, fig.cap=\"Multinomial Pearson residuals (colored tiles) from ", f_name[f], ".\")}"),
-    paste0("plot_RCMfit_agecomp(x@mean_fit, f = ", f, ", Year, Age, plot_type = \"heat_residuals\")"),
+    paste0("```{r, fig.cap=\"Multinomial Pearson residuals (colored tiles) from ", f_name[f], ".\"}"),
+    paste0("plot_RCMfit_agecomp(x@mean_fit, f = ", f, ", Year = Year, Age = Age, plot_type = \"heat_residuals\")"),
     "```",
     "",
-    paste0("```{r, fig.cap=\"Observed (black) and predicted (red) mean age derived from age composition of ", f_name[f], ".\")}"),
-    paste0("plot_RCMfit_agecomp(x@mean_fit, f = ", f, ", Year, Age, plot_type = \"mean\")"),
+    paste0("```{r, fig.cap=\"Observed (black) and predicted (red) mean age derived from age composition of ", f_name[f], ".\"}"),
+    paste0("plot_RCMfit_agecomp(x@mean_fit, f = ", f, ", Year = Year, Age = Age, plot_type = \"mean\")"),
     "```",
     ""
   )
@@ -175,16 +175,16 @@ rmd_RCM_individual_CAA <- function(f, f_name) {
 
 rmd_RCM_individual_CAL <- function(f, f_name) {
   ans <- c(
-    paste0("```{r, fig.cap=\"Observed (black) and predicted (red) length composition from ", f_name[f], ".\")}"),
-    paste0("plot_RCMfit_lencomp(x@mean_fit, f = ", f, ", Year, plot_type = \"annual\")"),
+    paste0("```{r, fig.cap=\"Observed (black) and predicted (red) length composition from ", f_name[f], ".\"}"),
+    paste0("plot_RCMfit_lencomp(x@mean_fit, f = ", f, ", Year = Year, plot_type = \"annual\")"),
     "```",
     "",
-    paste0("```{r, fig.cap=\"Multinomial Pearson residuals (colored tiles) from ", f_name[f], ".\")}"),
-    paste0("plot_RCMfit_lencomp(x@mean_fit, f = ", f, ", Year, plot_type = \"heat_residuals\")"),
+    paste0("```{r, fig.cap=\"Multinomial Pearson residuals (colored tiles) from ", f_name[f], ".\"}"),
+    paste0("plot_RCMfit_lencomp(x@mean_fit, f = ", f, ", Year = Year, plot_type = \"heat_residuals\")"),
     "```",
     "",
-    paste0("```{r, fig.cap=\"Observed (black) and predicted (red) mean length derived from length composition of ", f_name[f], ".\")}"),
-    paste0("plot_RCMfit_lencomp(x@mean_fit, f = ", f, ", Year, plot_type = \"mean\")"),
+    paste0("```{r, fig.cap=\"Observed (black) and predicted (red) mean length derived from length composition of ", f_name[f], ".\"}"),
+    paste0("plot_RCMfit_lencomp(x@mean_fit, f = ", f, ", Year = Year, plot_type = \"mean\")"),
     "```",
     ""
   )
@@ -203,16 +203,16 @@ rmd_RCM_individual_MS <- function(f, f_name) {
 
 rmd_RCM_individual_IAA <- function(s, s_name) {
   ans <- c(
-    paste0("```{r, fig.cap=\"Observed (black) and predicted (red) age composition from ", s_name[s], ".\")}"),
-    paste0("plot_RCMfit_agecomp(x@mean_fit, s = ", s, ", Year, Age, plot_type = \"annual\")"),
+    paste0("```{r, fig.cap=\"Observed (black) and predicted (red) age composition from ", s_name[s], ".\"}"),
+    paste0("plot_RCMfit_agecomp(x@mean_fit, s = ", s, ", Year = Year, Age = Age, plot_type = \"annual\")"),
     "```",
     "",
-    paste0("```{r, fig.cap=\"Multinomial Pearson residuals (colored tiles) from ", s_name[s], ".\")}"),
-    paste0("plot_RCMfit_agecomp(x@mean_fit, s = ", s, ", Year, Age, plot_type = \"heat_residuals\")"),
+    paste0("```{r, fig.cap=\"Multinomial Pearson residuals (colored tiles) from ", s_name[s], ".\"}"),
+    paste0("plot_RCMfit_agecomp(x@mean_fit, s = ", s, ", Year = Year, Age = Age, plot_type = \"heat_residuals\")"),
     "```",
     "",
-    paste0("```{r, fig.cap=\"Observed (black) and predicted (red) mean age derived from age composition of ", s_name[s], ".\")}"),
-    paste0("plot_RCMfit_agecomp(x@mean_fit, s = ", s, ", Year, Age, plot_type = \"mean\")"),
+    paste0("```{r, fig.cap=\"Observed (black) and predicted (red) mean age derived from age composition of ", s_name[s], ".\"}"),
+    paste0("plot_RCMfit_agecomp(x@mean_fit, s = ", s, ", Year = Year, Age = Age, plot_type = \"mean\")"),
     "```",
     ""
   )
@@ -221,16 +221,16 @@ rmd_RCM_individual_IAA <- function(s, s_name) {
 
 rmd_RCM_individual_IAL <- function(s, s_name) {
   ans <- c(
-    paste0("```{r, fig.cap=\"Observed (black) and predicted (red) length composition from ", s_name[s], ".\")}"),
-    paste0("plot_RCMfit_lencomp(x@mean_fit, s = ", s, ", Year, Age, plot_type = \"annual\")"),
+    paste0("```{r, fig.cap=\"Observed (black) and predicted (red) length composition from ", s_name[s], ".\"}"),
+    paste0("plot_RCMfit_lencomp(x@mean_fit, s = ", s, ", Year = Year, plot_type = \"annual\")"),
     "```",
     "",
-    paste0("```{r, fig.cap=\"Multinomial Pearson residuals (colored tiles) from ", s_name[s], ".\")}"),
-    paste0("plot_RCMfit_lencomp(x@mean_fit, s = ", s, ", Year, Age, plot_type = \"heat_residuals\")"),
+    paste0("```{r, fig.cap=\"Multinomial Pearson residuals (colored tiles) from ", s_name[s], ".\"}"),
+    paste0("plot_RCMfit_lencomp(x@mean_fit, s = ", s, ", Year = Year, plot_type = \"heat_residuals\")"),
     "```",
     "",
-    paste0("```{r, fig.cap=\"Observed (black) and predicted (red) mean length derived from length composition of ", s_name[s], ".\")}"),
-    paste0("plot_RCMfit_lencomp(x@mean_fit, s = ", s, ", Year, Age, plot_type = \"mean\")"),
+    paste0("```{r, fig.cap=\"Observed (black) and predicted (red) mean length derived from length composition of ", s_name[s], ".\"}"),
+    paste0("plot_RCMfit_lencomp(x@mean_fit, s = ", s, ", Year = Year, plot_type = \"mean\")"),
     "```",
     ""
   )

@@ -18,6 +18,12 @@ An S4 class for the output from \link{FitRCM} containing TMB objects, optimizati
 \item{\code{SD}}{Output of \code{\link[TMB:sdreport]{TMB::sdreport()}} with parameter estimates and standard errors}
 
 \item{\code{report}}{A list of model output from \code{obj$report()} evaluated at the best parameter values and post-hoc update.}
+
+\item{\code{RCMdata}}{\link[=RCMdata-class]{RCMdata} object}
+
+\item{\code{RCMcontrol}}{\link[=RCMcontrol-class]{RCMcontrol} object}
+
+\item{\code{RCMbio}}{\link[=RCMbio-class]{RCMbio} object}
 }}
 
 \seealso{

@@ -4,7 +4,7 @@
 \alias{plot.RCModel}
 \alias{plot,RCModel,missing-method}
 \alias{compare_RCM}
-\title{Plot RCM scope output}
+\title{Plot RCM output}
 \usage{
 \S4method{plot}{RCModel,missing}(
   x,

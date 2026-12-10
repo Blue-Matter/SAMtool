@@ -24,6 +24,8 @@ knitr::opts_chunk$set(
 
 # Summary {.tabset}
 
+<!-- LEGACY OM STARTS HERE -->
+
 ## Operating model {.tabset}
 
 ### Updated parameters
@@ -154,6 +156,8 @@ plot_RCM_SPR(x, type = "dyn", Year = Year, scenario = scenario)
 <!-- FLEET OUTPUT -->
 
 <!-- INDEX OUTPUT -->
+
+<!-- LEGACY OM ENDS HERE -->
 
 ## Fit to OM mean parameters {.tabset}
 

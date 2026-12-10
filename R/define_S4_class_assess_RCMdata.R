@@ -503,6 +503,9 @@ setMethod("initialize", "RCMbio", function(.Object, check = FALSE, ...) {
 #' @slot opt Output of [stats::nlminb()]
 #' @slot SD Output of [TMB::sdreport()] with parameter estimates and standard errors
 #' @slot report A list of model output from `obj$report()` evaluated at the best parameter values and post-hoc update.
+#' @slot RCMdata [RCMdata-class] object
+#' @slot RCMcontrol [RCMcontrol-class] object
+#' @slot RCMbio [RCMbio-class] object
 #' @seealso [FitRCM] [RCM]
 #' @author Q. Huynh
 #' @export RCMfit
@@ -514,6 +517,26 @@ RCMfit <- setClass(
 )
 
 setMethod("initialize", "RCMfit", function(.Object, ...) default_initialize(.Object, ...))
+
+#' @name plot.RCMfit
+#' @aliases plot,RCMfit,missing-method
+#' @title Plot output from [FitRCM()]
+#' @returns Returns output from [rmarkdown::render] after generating an HTML report
+#' @inheritParams plot.RCModel
+#' @export
+setMethod("plot", signature(x = "RCMfit", y = "missing"),
+          function(x, filename = "RCMfit", dir = tempdir(), Year = NULL, Age = NULL,
+                   f_name = NULL, s_name = NULL, bubble_adj = 1.5, title = NULL,
+                   open_file = TRUE, quiet = TRUE, render_args = list()) {
+            
+            RCModel <- new("RCModel", OM = new("OM"), mean_fit = x, data = x@RCMdata, config = list(RCMcontrol = x@RCMcontrol))
+            plot(RCModel, filename = filename, dir = dir, Year = Year, Age = Age,
+                 f_name = f_name, s_name = s_name, bubble_adj = bubble_adj, title = title,
+                 open_file = open_file, quiet = quiet, render_args = render_args)
+          }
+)
+            
+            
 
 #' Class-`RCMconvert`
 #'

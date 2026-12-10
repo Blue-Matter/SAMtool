@@ -96,7 +96,7 @@ setMethod("initialize", "RCModel", function(.Object, ...) default_initialize(.Ob
 
 #' @name plot.RCModel
 #' @aliases plot,RCModel,missing-method
-#' @title Plot RCM scope output
+#' @title Plot RCM output
 #' @description Produces HTML file (via markdown) figures of parameter estimates and output from an [Assessment-class] object.
 #' Plots histograms of operating model parameters that are updated by the RCM scoping function, as well as diagnostic plots
 #' for the fits to the RCM for each simulation. `compare_RCM` plots a short report that compares output from multiple RCM objects,
@@ -178,6 +178,14 @@ setMethod("plot", signature(x = "RCModel", y = "missing"),
               } else {
                 scenario$col_legend <- scenario$col
               }
+            } else {
+              line_OM_start <- grep("<!-- LEGACY OM STARTS HERE -->", rmd)
+              line_OM_end <- grep("<!-- LEGACY OM ENDS HERE -->", rmd)
+              line_remove <- seq(line_OM_start, line_OM_end)
+              rmd <- rmd[-line_remove]
+              
+              line_rename <- grep("## Fit to OM mean parameters \\{.tabset\\}", rmd)
+              rmd[[line_rename]] <- "## Fit {.tabset}"
             }
             if (is.null(Year)) Year <- seq(x@config$RCMcontrol@CurrentYr - x@config$RCMcontrol@nyears + 1, x@config$RCMcontrol@CurrentYr)
             if (is.null(Age)) Age <- seq(x@config$RCMcontrol@minage, x@config$RCMcontrol@maxage)
@@ -190,7 +198,11 @@ setMethod("plot", signature(x = "RCModel", y = "missing"),
 
             ####### Document header
             if (is.null(title)) {
-              title <- paste("Operating model (OM) conditioning report for", ifelse(nchar(x@OM@Name), x@OM@Name, substitute(x)))
+              if (OM_exists) {
+                title <- paste("Operating model (OM) conditioning report for", ifelse(nchar(x@OM@Name), x@OM@Name, substitute(x)))
+              } else {
+                title <- "Fitted RCM"
+              }
             }
 
             ####### Updated OM
