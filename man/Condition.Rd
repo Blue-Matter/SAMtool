@@ -3,32 +3,49 @@
 \name{Condition}
 \alias{Condition}
 \alias{Condition,data-method}
-\title{Condition MSEtool operating model from data.}
+\title{Condition MSEtool operating model from data. If only a \link[MSEtool:data-class]{MSEtool::data} object is provided, then one fit is generated.
+Stochastic, Monte Carlo fits can be generated if a \link[MSEtool:stock-class]{MSEtool::stock} object is provided with stochastic biological parameters.}
 \usage{
 Condition(x, ...)
 
-\S4method{Condition}{data}(x, RCMcontrol = new("RCMcontrol"), silent = FALSE)
+\S4method{Condition}{data}(
+  x,
+  Stock = NULL,
+  nSim = NULL,
+  RCMcontrol = new("RCMcontrol"),
+  cores = 1L,
+  silent = FALSE,
+  return_fits = TRUE
+)
 }
 \arguments{
 \item{x}{An S4 \link[MSEtool:data-class]{MSEtool::data} object}
 
 \item{...}{Other arguments}
 
+\item{Stock}{An optional S4 \link[MSEtool:stock-class]{MSEtool::stock} object}
+
+\item{nSim}{Integer, the number of simulations to generate stochastic fits. If \code{NULL}, will use \code{nSim(Stock)}, otherwise 1.}
+
 \item{RCMcontrol}{An S4 \link[=RCMcontrol-class]{RCMcontrol} object}
 
+\item{cores}{Integer, number of CPU cores for parallel processing}
+
 \item{silent}{Logical, whether to silence messages to console}
+
+\item{return_fits}{Logical, whether to return TMB objects from individual fits in slot \code{Fits} of the \link[=conditioned-class]{conditioned}}
 }
 \value{
-\link[=RCMfit-class]{RCMfit} object
+\link[=conditioned-class]{conditioned} object
 }
 \description{
-Condition MSEtool operating model from data.
+Condition MSEtool operating model from data. If only a \link[MSEtool:data-class]{MSEtool::data} object is provided, then one fit is generated.
+Stochastic, Monte Carlo fits can be generated if a \link[MSEtool:stock-class]{MSEtool::stock} object is provided with stochastic biological parameters.
 }
 \examples{
-
 myOM <- MSEtool::SingleStockOM
 
-# Generate life history parameters without error
+# Simulate life history parameters in Data object without error
 myOM@Obs$`Example Albacore Stock`$AsympExFleet@LifeHistory <- MSEtool::LifeHistoryObs(
   Length = list(CV = 0),
   Weight = list(CV = 0),
@@ -37,12 +54,26 @@ myOM@Obs$`Example Albacore Stock`$AsympExFleet@LifeHistory <- MSEtool::LifeHisto
   Fecundity = list(CV = 0),
   SRR = list(CV = 0)
 )
-Hist <- MSEtool::Simulate(myOM, nSim = 1)
+Hist <- MSEtool::Simulate(myOM, nSim = 3)
 data <- Hist@Data[[1]]$`Example Albacore Stock`
 
+# Fit with only one iteration 
 fit <- Condition(data, silent = TRUE)
-plot(fit)
 
+\donttest{
+# Plot individual fit 
+plot(fit@Fits[[1]])
+
+# Fit with a Data and stochastic Stock object (nSim = 3) and import to an operating model
+Stock <- Stock(myOM)[[1]]
+nYear(Stock) <- nYear(myOM)
+pYear(Stock) <- pYear(myOM)
+CurrentYear(Stock) <- CurrentYear(myOM)
+fits <- Condition(data, Stock, nSim = 3)
+
+ConditionedOM <- ImportAssess(fits@Output, KeepAssessment = TRUE)
+CompareImport(ConditionedOM)
+}
 }
 \seealso{
 \link{FitRCM} \link{CheckRCMdata} \link{plot.RCMfit}

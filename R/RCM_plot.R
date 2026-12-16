@@ -341,8 +341,7 @@ plot_RCM_agecomp <- function(x, f = 1, s, Year, Age, scenario = make_scenario())
       plot_composition_RCM(Year, x@CAA[, , , f], ages = Age)
     }
   } else if (length(RCMdata@IAA) && any(RCMdata@IAA[, , s] > 0, na.rm = TRUE)) {
-    pred_IAA <- sapply(x@report, function(i) i$IAA[, , s], simplify = "array") %>% 
-      aperm(c(3, 1, 2))
+    pred_IAA <- sapply2(x@report, function(i) i$IAA[, , s]) %>% aperm(c(3, 1, 2))
     plot_composition_RCM(Year, pred_IAA, RCMdata@IAA[, , s], N = round(RCMdata@IAA_ESS[, s], 1), ages = Age)
   }
   invisible()
@@ -363,8 +362,7 @@ plot_RCM_lencomp <- function(x, f = 1, s, Year, scenario = make_scenario()) {
       )
     }
   } else if (length(RCMdata@IAL) && any(RCMdata@IAL[, , s] > 0, na.rm = TRUE)) {
-    pred_IAL <- sapply(x@report, function(i) i$IAL[, , s], simplify = "array") %>% 
-      aperm(c(3, 1, 2))
+    pred_IAL <- sapply2(x@report, function(i) i$IAL[, , s]) %>% aperm(c(3, 1, 2))
     if (missing(Year)) {
       RCMcontrol <- x@config$RCMcontrol
       Year <- seq(RCMcontrol@CurrentYr - RCMcontrol@nyears + 1, RCMcontrol@CurrentYr)

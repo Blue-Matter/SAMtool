@@ -797,6 +797,7 @@ Type RCM(objective_function<Type> *obj) {
   REPORT(B);
   REPORT(E);
   REPORT(Rec_dev);
+  REPORT(Rec_dev_early);
 
   REPORT(NPR_equilibrium);
   REPORT(EPR_eq);

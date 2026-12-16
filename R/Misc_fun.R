@@ -19,6 +19,8 @@ do.call2 <- function(..., fast = TRUE) {
   }
 }
 
+sapply2 <- function(X, FUN, ...) sapply(X, FUN, ..., simplify = "array")
+
 max <- function(..., na.rm = TRUE) {
   dots <- list(...)
   dots <- lapply(dots, function(x) x[is.finite(x)])

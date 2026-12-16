@@ -412,7 +412,7 @@ Assess_sim <- function(..., obj, vars, process_error = FALSE, process_vars = NUL
 create_sim_object <- function(object, fit = NULL, val, vars, process_vars) {
   
   data_sim <- lapply(vars, function(v) {
-    sapply(val, getElement, v, simplify = "array")
+    sapply2(val, getElement, v)
   }) %>% structure(names = vars)
   
   if (inherits(object, "Assessment")) {
@@ -426,7 +426,7 @@ create_sim_object <- function(object, fit = NULL, val, vars, process_vars) {
   
   if (!is.null(process_vars)) {
     sim_out@process_sim <- lapply(process_vars, function(v) {
-      sapply(val, getElement, v, simplify = "array")
+      sapply2(val, getElement, v)
     }) %>% structure(names = process_vars)
   }
   
@@ -455,7 +455,7 @@ create_sim_object <- function(object, fit = NULL, val, vars, process_vars) {
     sim_out@est <- TMB_report[est_vars]
     
     sim_out@est_sim <- lapply(est_vars, function(v) {
-      sapply(fit, function(x) x$report[[v]], simplify = "array")
+      sapply2(fit, function(x) x$report[[v]])
     }) %>% structure(names = est_vars)
     
   }

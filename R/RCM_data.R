@@ -796,7 +796,7 @@ CheckRCMcontrol <- function(RCMcontrol, silent = FALSE) {
   
   # Message for SRR
   if (!length(RCMcontrol@SR_type)) RCMcontrol@SR_type <- 1L
-  .MsgAlert("{ .RCMSRtype(RCMcontrol@SR_type)} stock-recruitment relationship used.", 
+  .MsgAlert("{ .RCMSR_type(RCMcontrol@SR_type)} stock-recruitment relationship used.", 
             type = "info", silent = silent)
   
   if (!length(RCMcontrol@comp_like)) RCMcontrol@comp_like <- "multinomial"

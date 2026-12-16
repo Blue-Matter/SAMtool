@@ -1,18 +1,70 @@
 
 
-.RCMInternal <- function(x, RCMcontrol, silent = FALSE, ...) {
-  if (inherits(x, "data")) {
-    RCMcontrol <- .UpdateRCMcontrol(RCMcontrol, data = x, Stock = 1, silent)
-    RCMdata <- .data2RCMdata(x, RCMcontrol@condition)
-    RCMdata <- CheckRCMdata(
-      RCMdata, RCMcontrol@nyears, RCMcontrol@nage, RCMcontrol@nfleet, 
-      RCMcontrol@condition, RCMcontrol@nsurvey, RCMcontrol@nlbin, silent
+.RCMInternal <- function(x, Stock = NULL, nSim = NULL, RCMcontrol = new("RCMcontrol"), 
+                         cores = 1, silent = FALSE, return_fits = TRUE, 
+                         StockName = NULL, ...) {
+  stopifnot(inherits(x, "data"))
+  if (is.null(Stock)) {
+    nSim <- 1L
+    LH <- LifeHistory(x)[[1]]
+    
+    Year <- Years(x)
+    nage <- Ages(x)[[1]] %>% Classes() %>% length()
+    
+    if (is.null(StockName)) StockName <- if (is.null(x@Name)) "Stock" else x@Name
+  } else {
+    if (!is.numeric(nSim)) nSim <- nSim(Stock)
+    if (is.null(nSim)) nSim <- 1L
+    Stock <- PopulateStock(
+      Stock, nYear = nYear(Stock), pYear = pYear(Stock), CurrentYear = CurrentYear(Stock),
+      Seasons = Seasons(Stock), nSim = nSim,
+      AWK = FALSE, silent = silent, CalcAtLength = FALSE
     )
-    RCMbio <- .data2RCMbio(x)
+    LH <- Stock
+    
+    Year <- Years(Stock, Period = "Historical")
+    nage <- nAge(Stock)
+    
+    if (is.null(StockName)) StockName <- if (is.null(Stock@Name)) "Stock" else Stock@Name
   }
   
-  Fit <- FitRCM(RCMdata, RCMbio, RCMcontrol, silent)
-  return(Fit)
+  RCMcontrol <- .UpdateRCMcontrol(RCMcontrol, data = x, Stock = 1, silent)
+  RCMdata <- .data2RCMdata(x, RCMcontrol@condition)
+  RCMdata <- CheckRCMdata(
+    RCMdata, RCMcontrol@nyears, RCMcontrol@nage, RCMcontrol@nfleet, 
+    RCMcontrol@condition, RCMcontrol@nsurvey, RCMcontrol@nlbin, silent
+  )
+  
+  RCMbioList <- lapply(seq_len(nSim), .LifeHistory2RCMbio, LH = LH, nage = nage, Year = Year)
+  if (CheckRCMIdenticalSims(RCMbioList)) RCMbioList <- RCMbioList[1]
+  
+  if (cores > 1 && length(RCMbioList) > 1) {
+    .cl <- parallel::makeCluster(as.integer(cores))
+    on.exit(parallel::stopCluster(.cl))
+    parallel::clusterEvalQ(.cl, suppressMessages(library(SAMtool))) # Workers need the TMB DLL
+  } else {
+    .cl <- NULL
+  }
+  
+  .lapply <- function(X, FUN, ...) {
+    if (silent) {
+      if (is.null(.cl)) base::lapply(X, FUN, ...) else parallel::parLapply(.cl, X, FUN, ...)
+    } else {
+      pbapply::pblapply(X, FUN, ..., cl = .cl)
+    }
+  }
+  
+  .FitRCM <- function(i, ...) FitRCM(RCMbio = i, ...)
+  Fits <- .lapply(RCMbioList, .FitRCM, RCMdata = RCMdata, RCMcontrol = RCMcontrol, silent = silent)
+    
+  Output <- ConvertRCM2ImportList(
+    Fits = if (length(Fits) == 1 && nSim > 1) replicate(nSim, Fits) else Fits,
+    RCMcontrol,
+    StockName
+  )
+  
+  Conditioned <- new("conditioned", Output = Output, Fits = if (return_fits) Fits else list())
+  return(Conditioned)
 }
 
 .UpdateRCMcontrol <- function(RCMcontrol, data, Stock = 1, silent = FALSE) {
@@ -64,7 +116,7 @@
 
 .LifeHistoryMatrix <- function(x, nage, Year) {
   nyears <- length(Year)
-  if (is.vector(x) && length(x) == nage) {
+  if (is.vector(x) && any(length(x) == c(1, nage))) {
     out <- matrix(x, nyears, nage, byrow = TRUE)
   } else {
     cli::cli_abort("Currently cannot convert time-varying life history")
@@ -73,16 +125,22 @@
   return(out)
 }
 
-.data2RCMbio <- function(data, Stock = 1) {
+.LifeHistory2RCMbio <- function(i, LH, nage, Year) {
   RCMbio <- new("RCMbio")
   
-  LH <- LifeHistory(data)[[Stock]]
   SR <- SRR(LH)
   
-  RCMbio@h <- .SRRSteepness(SR)
-  RCMbio@R0 <- R0(SR) %>% as.numeric()
-  RCMbio@sigmaR <- SD(SR) %>% as.numeric()
+  RCMbio@h <- local({
+    h <- .SRRSteepness(SR)
+    if (is.matrix(h)) h[i, ] else h
+  })
+  RCMbio@R0 <- R0(SR)[i, ]
+  RCMbio@sigmaR <- SD(SR)[i, ]
   RCMbio@SpawnTimeFrac <- SpawnTimeFrac(SR)
+  
+  if (length(RCMbio@h) > 1) cli::cli_abort("More than one steepness value found.")
+  if (length(RCMbio@R0) > 1) cli::cli_abort("More than one R0 value found.")
+  if (length(RCMbio@sigmaR) > 1) cli::cli_abort("More than one recruitment SD value found.")
   
   M <- NaturalMortality(LH)
   WtAge <- Weight(LH)
@@ -90,18 +148,177 @@
   FecAge <- Fecundity(LH)
   LenAge <- Length(LH)
   
-  Year <- Years(data)
-  nage <- Ages(data)[[Stock]] %>% Classes() %>% length()
+  #Year <- Years(data)
+  #nage <- Ages(data)[[Stock]] %>% Classes() %>% length()
   
-  RCMbio@M <- .LifeHistoryMatrix(MeanAtAge(M)[1, , ], nage, Year)
-  RCMbio@WtAge <- .LifeHistoryMatrix(MeanAtAge(WtAge)[1, , ], nage, Year)
-  RCMbio@MatAge <- .LifeHistoryMatrix(MeanAtAge(MatAge)[1, , ], nage, Year)
-  RCMbio@FecAge <- .LifeHistoryMatrix(MeanAtAge(FecAge)[1, , ], nage, Year)
-  RCMbio@LenAge <- .LifeHistoryMatrix(MeanAtAge(LenAge)[1, , ], nage, Year)
-  RCMbio@LatASD <- RCMbio@LenAge * .LifeHistoryMatrix(CVatAge(LenAge)[1, , ], nage, Year) 
+  RCMbio@M <- .LifeHistoryMatrix(MeanAtAge(M)[i, , ], nage, Year)
+  RCMbio@WtAge <- .LifeHistoryMatrix(MeanAtAge(WtAge)[i, , ], nage, Year)
+  RCMbio@MatAge <- .LifeHistoryMatrix(MeanAtAge(MatAge)[i, , ], nage, Year)
+  RCMbio@FecAge <- .LifeHistoryMatrix(MeanAtAge(FecAge)[i, , ], nage, Year)
+  RCMbio@LenAge <- .LifeHistoryMatrix(MeanAtAge(LenAge)[i, , ], nage, Year)
+  RCMbio@LatASD <- RCMbio@LenAge * .LifeHistoryMatrix(CVatAge(LenAge)[i, , ], nage, Year) 
   if (LenAge@Dist != "normal") .MsgAlert("RCM assumes CV of length-at-age is normal", type = "warning")
   
   return(RCMbio)
+}
+
+CloseToSame <- function(x, y) all(abs(x - y) <= 0.001 * abs(y), na.rm = TRUE)
+
+CheckRCMIdenticalSims <- function(RCMbioList) {
+  if (length(RCMbioList) == 1) return(TRUE)
+  vars <- slotNames("RCMbio")
+  
+  vars_check <- vapply(vars, function(i) {
+    val <- lapply(RCMbioList, slot, i)
+    val_diff <- vapply(val[-1], CloseToSame, logical(1), y = val[[1]])
+    all(as.logical(val_diff))
+  }, logical(1))
+  
+  all(vars_check)
+}
+
+ConvertRCM2ImportList <- function(Fits, RCMcontrol, StockName) {
+  ns <- 1L
+  ny <- RCMcontrol@nyears
+  data_list <- lapply(Fits, function(i) i@obj$env$data)
+  report_list <- lapply(Fits, slot, "report")
+  
+  x <- list()
+  
+  # Metadata
+  x$Years <- seq(RCMcontrol@CurrentYr - RCMcontrol@nyears + 1, RCMcontrol@CurrentYr)
+  x$Stocks <- StockName
+  x$Fleets <- RCMcontrol@f_name
+  x$Seasons <- 1L
+  x$Areas <- 1L
+  x$Name <- "RCM Conditioned model"
+  x$Framework <- "RCM"
+  x$Units <- list(
+    Weight = "kg", Fecundity = "kg", Number = 1, Length = "cm"
+  )
+  x$Ages <- lapply(seq_len(ns), function(...) {
+    Ages(MaxAge = RCMcontrol@maxage, MinAge = RCMcontrol@minage, PlusGroup = RCMcontrol@plusgroup)
+  }) %>% structure(names = x$Stocks)
+  
+  Age <- lapply(x$Ages, Classes)
+  FleetNames <- RCMcontrol@f_name
+  LengthBin <- RCMcontrol@lbin[seq_len(RCMcontrol@nlbin)]
+  Sim <- seq_len(length(Fits))
+  nSim <- length(Sim)
+  
+  # State variables
+  x$Number <- lapply(seq_len(ns), function(s) {
+    sapply2(report_list, function(i) i$N[seq_len(ny), ]) %>% aperm(3:1) %>%
+      structure(dimnames = list(Sim = Sim, Age = Age[[s]], Year = x$Years))
+  }) %>% structure(names = x$Stocks)
+  
+  x$NaturalMortality <- lapply(seq_len(ns), function(s) {
+    sapply2(report_list, getElement, "M") %>% aperm(3:1) %>%
+      structure(dimnames = list(Sim = Sim, Age = Age[[s]], Year = x$Years))
+  }) %>% structure(names = x$Stocks)
+  
+  x$Weight <- lapply(seq_len(ns), function(s) {
+    sapply2(data_list, getElement, "wt") %>% aperm(3:1) %>%
+      structure(dimnames = list(Sim = Sim, Age = Age[[s]], Year = x$Years))
+  }) %>% structure(names = x$Stocks)
+  
+  x$Maturity <- lapply(seq_len(ns), function(s) {
+    sapply2(data_list, getElement, "mat") %>% aperm(3:1) %>%
+      structure(dimnames = list(Sim = Sim, Age = Age[[s]], Year = x$Years))
+  }) %>% structure(names = x$Stocks)
+  
+  x$Fecundity <- lapply(seq_len(ns), function(s) {
+    sapply2(data_list, getElement, "fec") %>% aperm(3:1) %>%
+      structure(dimnames = list(Sim = Sim, Age = Age[[s]], Year = x$Years))
+  }) %>% structure(names = x$Stocks)
+  
+  x$Length <- lapply(seq_len(ns), function(s) {
+    MeanAtAge <- sapply2(data_list, getElement, "len_age") %>% aperm(3:1) %>%
+      structure(dimnames = list(Sim = Sim, Age = Age[[s]], Year = x$Years))
+    SDAtAge <- sapply2(data_list, getElement, "SD_LAA") %>% aperm(3:1) %>%
+      structure(dimnames = list(Sim = Sim, Age = Age[[s]], Year = x$Years))
+    list(MeanAtAge = MeanAtAge, CVatAge = SDAtAge/MeanAtAge, Classes = LengthBin)
+  }) %>% structure(names = x$Stocks)
+  
+  x$SRR <- lapply(seq_len(ns), function(s) {
+    out <- list()
+    out$Model <- switch(RCMcontrol@SR_type, "BH" = "BevertonHolt", "Ricker" = "Ricker", "Mesnil-Rochet" = "HockeyStick")
+    
+    if (out$Model == "HockeyStick") {
+      out$Pars <- list(
+        Shinge = sapply(report_list, getElement, "MRhinge"),
+        gamma = sapply(report_list, getElement, "MRgamma")
+      )
+      out$R0 <- sapply(report_list, getElement, "MRRmax")
+    } else {
+      if (out$Model == "BevertonHolt") {
+        out$Pars <- list(h = sapply(report_list, getElement, "h"))
+      } else if (out$Model == "Ricker") {
+        out$Pars <- list(hR = sapply(report_list, getElement, "h"))
+      }
+      out$R0 = sapply(report_list, getElement, "R0")
+    }
+    out$SpawnTimeFrac <- sapply(data_list, getElement, "spawn_time_frac") %>% unique()
+    out$SD <- sapply(report_list, getElement, "tau")
+    
+    out$RecDevYears <- x$Years[as.logical(data_list[[1]]$est_rec_dev)]
+    
+    out$RecDevHist <- sapply(report_list, getElement, "Rec_dev") %>% t() %>%
+      structure(dimnames = list(Sim = Sim, Year = x$Years))
+      
+    out$RecDevInit <- sapply(report_list, getElement, "Rec_dev_early") %>% t() %>%
+      structure(dimnames = list(Sim = Sim, Age = Age[[s]][-1]))
+    
+    out$InitialAtAge <- sapply(report_list, function(i) i$R_eq * i$NPR_equilibrium[-1]/i$NPR_unfished[1, -1]/i$R0) %>% 
+      t() %>%
+      structure(dimnames = list(Sim = Sim, Age = Age[[s]][-1]))
+    
+    return(out) 
+  }) %>% structure(names = x$Stocks)
+  
+  x$Fleet <- lapply(seq_len(ns), function(s) {
+    .F <- sapply2(report_list, function(i) {
+      F_yaf <- sapply2(1:RCMcontrol@nfleet, function(f) i$F[, f] * i$vul[, , f])
+      return(F_yaf)
+    }) %>%
+      aperm(c(4, 2, 1, 3)) %>%
+      structure(dimnames = list(Sim = Sim, Age = Age[[s]], Year = x$Years, Fleet = FleetNames))
+    
+    Efficiency <- sapply(report_list, function(i) i$F[ny, ]) %>%
+      matrix(RCMcontrol@nfleet, nSim) %>%
+      t() %>%
+      structure(dimnames = list(Sim = Sim, Fleet = FleetNames))
+    
+    list(F = .F, Efficiency = Efficiency)
+  }) %>% structure(names = x$Stocks)
+  
+  x$Reported <- lapply(seq_len(ns), function(s) {
+    SBiomass <- mapply(
+      function(report, data) rowSums(report$N[seq_len(ny), ] * data$mat * data$wt),
+      report = report_list, data = data_list
+    ) %>% t() %>%
+      structure(dimnames = list(Sim = Sim, Year = x$Years))
+    SProduction <- sapply(report_list, function(i) i$E[seq_len(ny)]) %>% t() %>%
+      structure(dimnames = list(Sim = Sim, Year = x$Years))
+    Recruits <- sapply(report_list, function(i) i$R[seq_len(ny)]) %>% t() %>%
+      structure(dimnames = list(Sim = Sim, Year = x$Years))
+    Biomass <- sapply(report_list, function(i) i$B[seq_len(ny)]) %>% t() %>%
+      structure(dimnames = list(Sim = Sim, Year = x$Years))
+    CatchAtAge <- sapply2(report_list, getElement, "CAApred") %>% aperm(c(4, 2, 1, 3)) %>%
+      structure(dimnames = list(Sim = Sim, Age = Age[[s]], Year = x$Years, Fleet = FleetNames))
+    Landings <- sapply2(report_list, getElement, "Cpred") %>% aperm(c(3, 1, 2)) %>%
+      structure(dimnames = list(Sim = Sim, Year = x$Years, Fleet = FleetNames))
+    Discards <- array(0, dim(Landings), dimnames = list(Sim = Sim, Year = x$Years, Fleet = FleetNames))
+    FApical <- sapply2(report_list, getElement, "F_at_age") %>% apply(c(3, 1), max) %>%
+      structure(dimnames = list(Sim = Sim, Year = x$Years))
+    
+    list(
+      SBiomass = SBiomass, SProduction = SProduction, Recruits = Recruits, Biomass = Biomass,
+      CatchAtAge = CatchAtAge, Landings = Landings, Discards = Discards, FApical = FApical
+    )
+  }) %>% structure(names = x$Stocks)
+  
+  return(x)
 }
 
 # Length bins: RCMdata@length_bin can be either the midpoints (equal bin widths only) or the boundaries (length nlbin + 1)

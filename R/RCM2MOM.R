@@ -42,10 +42,9 @@ RCM2MOM <- function(RCModel) {
   cpars <- lapply(1:nf, function(f) {
     cp <- RCModel@OM@cpars
     
-    F_age <- sapply(
+    F_age <- sapply2(
       1:MOM@nsim, 
-      function(x) report[[x]]$F[, f] * report[[x]]$vul[1:RCModel@OM@nyears, , f],
-      simplify = "array"
+      function(x) report[[x]]$F[, f] * report[[x]]$vul[1:RCModel@OM@nyears, , f]
     ) %>% 
       aperm(3:1)
     

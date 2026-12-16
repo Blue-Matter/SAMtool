@@ -356,10 +356,9 @@ RCMdata2LegacyData <- function(RCMdata, RCMcontrol, report, silent = FALSE) {
     
     # Note: does not accommodate indices mirrored to fleet when nfleet > 1 and fleet has time-varying sel
     real_Data@AddIndType <- vapply(s_sel, process_AddIndType, numeric(1), nfleet = nfleet)
-    real_Data@AddIndV <- sapply(
+    real_Data@AddIndV <- sapply2(
       seq_len(nsurvey), process_AddIndV, report = report, s_sel = s_sel,
-      n_age = RCMcontrol@nage, nfleet = nfleet, nyears = nyears,
-      simplify = "array"
+      n_age = RCMcontrol@nage, nfleet = nfleet, nyears = nyears
     ) %>%
       aperm(c(1, 3, 2))
     real_Data@AddIunits <- RCMdata@I_units
@@ -533,13 +532,13 @@ RCMUpdateLegacyOM <- function(OM, report, StockPars = NULL, obj_data, proyears, 
   apical_F <- lapply(F_matrix, function(x) apply(x, 1, max))
   
   out$V <- Map("/", e1 = F_matrix, e2 = apical_F) %>% 
-    sapply(expand_V_matrix, nyears = nyears, proyears = proyears, simplify = "array") %>% 
+    sapply2(expand_V_matrix, nyears = nyears, proyears = proyears) %>% 
     aperm(3:1)
   out$Find <- do.call(rbind, apical_F)
   
   if (!is.null(report[[1]]$vul_len) && all(!is.na(report[[1]]$vul_len))) {
     out$SLarray <- lapply(report, make_SL, sel_block = obj_data$sel_block[1:nyears, , drop = FALSE]) %>% 
-      sapply(expand_V_matrix, nyears = nyears, proyears = proyears, simplify = "array") %>% 
+      sapply2(expand_V_matrix, nyears = nyears, proyears = proyears) %>% 
       aperm(3:1)
   }
   
@@ -580,10 +579,10 @@ RCMUpdateLegacyOM <- function(OM, report, StockPars = NULL, obj_data, proyears, 
   out$Mest <- vapply(report, function(x) ifelse(is.null(x$Mest), NA_real_, x$Mest), numeric(1))
   
   out$SSB <- vapply(report, getElement, numeric(nyears + 1), "E") %>% t()
-  out$NAA <- sapply(report, getElement, "N", simplify = "array") %>% aperm(c(3, 1, 2))
-  out$CAA <- sapply(report, getElement, "CAApred", simplify = "array") %>% aperm(c(4, 1:3))
+  out$NAA <- sapply2(report, getElement, "N") %>% aperm(c(3, 1, 2))
+  out$CAA <- sapply2(report, getElement, "CAApred") %>% aperm(c(4, 1:3))
   if (!is.null(report[[1]]$CALpred)) {
-    out$CAL <- sapply(report, getElement, "CALpred", simplify = "array") %>% aperm(c(4, 1:3))
+    out$CAL <- sapply2(report, getElement, "CALpred") %>% aperm(c(4, 1:3))
   }
   
   # Mesnil Rochet parameters

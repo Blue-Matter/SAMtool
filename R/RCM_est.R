@@ -11,7 +11,7 @@
   map <- RCMcontrol@map
   vul_transform <- RCMcontrol@vul_transform
   Linf <- RCMbio@Linf
-  SR_type <- .RCMSRtype(RCMcontrol@SR_type)
+  SR_type <- .RCMSR_type(RCMcontrol@SR_type)
   
   ## Fishery selectivity from operating model ----
   
@@ -355,7 +355,7 @@
     abs_I = RCMdata@abs_I, 
     I_units = as.integer(RCMdata@I_units), I_delta = RCMdata@I_delta, 
     age_error = RCMdata@age_error,
-    SR_type = .RCMSRtype(RCMcontrol@SR_type), 
+    SR_type = .RCMSR_type(RCMcontrol@SR_type), 
     LWT_fleet = LWT_fleet, LWT_index = LWT_index, 
     comp_like = RCMcontrol@comp_like,
     max_F = RCMcontrol@max_F, 
@@ -381,7 +381,7 @@
 }
 
 # Convert OM@SRrel-style integer (1 = BH, 2 = Ricker, 3 = Mesnil-Rochet) to the string used by RCM.hpp
-.RCMSRtype <- function(SR_type) {
+.RCMSR_type <- function(SR_type) {
   if (is.character(SR_type)) {
     SR_type <- match.arg(SR_type, choices = c("BH", "Ricker", "Mesnil-Rochet"))
   } else {
@@ -464,9 +464,7 @@ FitRCM <- function(RCMdata, RCMbio, RCMcontrol, silent = TRUE) {
 }
 
 CheckRCMIdenticalSimsLegacy <- function(StockPars, FleetPars, RCMdata, RCMcontrol, dots) {
-  CloseToSame <- function(x,y) {
-    all(abs(x - y) <= 0.001 * abs(y), na.rm = TRUE)
-  }
+  
   vector_fn <- function(x) CloseToSame(x, mean(x))
   array_fn <- function(x) {
     x_mean <- apply(x, 2:length(dim(x)), mean)
