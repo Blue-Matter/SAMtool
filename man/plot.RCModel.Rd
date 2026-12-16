@@ -61,9 +61,9 @@ and the RCM output.}
 
 \item{Age}{Optional, a vector of ages for plotting. Useful if seasonal time steps are used.}
 
-\item{f_name}{Character vector for fleet names.}
+\item{f_name}{Optional, character vector for fleet names.}
 
-\item{s_name}{Character vector for survey names.}
+\item{s_name}{Optional, character vector for survey names.}
 
 \item{MSY_ref}{A numeric vector for reference horizontal lines for B/BMSY plots.}
 

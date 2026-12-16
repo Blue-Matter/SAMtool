@@ -837,6 +837,11 @@ CheckRCMcontrol <- function(RCMcontrol, silent = FALSE) {
   if (!length(RCMcontrol@pbc_rec_dev)) RCMcontrol@pbc_rec_dev <- rep(1, RCMcontrol@nyears)
   if (!length(RCMcontrol@pbc_early_rec_dev)) RCMcontrol@pbc_early_rec_dev <- rep(1, RCMcontrol@nage -1)
   
+  if (!length(RCMcontrol@f_name)) RCMcontrol@f_name <- paste("Fleet", seq_len(RCMcontrol@nfleet))
+  if (!length(RCMcontrol@s_name) && RCMcontrol@nsurvey > 0) {
+    RCMcontrol@s_name <- paste("Index", seq_len(RCMcontrol@nsurvey))
+  }
+  
   attr(RCMcontrol, "checked") <- TRUE
   
   return(RCMcontrol)

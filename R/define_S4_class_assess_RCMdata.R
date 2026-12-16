@@ -368,7 +368,8 @@ setMethod("initialize", "RCMdata", function(.Object, ...) default_initialize(.Ob
 #' that is estimated. Between 0-1. Default is 1.
 #' @slot pbc_early_rec_dev Numeric vector, length `nage - 1`. Proportion of the lognormal bias correction to apply to each deviation in the
 #' abundance at age in the first year. Between 0-1. Only used if the deviation is estimated. Default: 1.
-#'
+#' @slot f_name Character vector, length `nfleet` for fleet names. Default is `paste("Fleet", 1:nfleet)`
+#' @slot s_name Character vector, length `nsurvey` for index names. Default is `paste("Index", seq_len(nsurvey))`
 #' @seealso [FitRCM] [RCMbio-class] [RCMdata-class] [Condition]
 #' @author Q. Huynh
 #' @export RCMcontrol
@@ -404,7 +405,9 @@ RCMcontrol <- setClass(
     scale = "numeric",
     n_itF = "numeric",
     pbc_rec_dev = "numeric",
-    pbc_early_rec_dev = "numeric"
+    pbc_early_rec_dev = "numeric",
+    f_name = "character",
+    s_name = "character"
   )
 )
 

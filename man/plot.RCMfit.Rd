@@ -72,7 +72,7 @@ plot_RCMfit_MS(RCMfit, f = 1, name = paste("Fleet", f), Year)
 
 \item{Year}{Optional, a vector of years for the historical period for plotting. Useful if seasonal time steps are used.}
 
-\item{f_name}{Character vector for fleet names.}
+\item{f_name}{Optional, character vector for fleet names.}
 
 \item{f}{Integer, the fleet number.}
 
@@ -97,7 +97,7 @@ composition when provided, otherwise the fleet composition.}
 
 \item{dir}{The directory in which the markdown and HTML files will be saved.}
 
-\item{s_name}{Character vector for survey names.}
+\item{s_name}{Optional, character vector for survey names.}
 
 \item{bubble_adj}{A number to adjust the size of bubble plots (for residuals of age and length comps).}
 

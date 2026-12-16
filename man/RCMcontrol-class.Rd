@@ -118,6 +118,10 @@ that is estimated. Between 0-1. Default is 1.}
 
 \item{\code{pbc_early_rec_dev}}{Numeric vector, length \code{nage - 1}. Proportion of the lognormal bias correction to apply to each deviation in the
 abundance at age in the first year. Between 0-1. Only used if the deviation is estimated. Default: 1.}
+
+\item{\code{f_name}}{Character vector, length \code{nfleet} for fleet names. Default is \code{paste("Fleet", 1:nfleet)}}
+
+\item{\code{s_name}}{Character vector, length \code{nsurvey} for index names. Default is \code{paste("Index", seq_len(nsurvey))}}
 }}
 
 \seealso{

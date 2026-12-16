@@ -117,6 +117,8 @@
       1
     },
     n_itF = if (!is.null(dots$n_itF)) dots$n_itF else 3L,
+    f_name = paste("Fleet", seq_len(nfleet)),
+    s_name = if (nsurvey > 0) paste("Index", seq_len(nsurvey)) else character(0),
     check = TRUE,
     silent = silent
   )

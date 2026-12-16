@@ -48,4 +48,4 @@ Roxygen: list(markdown = TRUE)
 Encoding: UTF-8
 URL: https://openmse.com, https://samtool.openmse.com, https://github.com/Blue-Matter/SAMtool
 BugReports: https://github.com/Blue-Matter/SAMtool/issues
-Config/roxygen2/version: 8.1.1
+Config/roxygen2/version: 8.1.2

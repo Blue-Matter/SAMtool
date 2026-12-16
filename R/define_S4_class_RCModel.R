@@ -110,8 +110,8 @@ setMethod("initialize", "RCModel", function(.Object, ...) default_initialize(.Ob
 #' @param sims A logical vector of length `x@@OM@@nsim` or a numeric vector indicating which simulations to keep.
 #' @param Year Optional, a vector of years for the historical period for plotting. Useful if seasonal time steps are used.
 #' @param Age Optional, a vector of ages for plotting. Useful if seasonal time steps are used.
-#' @param f_name Character vector for fleet names.
-#' @param s_name Character vector for survey names.
+#' @param f_name Optional, character vector for fleet names.
+#' @param s_name Optional, character vector for survey names.
 #' @param MSY_ref A numeric vector for reference horizontal lines for B/BMSY plots.
 #' @param bubble_adj A number to adjust the size of bubble plots (for residuals of age and length comps).
 #' @param scenario Optional, a named list to label each simulation in the RCM for plotting, e.g.:
@@ -193,8 +193,8 @@ setMethod("plot", signature(x = "RCModel", y = "missing"),
             
             nfleet <- x@config$RCMcontrol@nfleet
             nsurvey <- x@config$RCMcontrol@nsurvey
-            if (is.null(f_name)) f_name <- paste("Fleet", seq_len(nfleet))
-            if (is.null(s_name)) s_name <- paste("Index", seq_len(nsurvey))
+            if (is.null(f_name)) f_name <- x@config$RCMcontrol@f_name
+            if (is.null(s_name)) s_name <- x@config$RCMcontrol@s_name
 
             ####### Document header
             if (is.null(title)) {
@@ -376,8 +376,8 @@ compare_RCM <- function(..., compare = FALSE, filename = "compare_RCM", dir = te
   if (length(nfleet) > 1) cli::cli_abort("Number of fleets {.val {nfleet}} differ among models")
   if (length(nsurvey) > 1) cli::cli_abort("Number of surveys {.val {nsurvey}} differ among models")
 
-  if (is.null(f_name)) f_name <- paste("Fleet", seq_len(nfleet))
-  if (is.null(s_name)) if (nsurvey > 0) s_name <- paste("Index", seq_len(nsurvey)) else "Index"
+  if (is.null(f_name)) f_name <- x@config$RCMcontrol@f_name
+  if (is.null(s_name)) if (nsurvey > 0) s_name <- x@config$RCMcontrol@s_name else "Index"
 
   ####### Document header
   if (is.null(title)) title <- "Comparisons of OM conditioning"
