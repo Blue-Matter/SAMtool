@@ -18,4 +18,3 @@ PackageUseDevtools: Yes
 PackageCleanBeforeInstall: No
 PackageInstallArgs: --no-multiarch --with-keep.source
 PackageCheckArgs: --as-cran --no-manual
-PackageRoxygenize: rd,collate,namespace

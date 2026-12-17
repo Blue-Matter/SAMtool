@@ -358,7 +358,7 @@ setMethod("initialize", "RCMdata", function(.Object, ...) default_initialize(.Ob
 #' - `M` Numeric vector, length 2. Mean and SD (lognormal) of constant natural mortality. M is estimated only if this prior is provided.
 #' - `q` Numeric matrix, `nsurvey` rows and 2 columns. Mean and SD (lognormal) of index catchability. Use `NA` for indices without a prior.
 #' @slot max_F Numeric. Maximum fishing mortality. Default: `3`. Can also be a matrix, `nyears` rows and `nfleet` columns.
-#' @slot nlminb_control Optional list of control options passed to [stats::nlminb()].
+#' @slot nlminb_control Optional list of control options passed to [stats::nlminb()]. Default increases `iter.max = 2e5` and `eval.max = 4e5`.
 #' @slot random Character vector of parameter names to treat as random effects (integrated out with the Laplace approximation),
 #' e.g., `c("log_early_rec_dev", "log_rec_dev")`, or `NULL` (default) for none.
 #' @slot scale Numeric. Multiplier for R0 to improve numerical stability, the model estimates `log(R0 * scale)`.

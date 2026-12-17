@@ -103,7 +103,7 @@ Use \code{NA} to fix a parameter and a shared integer to estimate parameters as 
 
 \item{\code{max_F}}{Numeric. Maximum fishing mortality. Default: \code{3}. Can also be a matrix, \code{nyears} rows and \code{nfleet} columns.}
 
-\item{\code{nlminb_control}}{Optional list of control options passed to \code{\link[stats:nlminb]{stats::nlminb()}}.}
+\item{\code{nlminb_control}}{Optional list of control options passed to \code{\link[stats:nlminb]{stats::nlminb()}}. Default increases \code{iter.max = 2e5} and \code{eval.max = 4e5}.}
 
 \item{\code{random}}{Character vector of parameter names to treat as random effects (integrated out with the Laplace approximation),
 e.g., \code{c("log_early_rec_dev", "log_rec_dev")}, or \code{NULL} (default) for none.}
