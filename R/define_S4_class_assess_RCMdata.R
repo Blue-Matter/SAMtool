@@ -321,7 +321,7 @@ setMethod("initialize", "RCMdata", function(.Object, ...) default_initialize(.Ob
 #' @slot sel_block Integer matrix, `nyears` rows and `nfleet` columns. Assigns a selectivity block (an index within slot `selectivity`) to each
 #' fleet and year, for time-varying fleet selectivity. Values must be consecutive integers from 1 to `nsel_block`.
 #' Default: one constant block per fleet: `matrix(1:nfleet, nyears, nfleet, byrow = TRUE)`.
-#' @slot selectivity Character vector, length `nsel_block`. Selectivity function for each block in `sel_block`:
+#' @slot selectivity Character vector, length `nsel_block = length(unique(sel_block))`. Selectivity function for each block in `sel_block`:
 #' `"logistic_age"`, `"dome_age"`, `"logistic_length"`, `"dome_length"`, or `"free"` (individual parameters at age).
 #' Default: `rep("logistic_age", RCMcontrol@nfleet)`.
 #' @slot s_selectivity Character vector, length `nsurvey`. Selectivity for each index: one of the options in slot `selectivity`,
@@ -370,6 +370,11 @@ setMethod("initialize", "RCMdata", function(.Object, ...) default_initialize(.Ob
 #' abundance at age in the first year. Between 0-1. Only used if the deviation is estimated. Default: 1.
 #' @slot f_name Character vector, length `nfleet` for fleet names. Default is `paste("Fleet", 1:nfleet)`
 #' @slot s_name Character vector, length `nsurvey` for index names. Default is `paste("Index", seq_len(nsurvey))`
+#' @slot AMAK_minage **For selectivity = "AMAK"** Integer vector, length `nsel_block`, minimum age to estimate log-selectivity. Default is `rep(minage + 1, nsel_block)`.
+#' @slot AMAK_maxage **For selectivity = "AMAK"** Integer vector, length `nsel_block`, maximum age to estimate log-selectivity. Default is `rep(maxage - 1, nsel_block)`.
+#' @slot AMAK_curv_pen **For selectivity = "AMAK"** Numeric, length `nsel_block`, 2-order difference curvature Gaussian penalty for log-selectivity at age (from age `a` to `a+1`). Default is `rep(1, nsel_block)`.
+#' @slot AMAK_seldec_pen **For selectivity = "AMAK"** Numeric, length `nsel_block`, Gaussian penalty for declining log-selectivity for ages > `0.5 * nage`. Default is `rep(1, nsel_block)`.
+#' @slot AMAK_sel_sigma **For selectivity = "AMAK"** Numeric, length `nsel_block`, Gaussian penalty for change in log selectivity at age from year `y` to `y+1`. Default is `rep(0.5, nsel_block)`.
 #' @seealso [FitRCM] [RCMbio-class] [RCMdata-class] [Condition]
 #' @author Q. Huynh
 #' @export RCMcontrol
@@ -407,7 +412,12 @@ RCMcontrol <- setClass(
     pbc_rec_dev = "numeric",
     pbc_early_rec_dev = "numeric",
     f_name = "character",
-    s_name = "character"
+    s_name = "character",
+    AMAK_minage = "numeric",
+    AMAK_maxage = "numeric",
+    AMAK_curv_pen = "numeric",
+    AMAK_seldec_pen = "numeric",
+    AMAK_sel_sigma = "numeric"
   )
 )
 

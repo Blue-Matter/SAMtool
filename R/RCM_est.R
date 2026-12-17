@@ -20,10 +20,11 @@
   sel_check_len <- RCMcontrol@selectivity %in% c("logistic_length", "dome_length")
   sel_check <- sel_check_age | sel_check_len
   sel_free <- RCMcontrol@selectivity == "free"
+  sel_freeAMAK <- RCMcontrol@selectivity %in% c("free", "AMAK")
   nsel_block <- length(RCMcontrol@selectivity)
   
   if (is.null(start$vul_par)) {
-    if (any(sel_free)) {
+    if (any(sel_freeAMAK)) {
       cli::cli_abort("Some fleet selectivity specified to be free parameters. Provide start$vul_par matrix to RCM.")
     }
     start$vul_par <- matrix(c(RCMbio@LFS, RCMbio@L5, RCMbio@Vmaxlen), 3, nsel_block)
@@ -33,7 +34,7 @@
   if (ncol(start$vul_par) != nsel_block) {
     cli::cli_abort("start$vul_par needs to be a matrix with {nsel_block} columns")
   }
-  if (any(sel_free) && nrow(start$vul_par) != nage) {
+  if (any(sel_freeAMAK) && nrow(start$vul_par) != nage) {
     cli::cli_abort("start$vul_par needs to be a matrix with {nage} rows")
   }
   
@@ -47,7 +48,7 @@
   }
   
   if (is.null(map$vul_par)) {
-    if (any(sel_free)) cli::cli_abort("Some (fleet) selectivity specified to be free parameters. Provide map$vul_par matrix to RCM.")
+    if (any(sel_freeAMAK)) cli::cli_abort("Some (fleet) selectivity specified to be free parameters. Provide map$vul_par matrix to RCM.")
     map$vul_par <- matrix(0, 3, nsel_block)
     map$vul_par[3, grepl("logistic", RCMcontrol@selectivity)] <- NA # Fix third parameter for logistic sel
     
@@ -62,17 +63,17 @@
     cli::cli_abort("{.arg map$vul_par} needs to be a matrix with {nsel_block} columns")
   }
   
-  if (any(sel_free)) { # Free parameters, convert start matrix to logit space
+  if (any(sel_freeAMAK)) { # Free parameters, convert start matrix to logit space
     if (nrow(map$vul_par) != nage) cli::cli_abort("map$vul_par needs to be a matrix with nage rows")
-    
-    if (vul_transform) {
-      if (any(start$vul_par[, sel_free] < 0 | start$vul_par[, sel_free] > 1)) {
-        cli::cli_abort("There are free selectivity parameters in start$vul_par that are less than zero or greater than one.")
-      }
-      test_est <- !is.na(map$vul_par[, sel_free])
-      start$vul_par[, sel_free][!test_est] <- logit(start$vul_par[, sel_free][!test_est], soft_bounds = FALSE)
-      start$vul_par[, sel_free][test_est] <- logit(start$vul_par[, sel_free][test_est], soft_bounds = TRUE)
+  }
+  
+  if (any(sel_free) && vul_transform) {
+    if (any(start$vul_par[, sel_free] < 0 | start$vul_par[, sel_free] > 1)) {
+      cli::cli_abort("There are free selectivity parameters in start$vul_par that are less than zero or greater than one.")
     }
+    test_est <- !is.na(map$vul_par[, sel_free])
+    start$vul_par[, sel_free][!test_est] <- logit(start$vul_par[, sel_free][!test_est], soft_bounds = FALSE)
+    start$vul_par[, sel_free][test_est] <- logit(start$vul_par[, sel_free][test_est], soft_bounds = TRUE)
   }
   
   ## Index selectivity ----
@@ -374,7 +375,12 @@
     spawn_time_frac = RCMbio@SpawnTimeFrac,
     est_q = ifelse(is.na(map$log_q), 0L, 1L),
     pbc_recdev = pbc_rec_dev,
-    pbc_early_recdev = pbc_early_rec_dev
+    pbc_early_recdev = pbc_early_rec_dev,
+    AMAK_min_age = RCMcontrol@AMAK_minage,
+    AMAK_max_age = RCMcontrol@AMAK_maxage,
+    AMAK_curv_pen = RCMcontrol@AMAK_curv_pen,
+    AMAK_seldec_pen = RCMcontrol@AMAK_seldec_pen,
+    AMAK_sel_sigma = RCMcontrol@AMAK_sel_sigma
   )
   
   return(TMB_data)

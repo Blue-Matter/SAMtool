@@ -76,20 +76,70 @@ Type sum_EPR(vector<Type> NPR, matrix<Type> fec, int n_age, int y) {
   return EPR;
 }
 
+template<class Type>
+vector<Type> calc_AMAK_sel(matrix<Type> vul_par, //matrix<int> est_vul, 
+                           int b, int n_age, int min_age,
+                           int AMAK_min_age, int AMAK_max_age, 
+                           Type curv_pen, Type seldec_pen, Type &penalty) {
+  
+  // Row indices of vul_par (row a corresponds to age min_age + a)
+  int a_min = AMAK_min_age - min_age;
+  int a_max = AMAK_max_age - min_age;
+  
+  vector<Type> ls(n_age);
+  for (int a=0;a<n_age;a++) {
+    if (a < a_min) {
+      ls(a) = vul_par(a_min, b);
+    } else if (a > a_max) {
+      ls(a) = vul_par(a_max, b);
+    } else {
+      ls(a) = vul_par(a, b);
+    }
+  }
+  
+  // AMAK: avgsel = log(mean(exp(sel_coffs))) over the estimated coefficients only
+  Type sum_coef = 0;
+  for (int a=a_min;a<=a_max;a++) sum_coef += exp(vul_par(a, b));
+  Type avgsel = log(sum_coef/Type(a_max - a_min + 1));
+  
+  // Penalty to normalize selectivity
+  penalty += 20 * square(avgsel);
+  
+  Type meanls = log(exp(ls).sum()/Type(ls.size()));
+  ls -= meanls;   // AMAK: mean selectivity = 1 over all ages
+  
+  // Curvature penalty over all ages
+  for (int a=2;a<n_age;a++) penalty -= dnorm_(ls(a) - 2*ls(a-1) + ls(a-2), Type(0), curv_pen, true);
+  
+  // Penalty for declining selectivity with age
+  int seldec_age = 0.5 * n_age;
+  int a_dec = seldec_age > 1 ? seldec_age - 1 : 1;
+  for (int a=a_dec;a<=a_max;a++) {
+    Type d = ls(a-1) - ls(a);
+    penalty -= CppAD::CondExpGt(d, Type(0), dnorm_(d, Type(0), seldec_pen, true), Type(0));
+  }
+  
+  // Another penalty for year to year change in another function
+  return ls;
+}
 
 template<class Type>
 array<Type> calc_vul(matrix<Type> vul_par, vector<int> vul_type, int nlbin, vector<Type> lbinmid, int n_y, int n_age, 
                      int min_age, int max_age,
                      vector<matrix<Type> > PLA, vector<Type> &LFS, vector<Type> &L5,
                      vector<Type> &Vmaxlen, Type Linf, int nfleet, matrix<int> sel_block, int nsel_block, 
-                     matrix<Type> &vul_len, Type &prior, matrix<int> est_vul) {
+                     matrix<Type> &vul_len, Type &prior, Type &penalty, matrix<int> est_vul,
+                     vector<int> AMAK_min_age, vector<int> AMAK_max_age,
+                     vector<Type> AMAK_curv_pen, vector<Type> AMAK_seldec_pen, vector<Type> AMAK_sel_sigma) {
   
-  array<Type> vul(n_y, n_age, nfleet); // Corresponding age based selectivity
+  array<Type> vul(n_y, n_age, nfleet);
   vul.setZero();
   vector<Type> sls(nsel_block);
   vector<Type> srs(nsel_block);
+  vector< vector<Type>> AMAK_sel(nsel_block);
+  vector<Type> max_AMAK_sel(nsel_block);
   
-  for(int b=0;b<nsel_block;b++) { // Parameters for sel_block - don't do anything for age-specific index
+  for(int b=0;b<nsel_block;b++) { // Parameters for sel_block b
     if(vul_type(b) == -2) { // Free parameters - adding priors only
       for(int a=0;a<n_age;a++) {
         if(est_vul(a,b)) {
@@ -97,6 +147,11 @@ array<Type> calc_vul(matrix<Type> vul_par, vector<int> vul_type, int nlbin, vect
           prior -= dbeta_(v, Type(1.01), Type(1.01), true) + log(v - v * v);
         }
       }
+    } else if(vul_type(b) == -7) {
+      // Calculate AMAK sel once with side effect of accumulating penalty value
+      AMAK_sel(b) = calc_AMAK_sel(vul_par, b, n_age, min_age, AMAK_min_age(b), AMAK_max_age(b),
+               AMAK_curv_pen(b), AMAK_seldec_pen(b), penalty);
+      max_AMAK_sel(b) = max(exp(AMAK_sel(b)));
     } else {
       // Dome or logistic sel
       if(est_vul(1,b)) prior -= dnorm_(vul_par(1,b), Type(0), Type(3), true);
@@ -108,7 +163,7 @@ array<Type> calc_vul(matrix<Type> vul_par, vector<int> vul_type, int nlbin, vect
         //prior -= dnorm_(vul_par(0,b), Type(0), Type(3), true);
       }
       
-      if(vul_type(b) == 0 || vul_type(b) == - 1) {
+      if(vul_type(b) == 0 || vul_type(b) == -1) {
         LFS(b) = ilogit_x * Linf;
       } else {
         LFS(b) = ilogit_x * Type(max_age);
@@ -176,11 +231,22 @@ array<Type> calc_vul(matrix<Type> vul_par, vector<int> vul_type, int nlbin, vect
         
         Type max_vul = max(vul_age);
         for(int a=0;a<n_age;a++) vul(y,a,ff) = vul_age(a)/max_vul;
-      } else { //if(vul_type(b) == -2) { // Free parameters
+      } else if(vul_type(b) == -2) { // Free parameters
         for(int a=0;a<n_age;a++) vul(y,a,ff) = invlogit(vul_par(a, b));
-      } //else { // Age-specific index - superseded by free parameters long ago
-        //vul(y,vul_type(b)-1,ff) = 1;
-      //}
+      } else if(vul_type(b) == -7) {
+        //for(int a=0;a<n_age;a++) vul(y,a,ff) = exp(AMAK_sel(b)(a))/max_AMAK_sel(b);
+        for(int a=0;a<n_age;a++) vul(y,a,ff) = exp(AMAK_sel(b)(a));
+        
+        // Calculate penalty for year by year change 
+        if (y > 0) {
+          int b_prev = sel_block(y-1,ff) - 1;
+          if (b_prev != b && vul_type(b_prev) == -7) {
+            for(int a=0;a<n_age;a++) {
+              prior -= dnorm_(AMAK_sel(b)(a), AMAK_sel(b_prev)(a), AMAK_sel_sigma(b), true);
+            }
+          }
+        }
+      }
     }
   }
   return vul;

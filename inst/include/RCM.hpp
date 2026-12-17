@@ -99,6 +99,12 @@ Type RCM(objective_function<Type> *obj) {
   DATA_VECTOR(pbc_recdev);          // Proportion of bias correction to apply to log_rec_dev
   DATA_VECTOR(pbc_early_recdev);    // Proportion of bias correction to apply to log_early_rec_dev
   
+  DATA_IVECTOR(AMAK_min_age);
+  DATA_IVECTOR(AMAK_max_age);
+  DATA_VECTOR(AMAK_curv_pen);
+  DATA_VECTOR(AMAK_seldec_pen);
+  DATA_VECTOR(AMAK_sel_sigma);
+  
   PARAMETER(R0x);                       // Unfished recruitment
   PARAMETER(transformed_h);             // Steepness
   PARAMETER_VECTOR(MR_SRR);             // Mesnil-Rochet parameters: (1) logit_Ehinge_E0, (2) log_delta
@@ -193,7 +199,8 @@ Type RCM(objective_function<Type> *obj) {
   matrix<Type> vul_len(nlbin,nsel_block);
   vul_len.setZero();
   array<Type> vul = calc_vul(vul_par, vul_type, nlbin, lbinmid, n_y, n_age, min_age, max_age, PLA, LFS, L5, Vmaxlen, Linf, 
-                             nfleet, sel_block, nsel_block, vul_len, prior, est_vul);
+                             nfleet, sel_block, nsel_block, vul_len, prior, penalty, est_vul,
+                             AMAK_min_age, AMAK_max_age, AMAK_curv_pen, AMAK_seldec_pen, AMAK_sel_sigma);
 
   vector<Type> q_effort(nfleet);
   vector<Type> CV_msize(nfleet);

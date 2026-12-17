@@ -845,18 +845,38 @@ CheckRCMcontrol <- function(RCMcontrol, silent = FALSE) {
     RCMcontrol@s_name <- paste("Index", seq_len(RCMcontrol@nsurvey))
   }
   
+  if (any(RCMcontrol@selectivity == "AMAK")) {
+    if (!length(RCMcontrol@AMAK_minage)) RCMcontrol@AMAK_minage <- rep(RCMcontrol@minage + 1, nb)
+    if (!length(RCMcontrol@AMAK_maxage)) RCMcontrol@AMAK_maxage <- rep(RCMcontrol@maxage - 1, nb)
+    
+    if (length(RCMcontrol@AMAK_minage) != nb) cli::cli_abort("{.arg RCMcontrol@AMAK_minage} needs to be length {nb}")
+    if (length(RCMcontrol@AMAK_maxage) != nb) cli::cli_abort("{.arg RCMcontrol@AMAK_maxage} needs to be length {nb}")
+    
+    if (any(RCMcontrol@AMAK_maxage <= RCMcontrol@AMAK_minage)) {
+      cli::cli_abort("{.arg AMAK_maxage} must exceed {.arg AMAK_minage}")
+    }
+    
+    if (!length(RCMcontrol@AMAK_curv_pen)) RCMcontrol@AMAK_curv_pen <- rep(1, nb)
+    if (!length(RCMcontrol@AMAK_seldec_pen)) RCMcontrol@AMAK_seldec_pen <- rep(1, nb)
+    if (!length(RCMcontrol@AMAK_sel_sigma)) RCMcontrol@AMAK_sel_sigma <- rep(0.5, nb)
+    
+    if (length(RCMcontrol@AMAK_curv_pen) != nb) cli::cli_abort("{.arg RCMcontrol@AMAK_curv_pen} needs to be length {nb}")
+    if (length(RCMcontrol@AMAK_seldec_pen) != nb) cli::cli_abort("{.arg RCMcontrol@AMAK_seldec_pen} needs to be length {nb}")
+    if (length(RCMcontrol@AMAK_sel_sigma) != nb) cli::cli_abort("{.arg RCMcontrol@AMAK_sel_sigma} needs to be length {nb}")
+  }
+  
   attr(RCMcontrol, "checked") <- TRUE
   
   return(RCMcontrol)
 }
 
 RCMSelectivity <- data.frame(
-  Name = c("logistic_age", "dome_age", "B", "SB", "free", "logistic_length", "dome_length"),
-  Integer = c(-6, -5, -4, -3, -2, -1, 0),
-  Type = c("age", "age", "age", "age", "age", "length", "length"),
-  Parametric = c(TRUE, TRUE, FALSE, FALSE, FALSE, TRUE, TRUE),
-  Predefined = c(FALSE, FALSE, TRUE, TRUE, FALSE, FALSE, FALSE),
-  Value = c("Logistic function (age)", "Dome function (age)", "Total biomass", "Mature biomass", 
+  Name = c("AMAK", "logistic_age", "dome_age", "B", "SB", "free", "logistic_length", "dome_length"),
+  Integer = c(-7, -6, -5, -4, -3, -2, -1, 0),
+  Type = c("age", "age", "age", "age", "age", "age", "length", "length"),
+  Parametric = c(TRUE, TRUE, TRUE, FALSE, FALSE, FALSE, TRUE, TRUE),
+  Predefined = c(FALSE, FALSE, FALSE, TRUE, TRUE, FALSE, FALSE, FALSE),
+  Value = c("Log coefficients (AMAK)", "Logistic function (age)", "Dome function (age)", "Total biomass", "Mature biomass", 
             "Individual parameters at age (free)", "Logistic function (length)", "Dome function (length)")
 )
 

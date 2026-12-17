@@ -52,7 +52,7 @@ or \code{"effort"} (F proportional to effort). Default is \code{rep("catch", nfl
 fleet and year, for time-varying fleet selectivity. Values must be consecutive integers from 1 to \code{nsel_block}.
 Default: one constant block per fleet: \code{matrix(1:nfleet, nyears, nfleet, byrow = TRUE)}.}
 
-\item{\code{selectivity}}{Character vector, length \code{nsel_block}. Selectivity function for each block in \code{sel_block}:
+\item{\code{selectivity}}{Character vector, length \code{nsel_block = length(unique(sel_block))}. Selectivity function for each block in \code{sel_block}:
 \code{"logistic_age"}, \code{"dome_age"}, \code{"logistic_length"}, \code{"dome_length"}, or \code{"free"} (individual parameters at age).
 Default: \code{rep("logistic_age", RCMcontrol@nfleet)}.}
 
@@ -122,6 +122,16 @@ abundance at age in the first year. Between 0-1. Only used if the deviation is e
 \item{\code{f_name}}{Character vector, length \code{nfleet} for fleet names. Default is \code{paste("Fleet", 1:nfleet)}}
 
 \item{\code{s_name}}{Character vector, length \code{nsurvey} for index names. Default is \code{paste("Index", seq_len(nsurvey))}}
+
+\item{\code{AMAK_minage}}{\strong{For selectivity = "AMAK"} Integer vector, length \code{nsel_block}, minimum age to estimate log-selectivity. Default is \code{rep(minage + 1, nsel_block)}.}
+
+\item{\code{AMAK_maxage}}{\strong{For selectivity = "AMAK"} Integer vector, length \code{nsel_block}, maximum age to estimate log-selectivity. Default is \code{rep(maxage - 1, nsel_block)}.}
+
+\item{\code{AMAK_curv_pen}}{\strong{For selectivity = "AMAK"} Numeric, length \code{nsel_block}, 2-order difference curvature Gaussian penalty for log-selectivity at age (from age \code{a} to \code{a+1}). Default is \code{rep(1, nsel_block)}.}
+
+\item{\code{AMAK_seldec_pen}}{\strong{For selectivity = "AMAK"} Numeric, length \code{nsel_block}, Gaussian penalty for declining log-selectivity for ages > \code{0.5 * nage}. Default is \code{rep(1, nsel_block)}.}
+
+\item{\code{AMAK_sel_sigma}}{\strong{For selectivity = "AMAK"} Numeric, length \code{nsel_block}, Gaussian penalty for change in log selectivity at age from year \code{y} to \code{y+1}. Default is \code{rep(0.5, nsel_block)}.}
 }}
 
 \seealso{
