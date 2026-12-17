@@ -830,8 +830,8 @@ CheckRCMcontrol <- function(RCMcontrol, silent = FALSE) {
     }
   }
   
-  if (is.null(nlminb_control$iter.max)) nlminb_control$iter.max <- 2e5
-  if (is.null(nlminb_control$eval.max)) nlminb_control$eval.max <- 4e5
+  if (is.null(RCMcontrol@nlminb_control$iter.max)) RCMcontrol@nlminb_control$iter.max <- 2e5
+  if (is.null(RCMcontrol@nlminb_control$eval.max)) RCMcontrol@nlminb_control$eval.max <- 4e5
   
   if (!length(RCMcontrol@scale)) RCMcontrol@scale <- 1
   
