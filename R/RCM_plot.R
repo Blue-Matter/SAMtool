@@ -625,7 +625,7 @@ plot_RCMfit_Catchsummary <- function(RCMfit, Year, f_name) {
 #' @rdname plot.RCMfit
 #' @export
 plot_RCMfit_fsel_block <- function(RCMfit, f = 1, type = c("length", "age"), name = paste("Fleet", f), Year, Age) {
-  
+  type <- match.arg(type)
   if (length(RCMfit@report)) {
     RCMdata <- RCMfit@RCMdata
     b <- RCMfit@RCMcontrol@sel_block[, f]
@@ -639,7 +639,12 @@ plot_RCMfit_fsel_block <- function(RCMfit, f = 1, type = c("length", "age"), nam
         Year <- seq(RCMcontrol@CurrentYr - RCMcontrol@nyears + 1, RCMcontrol@CurrentYr)
       }
       Year_legend <- sapply(unique(b), function(bb) {
-        Year[b == bb] %>% range() %>% paste(collapse = "-")
+        y <- Year[b == bb]
+        if (length(y) > 1) {
+          range(y) %>% paste(collapse = "-")
+        } else {
+          y
+        }
       })
       
       if (type == "length") {
@@ -652,17 +657,17 @@ plot_RCMfit_fsel_block <- function(RCMfit, f = 1, type = c("length", "age"), nam
           }
         })
         test <- vapply(vul, function(x) all(!is.na(x)) && sum(x), logical(1))
-        if (test) {
+        if (any(test)) {
           matplot(Length, Length, ylim = c(0, 1), type = "n", ylab = paste(name, "Selectivity"), zero_line = TRUE)
-          for (i in seq_along(vul)) lines(Length, vul[[i]], lty = 1, col = cols[i])
-          legend("topleft", legend = Year_legend, col = cols, lty = 1, bty = "n")
+          for (i in seq_along(vul)) if (test[i]) lines(Length, vul[[i]], lty = 1, col = cols[i])
+          legend("topleft", legend = Year_legend[test], col = cols[test], lty = 1, bty = "n")
         }
       } else {
         if (missing(Age)) {
           RCMcontrol <- RCMfit@RCMcontrol
           Age <- seq(RCMcontrol@minage, RCMcontrol@maxage)
         }
-        vul <- lapply(unique(b), function(bb) {
+        vul <- sapply(unique(b), function(bb) {
           y <- which(b == bb)[1]
           RCMfit@report$vul[y, , f]
         })
