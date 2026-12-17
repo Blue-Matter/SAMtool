@@ -208,19 +208,19 @@ if (getRversion() >= "2.15.1") {
 #' @name RCMdata-class
 #' @docType class
 #' 
-#' @slot Chist Either a vector of historical catch, should be of length `OM@@nyears`, or if there are multiple fleets,
-#' a matrix of `OM@@nyears` rows and `nfleet` columns.
+#' @slot Chist Either a vector of historical catch, should be of length `nyears`, or if there are multiple fleets,
+#' a matrix of `nyears` rows and `nfleet` columns.
 #' Ideally, the first year of the catch series represents unfished conditions (see also slot `C_eq`).
 #' @slot C_sd Same dimension as `Chist`. Lognormal distribution standard deviations (by year and fleet) for the catches in `Chist`.
 #' If not provided, the default is 0.01. Not used if `RCM(condition = "catch2")`.
-#' @slot Ehist A vector of historical effort, should be of length `OM@@nyears`, or if there are multiple fleets: 
-#' a matrix of `OM@@nyears` rows and `nfleet` columns. See also slot `E_eq`).
-#' @slot C_wt Optional weight at age for the catch `Chist`. Array with dimension `[OM@@nyears+1, OM@@maxage+1, nfleet]`.
-#' @slot CAA Fishery age composition matrix with `nyears` rows and `OM@@maxage+1` columns, or if multiple fleets: 
-#' an array with dimension: `nyears, OM@@maxage+1, nfleet`. Enter `NA` for years without any data. 
+#' @slot Ehist A vector of historical effort, should be of length `nyears`, or if there are multiple fleets: 
+#' a matrix of `nyears` rows and `nfleet` columns. See also slot `E_eq`).
+#' @slot C_wt Optional weight at age for the catch `Chist`. Array with dimension `[nyears, nage, nfleet]`.
+#' @slot CAA Fishery age composition matrix with `nyears` rows and `nage` columns, or if multiple fleets: 
+#' an array with dimension: `nyears, nage, nfleet`. Enter `NA` for years without any data. 
 #' Raw numbers will be converted to annual proportions (see slot `CAA_ESS` for sample sizes).
 #' @slot CAA_ESS Annual sample size (for the multinomial distribution) of the fishery age comps. 
-#' A vector of length `OM@@nyears`, or if there are multiple fleets: a matrix of `OM@@nyears` rows and `nfleet` columns.
+#' A vector of length `nyears`, or if there are multiple fleets: a matrix of `nyears` rows and `nfleet` columns.
 #' Enter zero for years without observations.
 #' An annual cap to the ESS, e.g., 50, can be calculated with something like: `pmin(apply(CAA, c(1, 3), sum, na.rm = TRUE), 50)`.
 #' By default, 
@@ -236,15 +236,15 @@ if (getRversion() >= "2.15.1") {
 #' @slot MS_type A character (either `"length"` (default) or `"weight"`) to denote the type of mean size data.
 #' @slot MS_cv The coefficient of variation of the observed mean size. If there are multiple fleets, a vector of length `nfleet`.
 #' Default is 0.2.
-#' @slot Index Index of abundance. Enter `NA` for missing values. A vector length `OM@@nyears`, or if there are multiple surveys: 
-#' a matrix of `OM@@nyears` rows and `nsurvey` columns.
+#' @slot Index Index of abundance. Enter `NA` for missing values. A vector length `nyears`, or if there are multiple surveys: 
+#' a matrix of `nyears` rows and `nsurvey` columns.
 #' @slot I_sd A vector or matrix of standard deviations (lognormal distribution) for the indices corresponding to the entries in `Index`.
 #' Same dimension as `Index`. If not provided, this function will use values from `OM@@Iobs`.
-#' @slot I_wt Optional weight at age for the index `Index`. Array with dimension `[OM@@nyears, OM@@maxage+1, nsurvey]`.
-#' @slot IAA Index age composition data, an array of dimension `nyears, maxage+1, nsurvey`.
+#' @slot I_wt Optional weight at age for the index `Index`. Array with dimension `[nyears, nage, nsurvey]`.
+#' @slot IAA Index age composition data, an array of dimension `nyears, nage, nsurvey`.
 #' Raw numbers will be converted to annual proportions (see `IAA_ESS` for sample sizes).
 #' @slot IAA_ESS Annual sample size (for the multinomial distribution) of the index age comps. 
-#' A vector of length `OM@@nyears`. If there are multiple indices: a matrix of `OM@@nyears` rows and `nsurvey` columns.
+#' A vector of length `nyears`. If there are multiple indices: a matrix of `nyears` rows and `nsurvey` columns.
 #' @slot IAL Index length composition data, an array of dimension `nyears, n_bin, nsurvey`. 
 #' Raw numbers will be converted to annual proportions (see slot `IAL_ESS` to enter sample sizes).
 #' @slot IAL_ESS Annual sample size (for the multinomial distribution) of the index length comps. 
@@ -262,7 +262,7 @@ if (getRversion() >= "2.15.1") {
 #' @slot I_units An integer vector of length `nsurvey` to indicate whether indices are biomass based (1) or abundance-based (0). By default, all are biomass-based.
 #' @slot I_delta A vector of length `nsurvey` to indicate the timing of the indices within each time step (0-1, for example 0.5 is the midpoint of the year). By default, zero is used.
 #' Can also be a matrix by `nyears, nsurvey`. Use -1 if the survey operates continuously, the availability would be `N * (1 - exp(-Z))/Z`.
-#' @slot age_error A square matrix of `maxage + 1` rows and columns to specify ageing error. The `aa`-th column assigns a proportion of animals of 
+#' @slot age_error A square matrix of `nage` rows and columns to specify ageing error. The `aa`-th column assigns a proportion of animals of 
 #' true age `aa` to observed age `a` in the `a`-th row. Thus, all rows should sum to 1. Default is an identity matrix (no ageing error).
 #' @slot sel_block For time-varying fleet selectivity (in time blocks), a integer matrix of `nyears` rows and `nfleet` columns to assign a selectivity 
 #' function to a fleet for certain years. By default, constant selectivity for each individual fleet.

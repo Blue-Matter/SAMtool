@@ -416,14 +416,14 @@ CheckRCMdata <- function(RCMdata, nyears, nage, nfleet = 1, condition = rep("cat
   # C_wt
   if (.hasSlot(RCMdata, "C_wt") && length(RCMdata@C_wt)) {
     if (is.matrix(RCMdata@C_wt)) {
-      RCMdata@C_wt <- array(RCMdata@C_wt, c(nyears+1, nage, nfleet))
+      RCMdata@C_wt <- array(RCMdata@C_wt, c(dim(RCMdata@C_wt), nfleet))
     }
     if (is.array(RCMdata@C_wt)) {
-      if (!all(dim(RCMdata@C_wt) == c(nyears+1, nage, nfleet))) {
-        cli::cli_abort("C_wt (catch weight at age) needs to be an array of dimension [nyears+1, nage, nfleet]")
+      if (!all(dim(RCMdata@C_wt) == c(nyears, nage, nfleet))) {
+        cli::cli_abort("C_wt (catch weight at age) needs to be an array of dimension [nyears, nage, nfleet]")
       }
     } else {
-      cli::cli_abort("C_wt (catch weight at age) needs to be an array of dimension [nyears+1, nage, nfleet]")
+      cli::cli_abort("C_wt (catch weight at age) needs to be an array of dimension [nyears, nage, nfleet]")
     }
   }
   
