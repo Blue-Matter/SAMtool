@@ -265,13 +265,17 @@ ConvertRCM2ImportList <- function(Fits, RCMcontrol, StockName) {
     
     out$RecDevHist <- sapply(report_list, getElement, "Rec_dev") %>% t() %>%
       structure(dimnames = list(Sim = Sim, Year = x$Years))
-      
-    out$RecDevInit <- sapply(report_list, getElement, "Rec_dev_early") %>% t() %>%
-      structure(dimnames = list(Sim = Sim, Age = Age[[s]][-1]))
     
-    out$InitialAtAge <- sapply(report_list, function(i) i$R_eq * i$NPR_equilibrium[-1]/i$NPR_unfished[1, -1]/i$R0) %>% 
-      t() %>%
-      structure(dimnames = list(Sim = Sim, Age = Age[[s]][-1]))
+    # RCM: Initial N is R_eq * NPR_equilibrium * Rec_dev_early
+    # openMSE Initial N is R0 * NPR0 * RecDevInit * InitialAtAge
+    # Here we set RecDevInit = 1
+    out$RecDevInit <- matrix(1, nSim, length(Age[[s]])-1, dimnames = list(Sim = Sim, Age = Age[[s]][-1]))
+    out$InitialAtAge <- sapply(report_list, function(i) {
+      N1 <- i$N[1, ]
+      N0 <- i$R0 * i$NPR_unfished[1, ]
+      Dev <- N1/N0
+      Dev[-1]
+    }) %>% t() %>% structure(dimnames = list(Sim = Sim, Age = Age[[s]][-1]))
     
     return(out) 
   }) %>% structure(names = x$Stocks)
