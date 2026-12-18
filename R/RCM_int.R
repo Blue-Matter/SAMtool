@@ -36,7 +36,10 @@
   )
   
   RCMbioList <- lapply(seq_len(nSim), .LifeHistory2RCMbio, LH = LH, nage = nage, Year = Year)
-  if (CheckRCMIdenticalSims(RCMbioList)) RCMbioList <- RCMbioList[1]
+  if (nSim > 1 && CheckRCMIdenticalSims(RCMbioList)) {
+    RCMbioList <- RCMbioList[1]
+    .MsgAlert("Identical simulations found. Fitting conditioning model once.", silent = silent)
+  }
   
   if (cores > 1 && length(RCMbioList) > 1) {
     .cl <- parallel::makeCluster(as.integer(cores))
@@ -57,11 +60,7 @@
   .FitRCM <- function(i, ...) FitRCM(RCMbio = i, ...)
   Fits <- .lapply(RCMbioList, .FitRCM, RCMdata = RCMdata, RCMcontrol = RCMcontrol, silent = silent)
     
-  Output <- ConvertRCM2ImportList(
-    Fits = if (length(Fits) == 1 && nSim > 1) replicate(nSim, Fits) else Fits,
-    RCMcontrol,
-    StockName
-  )
+  Output <- ConvertRCM2ImportList(Fits = Fits, RCMcontrol, StockName)
   
   Conditioned <- new("conditioned", Output = Output, Fits = if (return_fits) Fits else list())
   return(Conditioned)
